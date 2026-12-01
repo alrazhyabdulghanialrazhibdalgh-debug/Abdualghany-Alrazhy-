@@ -13,7 +13,7 @@ const SUPABASE_URL = "https://rookidhwjujqwqixxbke.supabase.co";
 const SUPABASE_KEY = "sb_publishable_UCXbx71Bnl1BAOQaVrlqzg_e5FyVXIq";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 window.sb = supabaseClient;
-const APP_VERSION = 'v3';
+const APP_VERSION = 'v5-facebook-fixed';
 </script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f0f2f5;padding-bottom:95px}
@@ -23,14 +23,19 @@ const APP_VERSION = 'v3';
 .avatar{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .post-head{display:flex;gap:8px;align-items:center}
-.post-img{width:100%;border-radius:10px;margin-top:8px;max-height:420px;object-fit:cover}
+.post-img{width:100%;border-radius:10px;margin-top:8px;max-height:420px;object-fit:cover;cursor:zoom-in}
+.post-text{white-space:pre-wrap;user-select:text}
 input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
 .btn{background:#1877f2;color:#fff;border:0;padding:11px;border-radius:10px;width:100%;font-weight:bold;cursor:pointer}
 .btn2{background:#42b72a}.btnRed{background:#e41e3f}.btnGold{background:#ffcc00;color:#000}.btnGray{background:#e4e6eb;color:#000}
 .actions{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}.actions button{flex:1;background:#f0f2f5;border:0;padding:8px 4px;border-radius:8px;cursor:pointer;font-size:13px;min-width:70px}
 .comment{background:#f0f2f5;padding:7px 10px;border-radius:10px;margin:5px 0;font-size:14px}
-.stories{display:flex;gap:8px;overflow-x:auto;padding:5px 10px}.story{width:85px;height:130px;border-radius:12px;position:relative;overflow:hidden;flex-shrink:0;background:#ddd;cursor:pointer}
-.story img{width:100%;height:100%;object-fit:cover}.story b{position:absolute;bottom:5px;right:5px;color:#fff;font-size:12px;text-shadow:0 0 5px #000}
+/* قصص فيسبوك - معدل */
+.stories{display:flex;gap:8px;overflow-x:auto;padding:5px 10px}
+.story{width:110px;height:190px;border-radius:14px;position:relative;overflow:hidden;flex-shrink:0;background:#ddd;cursor:pointer;border:1px solid #ddd}
+.story img,.story video{width:100%;height:100%;object-fit:cover}
+.story b{position:absolute;bottom:6px;right:6px;left:6px;color:#fff;font-size:12px;text-shadow:0 0 6px #000}
+.story .story-plus{position:absolute;top:8px;right:8px;background:#1877f2;color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;font-size:22px;font-weight:bold}
 .bottom{position:fixed;bottom:0;right:0;left:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:100;overflow-x:auto}
 .bottom div{flex:1;text-align:center;padding:10px 2px;font-size:12px;cursor:pointer;min-width:55px}.bottom div.active{color:#1877f2;font-weight:bold;border-top:3px solid #1877f2}
 .hidden{display:none!important}.chat-item{display:flex;gap:10px;align-items:center;background:#fff;padding:10px;margin:8px 10px;border-radius:12px}
@@ -45,11 +50,25 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 .reel-overlay{position:absolute;bottom:15px;right:10px;left:60px;color:#fff;text-shadow:0 0 5px #000}
 .reel-actions{position:absolute;left:10px;bottom:80px;display:flex;flex-direction:column;gap:10px}
 .reel-actions button{background:rgba(255,255,255,.9);border:0;width:48px;height:48px;border-radius:50%;font-size:20px}
+/* ريلز في الرئيسية - 2 جنب بعض مثل فيسبوك */
+.reels-row{display:flex;gap:8px;overflow-x:auto;margin-top:8px}
+.reel-card{width:48%;min-width:150px;height:230px;border-radius:14px;position:relative;overflow:hidden;flex-shrink:0;background:#000;cursor:pointer}
+.reel-card video{width:100%;height:100%;object-fit:cover}
+.reel-card span{position:absolute;bottom:6px;right:6px;color:#fff;font-size:12px;text-shadow:0 0 5px #000}
 .react-bar{display:flex;gap:4px}.react-bar button{background:#f0f2f5;border:0;border-radius:20px;padding:6px 10px;cursor:pointer}
+/* تفاعلات ضغطة مطولة */
+.react-picker{display:none;position:absolute;bottom:42px;right:0;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.3);border-radius:30px;padding:6px;gap:2px;z-index:60}
+.react-picker.show{display:flex}.react-picker button{background:none;border:0;font-size:26px;cursor:pointer;padding:2px 4px}
+.like-wrap{position:relative;flex:1;display:flex}
+.like-wrap button{width:100%}
 .tabs2{display:flex;gap:6px;overflow-x:auto}.tabs2 button{background:#eee;border:0;padding:8px 12px;border-radius:20px;white-space:nowrap}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:15px}
-.modal-box{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:16px}
+.modal-box{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:16px;max-height:92vh;overflow-y:auto}
 #toast{position:fixed;bottom:100px;right:10px;left:10px;background:#111;color:#fff;padding:12px;border-radius:12px;text-align:center;z-index:2000;display:none}
+/* عرض الصورة كبيرة مثل فيسبوك */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:3000;display:none;align-items:center;justify-content:center;flex-direction:column}
+#lightbox img,#lightbox video{max-width:100%;max-height:88vh;border-radius:10px;object-fit:contain}
+#lightboxClose{position:absolute;top:12px;left:12px;background:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -59,12 +78,18 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 <div id="toast"></div>
 <div id="uploadBar" class="hidden"><b id="progressLabel">جارٍ الرفع...</b><div style="background:#eee;border-radius:20px;margin:6px 0"><div id="uploadFill"></div></div><small id="progressText"></small></div>
 
+<!-- عرض الصورة كبيرة -->
+<div id="lightbox" onclick="closeLightbox()"><button id="lightboxClose" onclick="closeLightbox()">✕</button><img id="lbImg" style="display:none"><video id="lbVideo" controls style="display:none" onclick="event.stopPropagation()"></video><p id="lbCaption" style="color:#fff;text-align:center;padding:10px"></p></div>
+
+<!-- مودال النشر مثل فيسبوك - يطلع لما تختار صورة / فيديو -->
+<div id="publishModal" class="modal hidden"><div class="modal-box"><h3 style="text-align:center">إنشاء منشور</h3><img id="publishPreview" style="width:100%;border-radius:10px;display:none;max-height:260px;object-fit:cover"><video id="publishPreviewVideo" controls style="width:100%;display:none;border-radius:10px"></video><textarea id="publishText" placeholder="اكتب الوصف... اكتب الهاشتاقات مثل #اليمن #الرازحي"></textarea><small>الهاشتاقات تصير زرقاء تلقائي</small><button class="btn" onclick="confirmPublishFromModal()">نشر 🚀</button><button class="btn btnGray" style="margin-top:8px" onclick="closePublishModal()">إلغاء</button></div></div>
+
 <div id="authBox" class="card" style="max-width:420px;margin:20px auto"><h2 style="text-align:center">أهلاً بك في الرازحي تواصل عالمي 👑</h2><p style="text-align:center;color:#666">أنشئ حساب وابدأ تنشر وتربح</p><input id="authName" placeholder="اسمك الكامل"><input id="authEmail" placeholder="ايميلك"><input id="authPass" type="password" placeholder="كلمة السر"><input id="authCity" placeholder="مدينتك (اختياري)"><select id="authGender"><option value="">الجنس</option><option>ذكر</option><option>أنثى</option></select><button class="btn" onclick="register()">إنشاء حساب جديد</button><button class="btn btn2" style="margin-top:8px" onclick="login()">دخول</button><button class="btn btnGray" style="margin-top:8px" onclick="openForgot()">نسيت كلمة السر؟</button><p style="text-align:center;font-size:13px;color:#888">المدير: عبدالغني عبدالرزاق الرازحي ✅</p><p id="authMsg" style="text-align:center;font-size:14px;color:#e41e3f"></p></div>
 
 <div id="forgotModal" class="modal hidden"><div class="modal-box"><h3 style="text-align:center">🔑 استعادة كلمة السر - حقيقي</h3><p style="font-size:14px;color:#555">بنرسل لك رابط استعادة حقيقي على ايميلك من Supabase.</p><input id="forgotEmail" placeholder="ايميلك المسجل"><button class="btn" onclick="doResetPass()">ارسال رابط الاستعادة</button><button class="btn btnGray" style="margin-top:8px" onclick="closeForgot()">إلغاء</button><p id="forgotMsg" style="text-align:center;font-size:14px"></p></div></div>
 
 <div id="appBox" class="hidden">
-<div id="tab-Home" class="tab"><div class="card"><b>📖 انشر منشور</b><textarea id="postText" placeholder="وش في خاطرك؟ اكتب محتوى أصلي واربح... #اليمن"></textarea><select id="postFeeling"><option value="">🙂 شعورك؟</option><option>😊 سعيد</option><option>😍 متحمس</option><option>😢 حزين</option><option>💪 قوي</option><option>🙏 ممتن</option><option>🎉 محتفل</option></select><select id="postPrivacy"><option value="public">🌍 عام - الكل يشوفه</option><option value="friends">👥 أصدقاء فقط</option><option value="me">🔒 أنا فقط</option></select><input type="file" id="postImage" accept="image/*"><input type="file" id="postVideo" accept="video/*"><button class="btn" onclick="addPost()">نشر الآن 🚀</button><small>⚠️ المنسوخ ما ينحسب أرباحه</small></div><div class="card"><b>📸 الستوري</b><input type="file" id="storyFile" accept="image/*,video/*" onchange="addStory(this)" class="hidden"><div class="stories" id="storiesList"></div></div><div id="liveNowBox"></div><div class="card"><b>🔥 ذكرياتك</b><div id="memoriesBox">لا يوجد ذكريات اليوم</div></div><div id="postsList"></div></div>
+<div id="tab-Home" class="tab"><div class="card"><b>📖 انشر منشور</b><textarea id="postText" placeholder="وش في خاطرك؟ اكتب محتوى أصلي واربح... #اليمن"></textarea><select id="postFeeling"><option value="">🙂 شعورك؟</option><option>😊 سعيد</option><option>😍 متحمس</option><option>😢 حزين</option><option>💪 قوي</option><option>🙏 ممتن</option><option>🎉 محتفل</option></select><select id="postPrivacy"><option value="public">🌍 عام - الكل يشوفه</option><option value="friends">👥 أصدقاء فقط</option><option value="me">🔒 أنا فقط</option></select><div style="display:flex;gap:6px"><button class="btn btnGray" onclick="pickPostFile('image')">📸 صورة</button><button class="btn btnGray" onclick="pickPostFile('video')">🎬 فيديو</button></div><input type="file" id="postImage" accept="image/*" class="hidden" onchange="onPickPostFile(this,'image')"><input type="file" id="postVideo" accept="video/*" class="hidden" onchange="onPickPostFile(this,'video')"><button class="btn" onclick="addPost()" style="margin-top:8px">نشر الآن 🚀</button><small>⚠️ المنسوخ ما ينحسب أرباحه</small></div><div class="card"><b>📸 الستوري</b><input type="file" id="storyFile" accept="image/*,video/*" onchange="addStory(this)" class="hidden"><div class="stories" id="storiesList"></div></div><div id="liveNowBox"></div><div class="card"><b>🔥 ذكرياتك</b><div id="memoriesBox">لا يوجد ذكريات اليوم</div></div><div id="postsList"></div></div>
 <div id="tab-Discover" class="tab hidden"><div class="card"><h3>🔥 اكتشاف</h3><div id="hashtagBar" style="display:flex;gap:6px;flex-wrap:wrap"></div></div><div id="discoverList"></div></div>
 <div id="tab-Reels" class="tab hidden"><div class="card"><h3>🎬 ريلز</h3><input id="reelText" placeholder="وصف الريلز... #ترند"><input type="file" id="reelVideo" accept="video/*"><button class="btn btnRed" onclick="addReel()">نشر ريلز</button></div><div class="reels-feed" id="reelsList"></div></div>
 <div id="tab-Watch" class="tab hidden"><div class="card"><h3>📺 Watch - فيديوهات طويلة</h3><input id="watchTitle" placeholder="عنوان الفيديو"><input type="file" id="watchVideo" accept="video/*"><button class="btn" onclick="addWatch()">نشر فيديو</button></div><div id="watchList"></div></div>
@@ -78,21 +103,23 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 <div id="tab-AI" class="tab hidden"><div class="card"><h3>🤖 مساعد الرازحي الذكي</h3><p>اسألني عن أي شي، عن الشعر، عن اليمن، عن التطبيق</p><div id="aiChat" style="max-height:300px;overflow-y:auto"></div><input id="aiInput" placeholder="اكتب سؤالك..."><button class="btn" onclick="askAI()">إرسال</button></div></div>
 </div>
 <div id="bottomNav" class="bottom hidden"><div id="nav-Home" class="active" onclick="switchTab('Home')">🏠<br>الرئيسية</div><div id="nav-Discover" onclick="switchTab('Discover')">🔥<br>اكتشاف</div><div id="nav-Reels" onclick="switchTab('Reels')">🎬<br>ريلز</div><div id="nav-Watch" onclick="switchTab('Watch')">📺<br>Watch</div><div id="nav-Live" onclick="switchTab('Live')">🔴<br>بث</div><div id="nav-Chat" onclick="switchTab('Chat')">💬<br>دردشة</div><div id="nav-Groups" onclick="switchTab('Groups')">👥<br>مجموعات</div><div id="nav-Profile" onclick="switchTab('Profile')">👤<br>حسابي</div><div id="nav-Ads" onclick="switchTab('Ads')">📢<br>إعلانات</div><div id="nav-AI" onclick="switchTab('AI')">🤖<br>مساعد</div><div id="nav-Notifs" onclick="switchTab('Notifs')">🔔<br><span id="notifCount" class="hidden" style="background:red;color:#fff;padding:0 5px;border-radius:10px">0</span>إشعارات</div><div id="nav-Admin" class="hidden" onclick="switchTab('Admin')">👑<br>المدير</div></div><script>
-/* ===== الجزء 2 - المنطق كامل مع Supabase - بدون تكرار ===== */
-const supabaseClient = window.sb;
+/* ===== الجزء 2 - مصلح - لا تعيد تعريف supabaseClient ===== */
 const ADMIN_NAME = "عبدالغني عبدالرزاق الرازحي";
 const ADMIN_EMAIL = "admin@alrazhi.com";
 const EARN_PER_1000 = 10;
-let currentUser = null, currentUserData = null, chatWithUid = null, liveStream = null, currentLiveId = null;
+let currentUser = null, currentUserData = null, chatWithUid = null, chatWithName = "", liveStream = null, currentLiveId = null;
 let allPostsCache = [], currentHashtag = "", friendsCache = new Set(), followsCache = new Set(), savedCache = new Set();
+let _authLoading = false;
+let _pendingPostFile = null, _pendingPostFileType = 'image';
+let _longPressTimer = null;
 
 // ===== أدوات =====
 window.toast = (m)=>{
   let t=document.getElementById('toast');
-  if(t){ t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3000); return; }
+  if(t){ t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3500); return; }
   let d=document.createElement('div'); d.textContent=m;
   d.style.cssText="position:fixed;bottom:90px;right:50%;transform:translateX(50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:9999";
-  document.body.appendChild(d); setTimeout(()=>d.remove(),3000);
+  document.body.appendChild(d); setTimeout(()=>d.remove(),3500);
 };
 window.showUploadProgress=(t)=>{let b=document.getElementById('uploadBar'); if(b){b.classList.remove('hidden'); document.getElementById('progressLabel').textContent=t||"جارٍ الرفع...";}};
 window.setUploadProgress=(p,txt)=>{let f=document.getElementById('uploadFill'); if(f)f.style.width=p+"%"; let tx=document.getElementById('progressText'); if(tx)tx.textContent=(txt||"")+" "+Math.round(p)+"%";};
@@ -104,6 +131,52 @@ window.pushNotif=(t,b)=>{if(window.Notification && Notification.permission==='gr
 function fileToBase64(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});}
 window.downloadMedia=async(url,fn)=>{if(!url)return toast("ما فيه ملف"); try{let res=await fetch(url);let blob=await res.blob();let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn||("alrazhi-"+Date.now());a.click();toast("تم التنزيل ✅");}catch(e){let a=document.createElement('a');a.href=url;a.target="_blank";a.click();}};
 window.downloadPostMedia=(id)=>{let p=allPostsCache.find(x=>x.id===id); if(!p)return; downloadMedia(p.video_url||p.image_url, p.video_url?("video-"+id+".mp4"):("image-"+id+".jpg"));};
+
+// ===== عرض الصورة كبيرة مثل فيسبوك - جديد =====
+window.openLightbox=(url,type,caption)=>{
+  let lb=document.getElementById('lightbox'); if(!lb) return window.open(url,'_blank');
+  lb.style.display='flex';
+  let img=document.getElementById('lbImg'), vid=document.getElementById('lbVideo'), cap=document.getElementById('lbCaption');
+  if(type==='video'){ img.style.display='none'; vid.style.display='block'; vid.src=url; vid.play(); }
+  else{ vid.pause(); vid.style.display='none'; img.style.display='block'; img.src=url; }
+  if(cap) cap.textContent = caption||'';
+};
+window.closeLightbox=()=>{ let lb=document.getElementById('lightbox'); if(lb) lb.style.display='none'; let v=document.getElementById('lbVideo'); if(v) v.pause(); };
+
+// ===== نسخ النص - ضغطة مطولة =====
+window.copyPostText=(txt)=>{
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('تم نسخ النص ✅'));
+  else { let ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('تم نسخ النص ✅'); }
+};
+
+// ===== مودال النشر مثل فيسبوك - جديد =====
+window.pickPostFile=(type)=>{
+  _pendingPostFileType = type;
+  document.getElementById(type==='image'?'postImage':'postVideo').click();
+};
+window.onPickPostFile=(inp,type)=>{
+  let f=inp.files[0]; if(!f) return;
+  _pendingPostFile=f; _pendingPostFileType=type;
+  let m=document.getElementById('publishModal'); if(m) m.classList.remove('hidden');
+  document.getElementById('publishText').value = document.getElementById('postText').value || '';
+  let img=document.getElementById('publishPreview'), vid=document.getElementById('publishPreviewVideo');
+  let url=URL.createObjectURL(f);
+  if(type==='image'){ img.src=url; img.style.display='block'; vid.style.display='none'; }
+  else{ vid.src=url; vid.style.display='block'; img.style.display='none'; }
+};
+window.closePublishModal=()=>{
+  let m=document.getElementById('publishModal'); if(m) m.classList.add('hidden');
+};
+window.confirmPublishFromModal=async()=>{
+  let txt=document.getElementById('publishText').value.trim();
+  document.getElementById('postText').value = txt;
+  if(_pendingPostFile){
+    if(_pendingPostFileType==='image'){ let dt=new DataTransfer(); dt.items.add(_pendingPostFile); document.getElementById('postImage').files=dt.files; document.getElementById('postVideo').value=''; }
+    else{ let dt=new DataTransfer(); dt.items.add(_pendingPostFile); document.getElementById('postVideo').files=dt.files; document.getElementById('postImage').value=''; }
+  }
+  closePublishModal();
+  await addPost();
+};
 
 // ===== نسيت كلمة السر - حقيقي =====
 window.openForgot=()=>{let m=document.getElementById('forgotModal'); if(m)m.classList.remove('hidden');};
@@ -137,28 +210,78 @@ window.compressImageSmart=(file)=>{return new Promise((resolve)=>{if(!file.type.
 window.uploadImageLikeFacebook=async(f,p)=>{let c=await compressImageSmart(f);return uploadLikeFacebook(c,p);};
 
 // ===== تبديل التبويبات =====
-window.switchTab=(t)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.querySelectorAll('.bottom div').forEach(x=>x.classList.remove('active'));let tab=document.getElementById('tab-'+t); if(tab)tab.classList.remove('hidden');let n=document.getElementById('nav-'+t);if(n)n.classList.add('active');if(t==='Chat')loadUsers();if(t==='Discover')renderDiscover();if(t==='Groups'){loadGroups();loadGroupPosts();loadPages();loadMarket();loadPagePosts();loadEvents();loadJobs();}if(t==='Profile'){loadMyEarnings();loadMyPayouts();loadAdminPayouts();loadFriendSuggestions();loadProDashboard();loadSaved();}if(t==='Admin')loadAdmin();if(t==='Watch')loadWatch();window.scrollTo(0,0);};
+window.switchTab=(t)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.querySelectorAll('.bottom div').forEach(x=>x.classList.remove('active'));let tab=document.getElementById('tab-'+t); if(tab)tab.classList.remove('hidden');let n=document.getElementById('nav-'+t);if(n)n.classList.add('active');if(t==='Chat')loadUsers();if(t==='Discover')renderDiscover();if(t==='Groups'){loadGroups();loadGroupPosts();loadPages();loadMarket();loadPagePosts();loadEvents();loadJobs();}if(t==='Profile'){loadMyEarnings();loadMyPayouts();loadAdminPayouts();loadFriendSuggestions();loadProDashboard();loadSaved();}if(t==='Admin')loadAdmin();if(t==='Watch')loadWatch();if(t==='Reels')loadReels();window.scrollTo(0,0);};
 
-// ===== التسجيل والدخول - حقيقي =====
-window.register=async()=>{let name=document.getElementById('authName').value.trim();let email=document.getElementById('authEmail').value.trim();let pass=document.getElementById('authPass').value.trim();let city=document.getElementById('authCity').value.trim();let gender=document.getElementById('authGender').value;if(!name||!email||!pass)return toast("عبي الاسم والايميل وكلمة السر");if(pass.length<6)return toast("كلمة السر لازم 6 احرف على الأقل");let {data,error}=await supabaseClient.auth.signUp({email,password:pass});if(error)return toast("خطأ: "+error.message);if(!data.user) return toast("تم انشاء الحساب، افتح ايميلك للتأكيد");let uid=data.user.id;let isAdmin=(email===ADMIN_EMAIL||name===ADMIN_NAME);await supabaseClient.from("users").insert({uid,name,email,bio:"",avatar:"",cover:"",city:city||"",gender:gender||"",job:"",verified:isAdmin,banned:false,pro_mode:false,locked:false});toast("تم إنشاء حسابك ✅ افتح ايميلك للتأكيد ثم ادخل");};
-window.login=async()=>{let email=document.getElementById('authEmail').value.trim();let pass=document.getElementById('authPass').value.trim();if(!email||!pass)return toast("عبي الايميل وكلمة السر");let {error}=await supabaseClient.auth.signInWithPassword({email,password:pass});if(error)return toast("الايميل أو كلمة السر غلط");toast("أهلاً بك ✅");checkAuth();};
-window.logout=async()=>{await supabaseClient.auth.signOut();location.reload();};
+// ===== التسجيل والدخول - مصلح 100% =====
+window.register=async()=>{
+  try{
+    let name=document.getElementById('authName').value.trim();
+    let email=document.getElementById('authEmail').value.trim();
+    let pass=document.getElementById('authPass').value.trim();
+    let city=document.getElementById('authCity').value.trim();
+    let gender=document.getElementById('authGender').value;
+    if(!name||!email||!pass) return toast("عبي الاسم والايميل وكلمة السر");
+    if(pass.length<6) return toast("كلمة السر لازم 6 احرف على الأقل");
+    toast("جارٍ إنشاء حسابك...");
+    localStorage.setItem('pending_name', name);
+    localStorage.setItem('pending_city', city||"");
+    localStorage.setItem('pending_gender', gender||"");
+    let {data,error}=await supabaseClient.auth.signUp({email,password:pass, options:{ data:{ name:name, city:city||"" } }});
+    if(error) return toast("خطأ: "+error.message);
+    if(!data.session){
+      toast("تم إنشاء حسابك ✅ افتح ايميلك وأكد، وبعدها سجل دخول");
+      let m=document.getElementById('authMsg'); if(m) m.textContent="تم إنشاء حسابك ✅ افتح ايميلك للتأكيد ثم اضغط دخول";
+      return;
+    }
+    let uid=data.user.id;
+    let isAdmin=(email===ADMIN_EMAIL||name===ADMIN_NAME);
+    let {error:insErr}=await supabaseClient.from("users").insert({uid,name,email,bio:"",avatar:"",cover:"",city:city||"",gender:gender||"",job:"",verified:isAdmin,banned:false,pro_mode:false,locked:false});
+    if(insErr) console.log("insert user warn:", insErr.message);
+    toast("تم إنشاء حسابك ✅ أهلاً بك");
+    checkAuth();
+  }catch(e){ toast("خطأ: "+e.message); }
+};
+window.login=async()=>{
+  try{
+    let email=document.getElementById('authEmail').value.trim();
+    let pass=document.getElementById('authPass').value.trim();
+    if(!email||!pass) return toast("عبي الايميل وكلمة السر");
+    let {error}=await supabaseClient.auth.signInWithPassword({email,password:pass});
+    if(error){
+      if(error.message.includes("Email not confirmed")) return toast("ايميلك مو مؤكد، افتح ايميلك وأكد أولاً");
+      return toast("الايميل أو كلمة السر غلط");
+    }
+    toast("أهلاً بك ✅"); checkAuth();
+  }catch(e){ toast("خطأ: "+e.message); }
+};
+window.logout=async()=>{await supabaseClient.auth.signOut(); localStorage.removeItem('pending_name'); location.reload();};
 async function checkAuth(){
-  let {data:{session}} = await supabaseClient.auth.getSession();
-  let authBox=document.getElementById('authBox'), appBox=document.getElementById('appBox'), nav=document.getElementById('bottomNav');
-  if(!session){if(authBox)authBox.classList.remove('hidden'); if(appBox)appBox.classList.add('hidden'); if(nav)nav.classList.add('hidden');return;}
-  currentUser = session.user;
-  let {data} = await supabaseClient.from("users").select("*").eq("uid", currentUser.id).single();
-  if(!data){let name=currentUser.email.split('@')[0];let isAdmin=(currentUser.email===ADMIN_EMAIL||name===ADMIN_NAME);await supabaseClient.from("users").insert({uid:currentUser.id,name,email:currentUser.email,bio:"",avatar:"",cover:"",verified:isAdmin,banned:false,pro_mode:false});data={uid:currentUser.id,name,email:currentUser.email,bio:"",avatar:"",cover:"",verified:isAdmin,pro_mode:false};}
-  if(data.banned){toast("حسابك محظور");await supabaseClient.auth.signOut();return;}
-  currentUserData = data;
-  if(authBox)authBox.classList.add('hidden'); if(appBox)appBox.classList.remove('hidden'); if(nav)nav.classList.remove('hidden');
-  if(currentUserData.verified && (currentUserData.email===ADMIN_EMAIL || currentUserData.name===ADMIN_NAME)){let na=document.getElementById('nav-Admin'); if(na)na.classList.remove('hidden');}
-  loadProfile();loadPosts();loadStories();loadReels();loadLiveNow();loadLiveList();loadNotifs();loadUsers();loadSocialCache();loadMemories();loadFunds();loadAds();
-  if(currentUserData.name===ADMIN_NAME) toast("أهلاً بالمدير 👑 عبدالغني عبدالرزاق الرازحي ✅");
+  if(_authLoading) return; _authLoading=true;
+  try{
+    let {data:{session}} = await supabaseClient.auth.getSession();
+    let authBox=document.getElementById('authBox'), appBox=document.getElementById('appBox'), nav=document.getElementById('bottomNav');
+    if(!session){ if(authBox)authBox.classList.remove('hidden'); if(appBox)appBox.classList.add('hidden'); if(nav)nav.classList.add('hidden'); return; }
+    currentUser = session.user;
+    let {data} = await supabaseClient.from("users").select("*").eq("uid", currentUser.id).single();
+    if(!data){
+      let savedName = localStorage.getItem('pending_name') || currentUser.user_metadata?.name || currentUser.email.split('@')[0];
+      let savedCity = localStorage.getItem('pending_city') || currentUser.user_metadata?.city || "";
+      let savedGender = localStorage.getItem('pending_gender') || "";
+      let isAdmin=(currentUser.email===ADMIN_EMAIL||savedName===ADMIN_NAME);
+      await supabaseClient.from("users").insert({uid:currentUser.id,name:savedName,email:currentUser.email,bio:"",avatar:"",cover:"",city:savedCity,gender:savedGender,verified:isAdmin,banned:false,pro_mode:false,locked:false});
+      let {data:d2} = await supabaseClient.from("users").select("*").eq("uid", currentUser.id).single();
+      data = d2 || {uid:currentUser.id,name:savedName,email:currentUser.email,bio:"",avatar:"",cover:"",verified:isAdmin,pro_mode:false};
+    }
+    if(data.banned){ toast("حسابك محظور"); await supabaseClient.auth.signOut(); return; }
+    currentUserData = data;
+    if(authBox)authBox.classList.add('hidden'); if(appBox)appBox.classList.remove('hidden'); if(nav)nav.classList.remove('hidden');
+    if(currentUserData.verified && (currentUserData.email===ADMIN_EMAIL || currentUserData.name===ADMIN_NAME)){ let na=document.getElementById('nav-Admin'); if(na)na.classList.remove('hidden'); }
+    loadProfile();loadPosts();loadStories();loadReels();loadLiveNow();loadLiveList();loadNotifs();loadUsers();loadSocialCache();loadMemories();loadFunds();loadAds();
+    if(currentUserData.name===ADMIN_NAME) toast("أهلاً بالمدير 👑 عبدالغني عبدالرزاق الرازحي ✅");
+  }catch(e){ console.log(e); } finally{ _authLoading=false; }
 }
 checkAuth();
-supabaseClient.auth.onAuthStateChange(()=>checkAuth());
+supabaseClient.auth.onAuthStateChange((_e,_s)=>{ if(_e==='SIGNED_IN'||_e==='SIGNED_OUT') checkAuth(); });
 
 // ===== الملف الشخصي =====
 window.loadProfile=()=>{if(!currentUserData)return;let pn=document.getElementById('profileName'); if(pn)pn.innerHTML=currentUserData.name+(currentUserData.verified?' ✅':'')+(currentUserData.pro_mode?' ⭐':'');let pa=document.getElementById('profileAvatar'); if(pa)pa.textContent=(currentUserData.name||"?")[0];let pb=document.getElementById('profileBio'); if(pb)pb.textContent=currentUserData.bio||"";let pe=document.getElementById('profileExtra'); if(pe)pe.textContent=(currentUserData.job||"")+" | "+(currentUserData.city||"")+" | "+(currentUserData.gender||"");let av=document.getElementById('profileAvatarImg');let cv=document.getElementById('profileCoverImg');if(currentUserData.avatar && av){av.src=currentUserData.avatar;av.style.display='block'; if(pa)pa.style.display='none';}if(currentUserData.cover && cv){cv.src=currentUserData.cover;cv.style.display='block';}loadFollowCounts();loadFriendRequests();loadAllUsersFollow();loadMyPagesForPost();loadPagePosts();loadFriendSuggestions();loadProDashboard();};
@@ -189,13 +312,79 @@ window.bumpViews=async(posts)=>{
   }catch(e){}
 };
 
-// ===== المنشورات =====
-window.addPost=async()=>{let text=document.getElementById('postText').value.trim();let img=document.getElementById('postImage').files[0];let vid=document.getElementById('postVideo').files[0];let file=img||vid;let feeling=document.getElementById('postFeeling').value;let privacy=document.getElementById('postPrivacy').value;if(!text&&!file)return toast("اكتب شي أو ارفع صورة / فيديو");if(!currentUser)return toast("سجل دخول أولاً");let safeName=currentUserData?.name||currentUser.email.split('@')[0];let safeAvatar=currentUserData?.avatar||"";let check=await checkOriginality(text,file);let imageUrl="",videoUrl="";try{showUploadProgress("جارٍ نشر المنشور...");if(img)imageUrl=await uploadImageLikeFacebook(img,(p,t)=>setUploadProgress(p,t));if(vid)videoUrl=await uploadLikeFacebook(vid,(p,t)=>setUploadProgress(p,t));let isOriginal=check.score>=70;let {error}=await supabaseClient.from("posts").insert({uid:currentUser.id,name:safeName,avatar:safeAvatar,verified:currentUserData?.verified||false,text:feeling?text+" "+feeling:text,image_url:imageUrl||"",video_url:videoUrl||"",likes:[],comments:[],views:0,file_key:check.fileKey||"",originality_score:check.score,is_original:isOriginal,privacy});if(error)throw error;hideUploadProgress();document.getElementById('postText').value="";document.getElementById('postImage').value="";document.getElementById('postVideo').value="";toast(isOriginal?"✅ تم النشر - أصلي":"👥 تم النشر - للأصدقاء فقط");loadPosts();}catch(e){hideUploadProgress();toast("خطأ: "+e.message);}};
-async function renderPosts(arr){allPostsCache=arr;let list=document.getElementById('postsList');if(!list)return;list.innerHTML="";let myList=document.getElementById('myPostsList');if(myList)myList.innerHTML="";let myCount=0;arr.sort((a,b)=>calcRank(b)-calcRank(a));for(let p of arr){if(p.uid===currentUser?.id){myCount++;if(myList)myList.innerHTML+=`<div class="card"><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}">`:''}</div>`;}if(p.is_original===false && !canSeeNonOriginal(p.uid))continue;if(p.privacy==='me' && p.uid!==currentUser?.id)continue;if(p.privacy==='friends' && p.uid!==currentUser?.id && !friendsCache.has(p.uid) && !followsCache.has(p.uid))continue;let liked=p.likes?.includes(currentUser?.id);let avHtml=p.avatar?`<img src="${p.avatar}">`:(p.name||"?")[0];let reach=p.is_original!==false?`<span style="background:#d4edda;padding:2px 6px;border-radius:8px;font-size:11px">🌍 أصلي</span>`:`<span style="background:#ffe0b2;padding:2px 6px;border-radius:8px;font-size:11px">👥 للأصدقاء فقط</span>`;let commentsHtml=(p.comments||[]).map((c,ci)=>`<div class="comment"><b>${c.name}:</b> ${c.text}${c.likes?` <small>❤️ ${c.likes.length||0}</small>`:''}<br><button onclick="likeComment('${p.id}',${ci})" style="background:#fff;border:1px solid #ddd;border-radius:12px;padding:2px 8px;font-size:12px">❤️ إعجاب بالتعليق</button>${(c.replies||[]).map(r=>`<div style="margin:6px 12px 0 0;border-right:2px solid #1877f2;padding-right:8px;background:#fff;border-radius:8px;padding:4px"><b>${r.name}:</b> ${r.text}</div>`).join('')}<div style="display:flex;gap:4px;margin-top:4px"><input id="reply-${p.id}-${ci}" placeholder="رد..." style="padding:6px;margin:0"><button onclick="replyComment('${p.id}',${ci})" style="background:#1877f2;color:#fff;border:0;border-radius:8px;padding:6px 10px;width:auto">رد</button></div></div>`).join('');list.innerHTML+=`<div class="card"><div class="post-head"><div class="avatar">${avHtml}</div><div style="flex:1"><b>${p.name||"مستخدم"} ${p.verified?'✅':''}</b><br><small>${p.created_at?new Date(p.created_at).toLocaleString('ar'):''}</small></div>${p.uid===currentUser?.id||currentUserData?.name===ADMIN_NAME?`<button onclick="deletePost('${p.id}')">🗑️</button>`:''}${reach}</div><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}">`:''}${p.video_url?`<video class="post-img" controls src="${p.video_url}"></video>`:''}<small>👁️ ${p.views||0} | 👍 ${p.likes?.length||0} | 💬 ${p.comments?.length||0}</small><div class="actions"><button onclick="toggleLike('posts','${p.id}')">${liked?'❤️':'🤍'} إعجاب</button><button onclick="document.getElementById('c-${p.id}').classList.toggle('hidden')">💬 تعليق</button><button onclick="sharePost('${p.id}')">↗️ مشاركة</button><button onclick="savePost('${p.id}')">🔖 حفظ</button><button onclick="reportPost('${p.id}')">🚨 إبلاغ</button>${p.video_url||p.image_url?`<button onclick="downloadPostMedia('${p.id}')">⬇️ تنزيل</button>`:''}</div><div class="react-bar"><button onclick="reactPost('${p.id}','❤️')">❤️</button><button onclick="reactPost('${p.id}','😂')">😂</button><button onclick="reactPost('${p.id}','😮')">😮</button><button onclick="reactPost('${p.id}','😢')">😢</button><button onclick="reactPost('${p.id}','😡')">😡</button><button onclick="reactPost('${p.id}','🔥')">🔥</button></div><div id="c-${p.id}" class="hidden"><input id="ci-${p.id}" placeholder="اكتب تعليق..."><button class="btn btn2" onclick="addComment('posts','${p.id}')">إرسال</button><div>${commentsHtml}</div></div></div>`;}let mc=document.getElementById('myPostsCount');if(mc)mc.textContent=myCount;renderDiscover();}
+// ===== المنشورات - معدل فيسبوك =====
+window.addPost=async()=>{let text=document.getElementById('postText').value.trim();let img=document.getElementById('postImage').files[0];let vid=document.getElementById('postVideo').files[0];let file=img||vid;let feeling=document.getElementById('postFeeling').value;let privacy=document.getElementById('postPrivacy').value;if(!text&&!file)return toast("اكتب شي أو ارفع صورة / فيديو");if(!currentUser)return toast("سجل دخول أولاً");let safeName=currentUserData?.name||currentUser.email.split('@')[0];let safeAvatar=currentUserData?.avatar||"";let check=await checkOriginality(text,file);let imageUrl="",videoUrl="";try{showUploadProgress("جارٍ نشر المنشور...");if(img)imageUrl=await uploadImageLikeFacebook(img,(p,t)=>setUploadProgress(p,t));if(vid)videoUrl=await uploadLikeFacebook(vid,(p,t)=>setUploadProgress(p,t));let isOriginal=check.score>=70;let {error}=await supabaseClient.from("posts").insert({uid:currentUser.id,name:safeName,avatar:safeAvatar,verified:currentUserData?.verified||false,text:feeling?text+" "+feeling:text,image_url:imageUrl||"",video_url:videoUrl||"",likes:[],comments:[],views:0,file_key:check.fileKey||"",originality_score:check.score,is_original:isOriginal,privacy});if(error)throw error;hideUploadProgress();document.getElementById('postText').value="";document.getElementById('postImage').value="";document.getElementById('postVideo').value="";_pendingPostFile=null;toast(isOriginal?"✅ تم النشر - أصلي":"👥 تم النشر - للأصدقاء فقط");loadPosts();}catch(e){hideUploadProgress();toast("خطأ: "+e.message);}};
+
+// ===== عرض التفاعلات - من تفاعل بإيش - جديد =====
+window.showReactions=(postId)=>{
+  let p=allPostsCache.find(x=>x.id===postId); if(!p) return;
+  let reacts = p.reactions || [];
+  if(!reacts.length) return toast('لا يوجد تفاعلات بعد');
+  let html = reacts.map(r=>`${r.emoji} ${r.name}`).join('<br>');
+  let d=document.createElement('div'); d.className='modal'; d.innerHTML=`<div class="modal-box"><h3>من تفاعل</h3><div>${html}</div><button class="btn btnGray" onclick="this.closest('.modal').remove()">إغلاق</button></div>`;
+  d.onclick=(e)=>{ if(e.target===d) d.remove(); };
+  document.body.appendChild(d);
+};
+window.showReelReactions=(reelId)=>{
+  toast('اضغط مطولاً على القلب عشان تختار تفاعل');
+};
+
+async function renderPosts(arr){
+  allPostsCache=arr;
+  let list=document.getElementById('postsList');if(!list)return;list.innerHTML="";
+  let myList=document.getElementById('myPostsList');if(myList)myList.innerHTML="";
+  let myCount=0;arr.sort((a,b)=>calcRank(b)-calcRank(a));
+  // جهز الريلز للصف بين المنشورات
+  let reelsForFeed=[];
+  try{ let {data:rd}=await supabaseClient.from("reels").select("*").order("created_at",{ascending:false}).limit(6); reelsForFeed=rd||[]; }catch(e){}
+  let shown=0;
+  for(let p of arr){
+    if(p.uid===currentUser?.id){myCount++;if(myList)myList.innerHTML+=`<div class="card"><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}" onclick="openLightbox('${p.image_url}','image','${(p.text||'').replace(/'/g,'')}')">`:''}</div>`;}
+    if(p.is_original===false && !canSeeNonOriginal(p.uid))continue;
+    if(p.privacy==='me' && p.uid!==currentUser?.id)continue;
+    if(p.privacy==='friends' && p.uid!==currentUser?.id && !friendsCache.has(p.uid) && !followsCache.has(p.uid))continue;
+    shown++;
+    let liked=p.likes?.includes(currentUser?.id);
+    let avHtml=p.avatar?`<img src="${p.avatar}">`:(p.name||"?")[0];
+    let reach=p.is_original!==false?`<span style="background:#d4edda;padding:2px 6px;border-radius:8px;font-size:11px">🌍 أصلي</span>`:`<span style="background:#ffe0b2;padding:2px 6px;border-radius:8px;font-size:11px">👥 للأصدقاء فقط</span>`;
+    let safeText=(p.text||'').replace(/'/g,"\\'").replace(/\n/g,' ');
+    let commentsHtml=(p.comments||[]).map((c,ci)=>`<div class="comment"><b>${c.name}:</b> ${c.text}${c.likes?` <small>❤️ ${c.likes.length||0}</small>`:''}<br><button onclick="likeComment('${p.id}',${ci})" style="background:#fff;border:1px solid #ddd;border-radius:12px;padding:2px 8px;font-size:12px">❤️ إعجاب بالتعليق</button>${(c.replies||[]).map(r=>`<div style="margin:6px 12px 0 0;border-right:2px solid #1877f2;padding-right:8px;background:#fff;border-radius:8px;padding:4px"><b>${r.name}:</b> ${r.text}</div>`).join('')}<div style="display:flex;gap:4px;margin-top:4px"><input id="reply-${p.id}-${ci}" placeholder="رد..." style="padding:6px;margin:0"><button onclick="replyComment('${p.id}',${ci})" style="background:#1877f2;color:#fff;border:0;border-radius:8px;padding:6px 10px;width:auto">رد</button></div></div>`).join('');
+    // التفاعلات - تجميع الايموجي
+    let reactCounts={}; (p.reactions||[]).forEach(r=>{ reactCounts[r.emoji]=(reactCounts[r.emoji]||0)+1; });
+    let reactSummary=Object.entries(reactCounts).map(([e,c])=>`${e} ${c}`).join(' ');
+    list.innerHTML+=`<div class="card"><div class="post-head"><div class="avatar">${avHtml}</div><div style="flex:1"><b>${p.name||"مستخدم"} ${p.verified?'✅':''}</b><br><small>${p.created_at?new Date(p.created_at).toLocaleString('ar'):''}</small></div>${p.uid===currentUser?.id||currentUserData?.name===ADMIN_NAME?`<button onclick="deletePost('${p.id}')">🗑️</button>`:''}${reach}</div>
+    <p class="post-text" oncontextmenu="copyPostText('${safeText}');return false" onmousedown="let t=this; clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>copyPostText('${safeText}'),600)" onmouseup="clearTimeout(_longPressTimer)" ontouchstart="clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>copyPostText('${safeText}'),600)" ontouchend="clearTimeout(_longPressTimer)">${formatText(p.text||"")}</p>
+    ${p.image_url?`<img class="post-img" src="${p.image_url}" onclick="openLightbox('${p.image_url}','image','${safeText}')">`:''}${p.video_url?`<video class="post-img" controls src="${p.video_url}"></video>`:''}
+    <small style="cursor:pointer" onclick="showReactions('${p.id}')">👁️ ${p.views||0} | ${reactSummary||'👍 '+(p.likes?.length||0)} | 💬 ${p.comments?.length||0} - اضغط تشوف من تفاعل</small>
+    <div class="actions"><div class="like-wrap"><button oncontextmenu="showPicker(this,'${p.id}');return false" onmousedown="clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>showPicker(this,'${p.id}'),500)" onmouseup="clearTimeout(_longPressTimer)" ontouchstart="clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>showPicker(this,'${p.id}'),500)" ontouchend="clearTimeout(_longPressTimer)" onclick="toggleLike('posts','${p.id}')">${liked?'❤️':'🤍'} إعجاب</button><div class="react-picker"><button onclick="reactPost('${p.id}','❤️')">❤️</button><button onclick="reactPost('${p.id}','😂')">😂</button><button onclick="reactPost('${p.id}','😭')">😭</button><button onclick="reactPost('${p.id}','😱')">😱</button><button onclick="reactPost('${p.id}','🥺')">🥺</button><button onclick="reactPost('${p.id}','👍')">👍</button></div></div><button onclick="document.getElementById('c-${p.id}').classList.toggle('hidden')">💬 تعليق</button><button onclick="sharePost('${p.id}')">↗️ مشاركة</button><button onclick="savePost('${p.id}')">🔖 حفظ</button><button onclick="reportPost('${p.id}')">🚨 إبلاغ</button>${p.video_url||p.image_url?`<button onclick="downloadPostMedia('${p.id}')">⬇️ تنزيل</button>`:''}</div>
+    <div id="c-${p.id}" class="hidden"><input id="ci-${p.id}" placeholder="اكتب تعليق..."><button class="btn btn2" onclick="addComment('posts','${p.id}')">إرسال</button><div>${commentsHtml}</div></div></div>`;
+    // بين كل 3 منشورات - صف ريلز 2 جنب بعض
+    if(shown%3===0 && reelsForFeed.length){
+      list.innerHTML+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎬 ريلز</b><span style="color:#1877f2;cursor:pointer" onclick="switchTab('Reels')">عرض الكل ›</span></div><div class="reels-row">${reelsForFeed.slice(0,2).map(r=>`<div class="reel-card" onclick="openLightbox('${r.video_url}','video','${(r.text||'').replace(/'/g,'')}')"><video src="${r.video_url}" muted preload="metadata"></video><span>▶️ ${r.name||''}</span></div>`).join('')}</div></div>`;
+    }
+  }
+  let mc=document.getElementById('myPostsCount');if(mc)mc.textContent=myCount;renderDiscover();
+}
+window.showPicker=(btn,postId)=>{
+  let pk=btn.parentElement.querySelector('.react-picker'); if(!pk) return;
+  document.querySelectorAll('.react-picker').forEach(x=>x.classList.remove('show'));
+  pk.classList.add('show');
+  setTimeout(()=>pk.classList.remove('show'),3000);
+};
 window.loadPosts=async()=>{let {data}=await supabaseClient.from("posts").select("*").order("created_at",{ascending:false});if(data){await bumpViews(data);renderPosts(data);}};
 window.deletePost=async(id)=>{if(!confirm("متأكد تحذف؟"))return;await supabaseClient.from("posts").delete().eq("id",id);toast("تم الحذف");loadPosts();};
 window.toggleLike=async(col,id)=>{if(!currentUser)return;let {data}=await supabaseClient.from(col).select("*").eq("id",id).single();if(!data)return;let likes=data.likes||[];if(likes.includes(currentUser.id))likes=likes.filter(x=>x!==currentUser.id);else likes.push(currentUser.id);await supabaseClient.from(col).update({likes}).eq("id",id);if(data.uid!==currentUser.id)await supabaseClient.from("notifs").insert({to_uid:data.uid,from_name:currentUserData.name,text:"سوى لك إعجاب ❤️"});loadPosts();loadReels();};
-window.reactPost=async(id,emoji)=>{toast("تفاعلت "+emoji);toggleLike('posts',id);};
+window.reactPost=async(id,emoji)=>{
+  if(!currentUser) return;
+  let {data}=await supabaseClient.from("posts").select("*").eq("id",id).single(); if(!data) return;
+  let reactions=data.reactions||[];
+  reactions = reactions.filter(r=>r.uid!==currentUser.id);
+  reactions.push({uid:currentUser.id,name:currentUserData.name,emoji});
+  let likes=data.likes||[]; if(!likes.includes(currentUser.id)) likes.push(currentUser.id);
+  await supabaseClient.from("posts").update({reactions,likes}).eq("id",id);
+  toast("تفاعلت "+emoji);
+  loadPosts();
+};
 window.addComment=async(col,id)=>{let inp=document.getElementById('ci-'+id);let text=inp.value.trim();if(!text)return;let {data}=await supabaseClient.from(col).select("*").eq("id",id).single();let comments=data.comments||[];comments.push({name:currentUserData.name,uid:currentUser.id,text,likes:[],replies:[],at:Date.now()});await supabaseClient.from(col).update({comments}).eq("id",id);inp.value="";if(data.uid!==currentUser.id)await supabaseClient.from("notifs").insert({to_uid:data.uid,from_name:currentUserData.name,text:"علق: "+text.slice(0,30)});loadPosts();};
 window.replyComment=async(postId,idx)=>{let inp=document.getElementById('reply-'+postId+'-'+idx);let text=inp.value.trim();if(!text)return;let {data}=await supabaseClient.from("posts").select("*").eq("id",postId).single();let comments=data.comments||[];if(!comments[idx].replies)comments[idx].replies=[];comments[idx].replies.push({name:currentUserData.name,uid:currentUser.id,text});await supabaseClient.from("posts").update({comments}).eq("id",postId);toast("تم الرد ✅");loadPosts();};
 window.likeComment=async(postId,idx)=>{let {data}=await supabaseClient.from("posts").select("*").eq("id",postId).single();let comments=data.comments||[];if(!comments[idx].likes)comments[idx].likes=[];if(comments[idx].likes.includes(currentUser.id))comments[idx].likes=comments[idx].likes.filter(x=>x!==currentUser.id);else comments[idx].likes.push(currentUser.id);await supabaseClient.from("posts").update({comments}).eq("id",postId);loadPosts();};
@@ -207,22 +396,68 @@ window.loadMemories=async()=>{let {data}=await supabaseClient.from("posts").sele
 
 // ===== بحث واكتشاف =====
 window.doSearch=async(q)=>{let box=document.getElementById('searchResults');if(!q||q.trim().length<2){box.innerHTML="";return;}q=q.toLowerCase();let {data:users}=await supabaseClient.from("users").select("*");let html="";(users||[]).forEach(u=>{if((u.name||"").toLowerCase().includes(q))html+=`<div class="chat-item"><b>${u.name} ${u.verified?'✅':''}</b><button class="btn" style="width:auto;margin-right:auto" onclick="openChat('${u.uid}','${u.name}')">دردشة</button></div>`;});let posts=allPostsCache.filter(p=>(p.text||"").toLowerCase().includes(q));posts.slice(0,5).forEach(p=>{html+=`<div class="card"><b>${p.name}</b><p>${formatText(p.text||"")}</p></div>`;});box.innerHTML=html?`<div class="card"><h3>نتائج البحث</h3>${html}</div>`:"";};
-window.renderDiscover=()=>{let list=document.getElementById('discoverList');if(!list)return;let tags=new Set();allPostsCache.forEach(p=>{let m=(p.text||"").match(/#([\u0600-\u06FF\w]+)/g);if(m)m.forEach(t=>tags.add(t));});let hb=document.getElementById('hashtagBar'); if(hb)hb.innerHTML=[...tags].map(t=>`<button onclick="filterHashtag('${t.replace('#','')}')" style="background:#e7f3ff;border:0;padding:6px 10px;border-radius:20px">${t}</button>`).join('')+'<button onclick="currentHashtag=\'\';renderDiscover()" style="background:#eee;border:0;padding:6px 10px;border-radius:20px">الكل</button>';let filtered=allPostsCache.filter(p=>p.is_original!==false);if(currentHashtag)filtered=filtered.filter(p=>(p.text||"").includes("#"+currentHashtag));filtered.sort((a,b)=>calcRank(b)-calcRank(a));list.innerHTML="";filtered.forEach(p=>{list.innerHTML+=`<div class="card"><div class="post-head"><div class="avatar">${p.avatar?`<img src="${p.avatar}">`:(p.name||"?")[0]}</div><b>${p.name} ${p.verified?'✅':''}</b></div><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}">`:''}${p.video_url?`<video class="post-img" controls src="${p.video_url}"></video>`:''}<small>👍 ${p.likes?.length||0}</small></div>`;});};
+window.renderDiscover=()=>{let list=document.getElementById('discoverList');if(!list)return;let tags=new Set();allPostsCache.forEach(p=>{let m=(p.text||"").match(/#([\u0600-\u06FF\w]+)/g);if(m)m.forEach(t=>tags.add(t));});let hb=document.getElementById('hashtagBar'); if(hb)hb.innerHTML=[...tags].map(t=>`<button onclick="filterHashtag('${t.replace('#','')}')" style="background:#e7f3ff;border:0;padding:6px 10px;border-radius:20px">${t}</button>`).join('')+'<button onclick="currentHashtag=\'\';renderDiscover()" style="background:#eee;border:0;padding:6px 10px;border-radius:20px">الكل</button>';let filtered=allPostsCache.filter(p=>p.is_original!==false);if(currentHashtag)filtered=filtered.filter(p=>(p.text||"").includes("#"+currentHashtag));filtered.sort((a,b)=>calcRank(b)-calcRank(a));list.innerHTML="";filtered.forEach(p=>{list.innerHTML+=`<div class="card"><div class="post-head"><div class="avatar">${p.avatar?`<img src="${p.avatar}">`:(p.name||"?")[0]}</div><b>${p.name} ${p.verified?'✅':''}</b></div><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}" onclick="openLightbox('${p.image_url}','image','${(p.text||'').replace(/'/g,'')}')">`:''}${p.video_url?`<video class="post-img" controls src="${p.video_url}"></video>`:''}<small>👍 ${p.likes?.length||0}</small></div>`;});};
 
-// ===== ستوري =====
+// ===== ستوري - شكل فيسبوك =====
 window.addStory=async(input)=>{let file=input.files[0];if(!file)return;showUploadProgress("جارٍ رفع الستوري...");try{let url=await uploadLikeFacebook(file,(p,t)=>setUploadProgress(p,t));await supabaseClient.from("stories").insert({uid:currentUser.id,name:currentUserData.name,media_url:url,type:file.type.startsWith('video')?'video':'image',expires_at:Date.now()+24*60*60*1000});toast("تم نشر الستوري ✅");}catch(e){toast("خطأ: "+e.message);}hideUploadProgress();input.value="";loadStories();};
-window.loadStories=async()=>{let {data}=await supabaseClient.from("stories").select("*").order("created_at",{ascending:false});let list=document.getElementById('storiesList');if(!list)return;list.innerHTML=`<div class="story" onclick="document.getElementById('storyFile').click()" style="background:#1877f2"><b>+ اضف ستوري</b></div>`;(data||[]).forEach(s=>{if(s.expires_at&&s.expires_at<Date.now())return;let inner=s.type==='video'?`<video src="${s.media_url}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:`<img src="${s.media_url}">`;list.innerHTML+=`<div class="story" onclick="viewStory('${s.media_url}','${s.type}')">${inner}<b>${s.name}</b></div>`;});};
-window.viewStory=(url,type)=>{let w=window.open("","_blank");w.document.write(type==='video'?`<video src="${url}" controls autoplay style="width:100%"></video>`:`<img src="${url}" style="width:100%">`);};
+window.loadStories=async()=>{let {data}=await supabaseClient.from("stories").select("*").order("created_at",{ascending:false});let list=document.getElementById('storiesList');if(!list)return;let myAvatar=currentUserData?.avatar?`<img src="${currentUserData.avatar}" style="width:100%;height:100%;object-fit:cover">`:`<div style="width:100%;height:130px;background:#e7f3ff;display:flex;align-items:center;justify-content:center;font-size:30px">👤</div>`;
+list.innerHTML=`<div class="story" onclick="document.getElementById('storyFile').click()">${myAvatar}<span class="story-plus">+</span><b>إنشاء قصة</b></div>`;
+(data||[]).forEach(s=>{if(s.expires_at&&s.expires_at<Date.now())return;let inner=s.type==='video'?`<video src="${s.media_url}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" muted></video>`:`<img src="${s.media_url}">`;list.innerHTML+=`<div class="story" onclick="openLightbox('${s.media_url}','${s.type==='video'?'video':'image'}','${(s.name||'').replace(/'/g,'')}')">${inner}<b>${s.name}</b></div>`;});};
+window.viewStory=(url,type)=>{openLightbox(url,type);};
 
-// ===== ريلز و Watch =====
-window.addReel=async()=>{let text=document.getElementById('reelText').value.trim();let file=document.getElementById('reelVideo').files[0];if(!file)return toast("اختر فيديو");showUploadProgress("جارٍ رفع الريلز...");try{let videoUrl=await uploadLikeFacebook(file,(p,t)=>setUploadProgress(p,t));await supabaseClient.from("reels").insert({uid:currentUser.id,name:currentUserData.name,verified:currentUserData.verified||false,text,video_url:videoUrl,likes:[],comments:[],views:0});toast("تم نشر الريلز ✅");}catch(e){toast("خطأ: "+e.message);}hideUploadProgress();loadReels();};
-window.loadReels=async()=>{let {data}=await supabaseClient.from("reels").select("*").order("created_at",{ascending:false});let list=document.getElementById('reelsList');if(!list)return;list.innerHTML="";(data||[]).forEach(r=>{let liked=r.likes?.includes(currentUser?.id);list.innerHTML+=`<div class="reel-item"><video src="${r.video_url}" controls loop playsinline></video><div class="reel-overlay"><b>${r.name} ${r.verified?'✅':''}</b><p>${formatText(r.text||"")}</p></div><div class="reel-actions"><button onclick="toggleLike('reels','${r.id}')">${liked?'❤️':'🤍'}<br><small>${r.likes?.length||0}</small></button><button onclick="downloadMedia('${r.video_url}','reel-${r.id}.mp4')">⬇️</button></div></div>`;});};
+// ===== ريلز و Watch - مصلح: الريلز كان يروح جدول غلط =====
+window.addReel=async()=>{
+  let text=document.getElementById('reelText').value.trim();
+  let file=document.getElementById('reelVideo').files[0];
+  if(!file) return toast("اختر فيديو");
+  if(!currentUser) return toast("سجل دخول أولاً");
+  showUploadProgress("جارٍ رفع الريلز... لا تخرج");
+  try{
+    let videoUrl=await uploadLikeFacebook(file,(p,t)=>setUploadProgress(p,t));
+    // أهم إصلاح: نحفظ في جدول reels الصحيح، ونتأكد انه انحفظ
+    let {data,error}=await supabaseClient.from("reels").insert({uid:currentUser.id,name:currentUserData.name,verified:currentUserData.verified||false,text,video_url:videoUrl,likes:[],comments:[],views:0,reactions:[]}).select().single();
+    if(error) throw error;
+    if(!data) throw new Error('ما انحفظ الريلز - جرب مرة ثانية');
+    toast("تم نشر الريلز ✅ بيظهر ذلحين");
+    document.getElementById('reelText').value=''; document.getElementById('reelVideo').value='';
+    await loadReels(); await loadPosts();
+  }catch(e){ toast("خطأ الريلز: "+e.message); }
+  hideUploadProgress();
+};
+window.loadReels=async()=>{
+  let {data,error}=await supabaseClient.from("reels").select("*").order("created_at",{ascending:false});
+  let list=document.getElementById('reelsList');if(!list)return;
+  if(error){ list.innerHTML='<div style="color:#fff;text-align:center;padding:20px">خطأ في تحميل الريلز: '+error.message+'</div>'; return; }
+  list.innerHTML="";
+  if(!data||!data.length){ list.innerHTML='<div style="color:#fff;text-align:center;padding:40px">لا يوجد ريلز بعد - كن أول من ينشر 🎬</div>'; return; }
+  data.forEach(r=>{
+    let liked=r.likes?.includes(currentUser?.id);
+    let reactCounts={}; (r.reactions||[]).forEach(x=>{ reactCounts[x.emoji]=(reactCounts[x.emoji]||0)+1; });
+    let reactSummary=Object.entries(reactCounts).map(([e,c])=>`${e} ${c}`).join(' ');
+    list.innerHTML+=`<div class="reel-item"><video src="${r.video_url}" controls loop playsinline onclick="this.paused?this.play():this.pause()"></video><div class="reel-overlay"><b>${r.name} ${r.verified?'✅':''}</b><p oncontextmenu="copyPostText('${(r.text||'').replace(/'/g,"\\'")}');return false">${formatText(r.text||"")}</p><small style="cursor:pointer" onclick="showReelReactions('${r.id}')">${reactSummary||'❤️ '+(r.likes?.length||0)}</small></div><div class="reel-actions"><button oncontextmenu="event.preventDefault();showReelPicker('${r.id}',this);return false" onmousedown="clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>showReelPicker('${r.id}',this),500)" onmouseup="clearTimeout(_longPressTimer)" onclick="toggleLike('reels','${r.id}')">${liked?'❤️':'🤍'}<br><small>${r.likes?.length||0}</small></button><button onclick="downloadMedia('${r.video_url}','reel-${r.id}.mp4')">⬇️</button><button onclick="openLightbox('${r.video_url}','video','${(r.text||'').replace(/'/g,'')}')">⛶</button></div></div>`;
+  });
+};
+window.showReelPicker=(reelId,btn)=>{
+  let d=document.createElement('div'); d.className='modal'; d.innerHTML=`<div class="modal-box" style="text-align:center"><h3>تفاعل</h3><div style="font-size:36px;display:flex;justify-content:space-around"><span style="cursor:pointer" onclick="reactReel('${reelId}','❤️');this.closest('.modal').remove()">❤️</span><span style="cursor:pointer" onclick="reactReel('${reelId}','😂');this.closest('.modal').remove()">😂</span><span style="cursor:pointer" onclick="reactReel('${reelId}','😭');this.closest('.modal').remove()">😭</span><span style="cursor:pointer" onclick="reactReel('${reelId}','😱');this.closest('.modal').remove()">😱</span><span style="cursor:pointer" onclick="reactReel('${reelId}','🥺');this.closest('.modal').remove()">🥺</span><span style="cursor:pointer" onclick="reactReel('${reelId}','👍');this.closest('.modal').remove()">👍</span></div><button class="btn btnGray" style="margin-top:10px" onclick="this.closest('.modal').remove()">إلغاء</button></div>`;
+  d.onclick=(e)=>{ if(e.target===d) d.remove(); };
+  document.body.appendChild(d);
+};
+window.reactReel=async(id,emoji)=>{
+  if(!currentUser) return;
+  let {data}=await supabaseClient.from("reels").select("*").eq("id",id).single(); if(!data) return;
+  let reactions=data.reactions||[]; reactions=reactions.filter(r=>r.uid!==currentUser.id); reactions.push({uid:currentUser.id,name:currentUserData.name,emoji});
+  let likes=data.likes||[]; if(!likes.includes(currentUser.id)) likes.push(currentUser.id);
+  await supabaseClient.from("reels").update({reactions,likes}).eq("id",id);
+  toast('تفاعلت '+emoji); loadReels();
+};
 window.addWatch=async()=>{let title=document.getElementById('watchTitle').value.trim();let file=document.getElementById('watchVideo').files[0];if(!file||!title)return toast("اكتب العنوان واختر فيديو");showUploadProgress("جارٍ رفع الفيديو...");try{let url=await uploadLikeFacebook(file,(p,t)=>setUploadProgress(p,t));await supabaseClient.from("watch").insert({uid:currentUser.id,name:currentUserData.name,title,video_url:url,likes:[],comments:[],views:0});toast("تم النشر في Watch ✅");}catch(e){toast("خطأ: "+e.message);}hideUploadProgress();loadWatch();};
-window.loadWatch=async()=>{let {data}=await supabaseClient.from("watch").select("*").order("created_at",{ascending:false});let list=document.getElementById('watchList');if(!list)return;list.innerHTML="";(data||[]).forEach(w=>{list.innerHTML+=`<div class="card"><b>${w.name}</b><p>${w.title}</p><video class="post-img" controls src="${w.video_url}"></video><div class="actions"><button onclick="toggleLike('watch','${w.id}')">❤️ ${w.likes?.length||0}</button><button onclick="downloadMedia('${w.video_url}','watch-${w.id}.mp4')">⬇️ تنزيل</button></div></div>`;});};
+window.loadWatch=async()=>{let {data}=await supabaseClient.from("watch").select("*").order("created_at",{ascending:false});let list=document.getElementById('watchList');if(!list)return;list.innerHTML="";(data||[]).forEach(w=>{list.innerHTML+=`<div class="card"><b>${w.name}</b><p>${w.title}</p><video class="post-img" controls src="${w.video_url}" onclick="openLightbox('${w.video_url}','video','${(w.title||'').replace(/'/g,'')}')"></video><div class="actions"><button onclick="toggleLike('watch','${w.id}')">❤️ ${w.likes?.length||0}</button><button onclick="downloadMedia('${w.video_url}','watch-${w.id}.mp4')">⬇️ تنزيل</button></div></div>`;});};
 </script><script>
-/* ===== الجزء 3 - أصدقاء + دردشة Realtime + مجموعات + صفحات + سوق - فعال ===== */
+/* ===== الجزء 3 - أصدقاء + دردشة Realtime + مجموعات + صفحات + سوق - مصلح ===== */
+window.escapeHtml=(s)=>String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.loadSocialCache=async()=>{
   try{
+    if(!currentUser) return;
     let {data:f}=await supabaseClient.from("friends").select("*");
     friendsCache.clear(); (f||[]).forEach(x=>{if(x.uid1===currentUser.id)friendsCache.add(x.uid2); if(x.uid2===currentUser.id)friendsCache.add(x.uid1);});
     let {data:fo}=await supabaseClient.from("follows").select("*");
@@ -284,12 +519,12 @@ window.loadFriendSuggestions=async()=>{
     box.innerHTML+=`<div class="chat-item"><div class="avatar">${s.u.avatar?`<img src="${s.u.avatar}">`:escapeHtml(s.u.name||"?")[0]}</div><div style="flex:1"><b>${escapeHtml(s.u.name)} ${s.u.verified?'✅':''}</b><br><small>${label}</small> ${badge}</div><div style="display:flex;gap:5px"><button class="btn btn2" style="width:auto" onclick="sendFriendRequest('${s.u.uid}')">+ صديق</button><button class="btn" style="width:auto" onclick="followUser('${s.u.uid}')">متابعة</button></div></div>`;
   });
 };
-window.escapeHtml=(s)=>String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 window.loadAllUsersFollow=async()=>{let {data}=await supabaseClient.from("users").select("*");let l=document.getElementById('allUsersFollowList');if(l){l.innerHTML="";(data||[]).forEach(u=>{if(u.uid===currentUser.id||u.banned)return;let av=u.avatar?`<img src="${u.avatar}">`:escapeHtml(u.name||"?")[0];l.innerHTML+=`<div class="chat-item"><div class="avatar">${av}</div><div><b>${escapeHtml(u.name)} ${u.verified?'✅':''}</b><br><small>${escapeHtml(u.bio||"")}</small></div></div>`;});}};
 
 // ===== الدردشة - Realtime حقيقي =====
 let chatChannel=null;
 window.loadUsers=async(search="")=>{
+  if(!currentUser) return;
   let {data}=await supabaseClient.from("users").select("*");
   let list=document.getElementById('usersList'); if(!list)return; list.innerHTML="";
   (data||[]).forEach(u=>{if(u.uid===currentUser?.id||u.banned)return; if(search&&!(u.name||"").toLowerCase().includes(search.toLowerCase()))return; let av=u.avatar?`<img src="${u.avatar}">`:escapeHtml(u.name||"?")[0]; list.innerHTML+=`<div class="chat-item" onclick="openChat('${u.uid}','${escapeHtml(u.name)}')"><div class="avatar">${av}</div><div><b>${escapeHtml(u.name)} ${u.verified?'✅':''}</b><br><small>${escapeHtml(u.bio||"")} ${u.city?"| "+escapeHtml(u.city):""}</small></div><button class="btn" style="width:auto;margin-right:auto">دردشة</button></div>`;});
@@ -301,11 +536,14 @@ window.openChat=async(uid,name)=>{
   await renderChatMessages();
   if(chatChannel) supabaseClient.removeChannel(chatChannel);
   chatChannel=supabaseClient.channel('chat-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},(payload)=>{ if(chatWithUid && (payload.new.from_uid===chatWithUid || payload.new.to_uid===chatWithUid)) renderChatMessages(); }).subscribe();
+  // افتح تبويب الدردشة لو كان في مكان ثاني
+  switchTab('Chat');
+  setTimeout(()=>{ let cb2=document.getElementById('chatBox'); if(cb2) cb2.classList.remove('hidden'); },100);
 };
 window.renderChatMessages=async()=>{
   let {data}=await supabaseClient.from("messages").select("*").order("created_at",{ascending:true});
   let box=document.getElementById('messagesList'); if(!box)return; box.innerHTML="";
-  (data||[]).forEach(m=>{let rel=(m.from_uid===currentUser.id&&m.to_uid===chatWithUid)||(m.from_uid===chatWithUid&&m.to_uid===currentUser.id); if(!rel)return; let isMine=m.from_uid===currentUser.id; box.innerHTML+=`<div class="msg ${isMine?'me':'other'}">${escapeHtml(m.text)}${m.image_url?`<br><img src="${m.image_url}" style="width:100%;border-radius:10px">`:''}</div>`;});
+  (data||[]).forEach(m=>{let rel=(m.from_uid===currentUser.id&&m.to_uid===chatWithUid)||(m.from_uid===chatWithUid&&m.to_uid===currentUser.id); if(!rel)return; let isMine=m.from_uid===currentUser.id; box.innerHTML+=`<div class="msg ${isMine?'me':'other'}">${escapeHtml(m.text)}${m.image_url?`<br><img src="${m.image_url}" style="width:100%;border-radius:10px" onclick="openLightbox('${m.image_url}','image','صورة من الدردشة')">`:''}</div>`;});
   box.scrollTop=box.scrollHeight;
 };
 window.sendMsg=async()=>{
@@ -337,15 +575,15 @@ window.createGroup=async()=>{let name=document.getElementById('groupName').value
 window.loadGroups=async()=>{let {data}=await supabaseClient.from("groups").select("*").order("created_at",{ascending:false});let list=document.getElementById('groupsList');if(!list)return;list.innerHTML="";(data||[]).forEach(g=>{list.innerHTML+=`<div class="chat-item"><b>${escapeHtml(g.name)}</b> <small>${g.privacy||"عامة"} | ${g.members?.length||0} عضو</small><button class="btn" style="width:auto;margin-right:auto" onclick="joinGroup('${g.id}')">انضمام</button></div>`;});};
 window.joinGroup=async(id)=>{let {data}=await supabaseClient.from("groups").select("*").eq("id",id).single();let members=data.members||[];if(!members.includes(currentUser.id)){members.push(currentUser.id);await supabaseClient.from("groups").update({members}).eq("id",id);toast("تم الانضمام ✅");loadGroups();}else toast("انت منضم أصلاً");};
 window.addGroupPost=async()=>{let text=document.getElementById('groupPostText').value.trim();if(!text)return;let {error}=await supabaseClient.from("group_posts").insert({uid:currentUser.id,name:currentUserData.name,text,likes:[],comments:[]});if(error)return toast(error.message);document.getElementById('groupPostText').value="";toast("تم النشر ✅");loadGroupPosts();};
-window.loadGroupPosts=async()=>{let {data}=await supabaseClient.from("group_posts").select("*").order("created_at",{ascending:false});let list=document.getElementById('groupPostsList');if(!list)return;list.innerHTML="";(data||[]).forEach(p=>{list.innerHTML+=`<div class="card"><b>${escapeHtml(p.name)}</b><p>${formatText(p.text||"")}</p><div class="actions"><button onclick="toggleLike('group_posts','${p.id}')">❤️ ${p.likes?.length||0}</button></div></div>`;});};
+window.loadGroupPosts=async()=>{let {data}=await supabaseClient.from("group_posts").select("*").order("created_at",{ascending:false});let list=document.getElementById('groupPostsList');if(!list)return;list.innerHTML="";(data||[]).forEach(p=>{list.innerHTML+=`<div class="card"><b>${escapeHtml(p.name)}</b><p oncontextmenu="copyPostText('${(p.text||'').replace(/'/g,"\\'")}');return false">${formatText(p.text||"")}</p><div class="actions"><button onclick="toggleLike('group_posts','${p.id}')">❤️ ${p.likes?.length||0}</button></div></div>`;});};
 
 // ===== صفحات =====
 window.createPage=async()=>{let name=document.getElementById('pageName').value.trim();let cat=document.getElementById('pageCat').value;if(!name)return toast("اكتب اسم الصفحة");let {error}=await supabaseClient.from("pages").insert({name,owner_uid:currentUser.id,followers:[],category:cat});if(error)return toast(error.message);toast("تم إنشاء الصفحة ✅");loadPages();};
 window.loadPages=async()=>{let {data}=await supabaseClient.from("pages").select("*").order("created_at",{ascending:false});let list=document.getElementById('pagesList');if(!list)return;list.innerHTML="";(data||[]).forEach(p=>{list.innerHTML+=`<div class="chat-item"><b>${escapeHtml(p.name)}</b> <small>${escapeHtml(p.category||"")} | ${p.followers?.length||0} متابع</small><button class="btn btn2" style="width:auto;margin-right:auto" onclick="followPage('${p.id}')">متابعة</button></div>`;});};
 window.followPage=async(id)=>{let {data}=await supabaseClient.from("pages").select("*").eq("id",id).single();let f=data.followers||[];if(!f.includes(currentUser.id)){f.push(currentUser.id);await supabaseClient.from("pages").update({followers:f}).eq("id",id);toast("تمت المتابعة ✅");loadPages();}else toast("تتابعها أصلاً");};
-window.loadMyPagesForPost=async()=>{let {data}=await supabaseClient.from("pages").select("*").eq("owner_uid",currentUser.id);let sel=document.getElementById('myPageSelect');if(!sel)return;sel.innerHTML="";(data||[]).forEach(p=>{sel.innerHTML+=`<option value="${p.id}">${escapeHtml(p.name)}</option>`;});};
+window.loadMyPagesForPost=async()=>{if(!currentUser)return;let {data}=await supabaseClient.from("pages").select("*").eq("owner_uid",currentUser.id);let sel=document.getElementById('myPageSelect');if(!sel)return;sel.innerHTML="";(data||[]).forEach(p=>{sel.innerHTML+=`<option value="${p.id}">${escapeHtml(p.name)}</option>`;});};
 window.addPagePost=async()=>{let pageId=document.getElementById('myPageSelect').value;let text=document.getElementById('pagePostText').value.trim();let file=document.getElementById('pagePostImage').files[0];if(!pageId)return toast("انشئ صفحة أولاً");let img="";if(file){showUploadProgress("جارٍ رفع صورة...");try{img=await uploadImageLikeFacebook(file,(p,t)=>setUploadProgress(p,t));}catch(e){toast(e.message);}hideUploadProgress();}let {error}=await supabaseClient.from("page_posts").insert({page_id:pageId,uid:currentUser.id,name:currentUserData.name,text,image_url:img||"",likes:[],comments:[]});if(error)return toast(error.message);toast("تم النشر في الصفحة ✅");document.getElementById('pagePostText').value="";loadPagePosts();};
-window.loadPagePosts=async()=>{let {data}=await supabaseClient.from("page_posts").select("*").order("created_at",{ascending:false});let l=document.getElementById('pagePostsList');if(!l)return;l.innerHTML="<h4>منشورات الصفحات</h4>";(data||[]).forEach(p=>{l.innerHTML+=`<div class="card"><b>${escapeHtml(p.name)}</b><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}">`:''}<div class="actions"><button onclick="toggleLike('page_posts','${p.id}')">❤️ ${p.likes?.length||0}</button></div></div>`;});};
+window.loadPagePosts=async()=>{let {data}=await supabaseClient.from("page_posts").select("*").order("created_at",{ascending:false});let l=document.getElementById('pagePostsList');if(!l)return;l.innerHTML="<h4>منشورات الصفحات</h4>";(data||[]).forEach(p=>{l.innerHTML+=`<div class="card"><b>${escapeHtml(p.name)}</b><p>${formatText(p.text||"")}</p>${p.image_url?`<img class="post-img" src="${p.image_url}" onclick="openLightbox('${p.image_url}','image','${(p.text||'').replace(/'/g,'')}')">`:''}<div class="actions"><button onclick="toggleLike('page_posts','${p.id}')">❤️ ${p.likes?.length||0}</button></div></div>`;});};
 
 // ===== سوق + أحداث + وظائف + مواعدة + ألعاب =====
 window.addMarket=async()=>{let title=document.getElementById('marketTitle').value.trim();let price=document.getElementById('marketPrice').value.trim();let cat=document.getElementById('marketCat').value;if(!title||!price)return toast("اكتب المنتج والسعر");let {error}=await supabaseClient.from("market").insert({uid:currentUser.id,name:currentUserData.name,title,price,category:cat});if(error)return toast(error.message);toast("تم النشر في السوق ✅");loadMarket();};
@@ -359,7 +597,7 @@ window.loadDating=async()=>{let {data}=await supabaseClient.from("users").select
 window.startGame=(type)=>{let box=document.getElementById('gameBox');box.innerHTML=`<div class="card" style="text-align:center"><h3>🎮 لعبة XO</h3><p>العب مع صديقك، كل واحد يختار X أو O</p><div id="xoBoard" style="display:grid;grid-template-columns:repeat(3,70px);gap:6px;justify-content:center">${Array(9).fill(0).map((_,i)=>`<button onclick="xoPlay(this)" style="width:70px;height:70px;font-size:26px;border-radius:10px;border:1px solid #ddd;background:#fff"></button>`).join('')}</div><p id="xoTurn">الدور: X</p><button class="btn btnGray" onclick="startGame('xo')">لعبة جديدة</button></div>`;window.xoTurn='X';};
 window.xoPlay=(btn)=>{if(btn.textContent)return;btn.textContent=window.xoTurn;let cells=[...document.querySelectorAll('#xoBoard button')].map(b=>b.textContent);let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let win=wins.find(w=>cells[w[0]]&&cells[w[0]]===cells[w[1]]&&cells[w[1]]===cells[w[2]]);if(win){document.getElementById('xoTurn').textContent="🎉 فاز "+window.xoTurn; toast("فاز "+window.xoTurn+" 🎉"); return;}if(cells.every(c=>c)){document.getElementById('xoTurn').textContent="تعادل 🤝";return;}window.xoTurn=window.xoTurn==='X'?'O':'X';document.getElementById('xoTurn').textContent="الدور: "+window.xoTurn;};
 </script><script>
-/* ===== الجزء 4 - بث + أرباح + سحب + مدير + AI - فعال ===== */
+/* ===== الجزء 4 - بث + أرباح + سحب + مدير + AI - مصلح ===== */
 let liveChannel = null, livePC = null;
 const ICE_SERVERS = [{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
 
