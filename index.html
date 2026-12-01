@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1877f2">
-<meta name="description" content="الرازحي تواصل عالمي - تواصل واربح">
+<meta name="description" content="الرازحي تواصل عالمي - تواصل واربح - قصائد الشاعر عبدالغني الرازحي">
 <link rel="manifest" href="manifest.json">
 <title>الرازحي تواصل عالمي</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -69,6 +69,9 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:3000;display:none;align-items:center;justify-content:center;flex-direction:column}
 #lightbox img,#lightbox video{max-width:100%;max-height:88vh;border-radius:10px;object-fit:contain}
 #lightboxClose{position:absolute;top:12px;left:12px;background:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
+/* قصائد الشاعر عبدالغني الرازحي */
+.poem-box{background:#fffdf5;border:1px solid #e8d9a0;border-right:5px solid #c9a227;border-radius:12px;padding:14px;margin:10px;white-space:pre-line;line-height:2.1;font-size:17px}
+.poem-title{color:#1a3a1a;font-size:19px;font-weight:bold;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -101,8 +104,197 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd
 <div id="tab-Ads" class="tab hidden"><div class="card"><h3>📢 مدير الإعلانات</h3><input id="adTitle" placeholder="عنوان الإعلان"><input id="adBudget" placeholder="الميزانية بالريال"><select id="adTarget"><option>الكل</option><option>اليمن</option><option>صنعاء</option><option>عدن</option></select><button class="btn btnGold" onclick="createAd()">إنشاء إعلان</button><div id="adsList"></div></div></div>
 <div id="tab-Admin" class="tab hidden"><div class="card"><h3>👑 لوحة المدير - عبدالغني عبدالرزاق الرازحي</h3><p>المستخدمين: <b id="adminUsersCount">0</b> | المنشورات: <b id="adminPostsCount">0</b> | السحب: <b id="adminPayoutsCount">0</b> | الإعلانات: <b id="adminAdsCount">0</b></p></div><div class="card"><h3>👥 كل المستخدمين</h3><div id="adminUsersList"></div></div><div class="card"><h3>📝 كل المنشورات</h3><div id="adminPostsList"></div></div><div class="card"><h3>💸 كل طلبات السحب</h3><div id="adminAllPayouts"></div></div><div class="card"><h3>📢 كل الإعلانات</h3><div id="adminAllAds"></div></div><div class="card"><h3>🚨 البلاغات</h3><div id="adminReportsList"></div></div></div>
 <div id="tab-AI" class="tab hidden"><div class="card"><h3>🤖 مساعد الرازحي الذكي</h3><p>اسألني عن أي شي، عن الشعر، عن اليمن، عن التطبيق</p><div id="aiChat" style="max-height:300px;overflow-y:auto"></div><input id="aiInput" placeholder="اكتب سؤالك..."><button class="btn" onclick="askAI()">إرسال</button></div></div>
+
+<!-- قسم قصائد الشاعر عبدالغني الرازحي - جديد -->
+<div id="tab-Poems" class="tab hidden">
+<div class="card"><h2 style="text-align:center">📜 قصائد الشاعر عبدالغني الرازحي</h2><p style="text-align:center;color:#666">اصول الفن من ارض اليمن - شعب اليمن شعب اصيل</p><p style="text-align:center">للتواصل: alrazhyabdulghanialrazhibdalgh@gmail.com | واتساب: 736251296</p></div>
+
+<div class="card"><div class="poem-title">1 - شعب اليمن بالحق والحكمة صدع</div><div class="poem-box">شعب اليمن بالحق والحكمة صدع 
+وهو سند غزة والاقصئ والقطاع 
+وذي يساند رغم من هو قد خضع 
+وخضوعهم عيبة وذلة و انطباع 
+وكل حاكم لليهودي قد ركع  
+وانفق لهم مالة وحالة والمتاع 
+كلن من اسرائيل وامريك افتجع
+وباع دينة والوطن ذي هو مشاع 
+كلن خذل غزة وربي قد نزع 
+منهم كرامتهم والا خلاق انتزاع 
+كلن لاسرائيل وامريكاء خنع
+حتئ اصبحو كالضبي في فم السباع
+وباعو الاقصئ وسيدي قال مع 
+وقال لستم وحدكم في ذا الصراع
+وباعو الاوطان والسيد شفع 
+وجاهد الكفار من دون انقطاع
+كم شخص في غزة مع اطفالة جوع 
+والكل منهم ذي يموتو كل ساع
+وكل حاكم وسط دارة قد شبع 
+ولايهمه اهل غزة ذي جياع
+غزة رحم من كل الاخوة قد قطع 
+واصبح بغابة للسباع هم والضباع
+كلن لصراخات الطفولة قد سمع 
+ولاحد اتحرك  بموجب الاستماع 
+ولاحد انكر لفعل اليهودة او منع
+كلن قد اتخاذل عن الاقصئ وباع
+والبعض بافعال اليهودي مقتنع 
+وذي يطبع جنبهم لابس قناع 
+والدعم للاقصئ وشعبة هي بدع 
+اما المراقص والمجون هذا انتفاع
+من قد ذراء الفتنة بيدة او زرع
+بايجني الباطل بدل شبرة ذراع
+والسيد القايد لهمة قد صفع 
+ملاطم صوتة ذي يدوي في البقاع
+والسيد القايد بحكمة قد سطع 
+وارساء سفينة امنة باقوئ  شراع
+والله سبحانة لشأنة قد رفع
+واصبح بعون الله بأعلى ارتفاع
+في البحر الأحمر كم  سفينة قد قلع
+وصار حاكم للبحار كما القلاع 
+ورقص اسفنهم في المندب برع 
+واجبر ترمب الكلب يعلن انخضاع 
+والفرط صوتي ذي تطور واخترع 
+نكل بهم يازين هذا الاختراع 
+جلب لاسرائيل وامريكاء الفزع
+وكل من طبع معاهم ضاع ضاع
+ومن على الاقصئ يدينة قد وضع 
+بانقتطع يدة من الجسم اقتطاع  
+يكفي بغزة يالعرب ماقد وقع 
+قومو انهضو لاللخضوع والانصياع 
+لابد مالعربان كامل تجتمع  
+ويكون مجلس امن واحد واجتماع
+والا فبا يزداد حجمك يالوجع 
+وتصل بتاثيرك الئ وسط النّخاع 
+ومن عن اجهادة بنفسة قد رجع
+غدا يجي لة من يمين الصاع صاع
+من هو لمنهاج النبي ذي يتبع 
+بيجد ويجاهد بقدر المستطاع
+جهاد اهل الشرك واجب  قد شرع
+بكتاب ربي والسنن ثم الاجماع
+جهاد من دون اي تخاذل او جزع 
+وضد صفقات التخاذل والخداع
+ذي مايجاهد كم ثمن هو قد دفع 
+واكبر ثمن. يصبح بلا اية دفاع
+قريب صرختنا وسط الاقصئ نضع
+ويشرق الاقصئ بنورة كالشعاع</div></div>
+
+<div class="card"><div class="poem-title">2 - يا ابن اليهودي لا تظن ان اليمن يقبل حياد</div><div class="poem-box">يأبن اليهودي لاتضن ان اليمن يقبل حياد
+شعب اليمن يشهد لة الماضي ولا يمكن يحيد 
+رغم السلام الي عقدتوا قابضين على الزناد
+حرب السلام تستخدموها لاجل تتعبوا رصيد
+يامن نقضتوا عهد رب الكون خلاق العباد 
+وكم قتلتوا انبياء وكم غدرتوا من عبيد
+نقض المواثيق اصبحت عادة وفوق الاعتياد 
+وكل ماعدتوا لعادتكم ترونا من جديد 
+كل الجرايم ذي بغزة قد حصدتوها حصاد
+لكن قسم بالله مانسكت وان عدتم نعيد
+حتى لو الحكام كلن قد خضع وقبل رقاد
+احنا رجال الله مايمكن نساوم في العضيد 
+حكام من كثر التخاذل صبحو مثل الجماد
+بلا شعور ولا كرامة خلو الاقصئ وحيد 
+على طريق القدس ياشعب اليمن واصل جهاد
+ولا تساوم في دماء الاطفال او دم الشهيد
+وفتحنا الموعود قرب مثلما ربي اراد 
+وجهاد مقدس ذي نقدم في طريقة كل جيد 
+والله لايمكن نقيم اية عزاء واية حداد
+حتى نحرر قدسنا من كل صهيوني بليد 
+بقيادة السيد علمنا الى الهداء والى الرشاد
+عبدالملك هو ابن بدر الدين ذي قولة سديد 
+بامر واحد يجلب العدوان الى بئس المهاد 
+ويجعل العالم يوقف من شجاعة هي اكيد 
+من قول اعدو ذي نعد اعتا الصواريخ الجداد
+ذي يخترق كل القبب وذو مدئ خارق بعيد 
+وكل مازادت قواهم بالسلاح وبالعتاد 
+يواجهوا منا ارادة اشد من صلب الحديد
+هذا طريق الحر ماتبدل الى يوم المعاد 
+والله مانرضى بديلة شيء الى يوم الوعيد 
+واتخبروا هدد سباء عن كل ماخبر وشاد 
+يخبرك انا اولوا عزما والوا باسا شديد 
+يارب ثبتنا على نهج التفاني والسداد
+واحفظ بلدنا الصامدة من كل شيطانا مريد</div></div>
+
+<div class="card"><div class="poem-title">3 - الله يصيبك يا زمان الشهرة</div><div class="poem-box">الله يصيبك يازمان الشهرة 
+فيك المصالح ذايبة بين سطور
+من مافعل صفحة وسوا نثرة
+يومين ثلاثة بس يصبح مشهور
+وذي يحاول صدق يعطي فكرة 
+سنين ينشر ماتوفق منشور 
+حتى ولو عندة امانة خبرة 
+ماتنفعة في وقت عكسا بيدور
+والبعض يصنع محتوئ من عمرة
+والبعض في صفحه كأنة مسعور
+من طبعة المشؤم تعرف سعرة 
+من صاحبة ماذاق لذة وسرور
+البعض مثلي طبعهم عالفطرة
+واخلاقهم فعلاً كلؤلو منثور
+ومن تعرضهم  بيحفر قبرة 
+ومن يريد تحطيمنا هو محجور
+وكتاب ربي ذي بينفح عطرة 
+من وضعنا الغدار اصبح مهجور
+عروة وثيقة هو عضة هو عبرة 
+ومن تمسك بة يصابح مأجور 
+ومن ترك حبلة سقط في حفرة 
+يصبح ولي ابليس غصبا مجبور</div></div>
+
+<div class="card"><div class="poem-title">4 - من هو بيشعر قام ويجاوبني</div><div class="poem-box">من هو بيشعر قام ويجاوبني 
+يشرح لي اسباب العرب للخذلان 
+يشرح هموم القدس ويشاركني
+ويفصل الموضوع حسب العنوان
+هل هو غلط مقصود والا فني 
+والا خضوع وذل لاجل العدوان 
+غبني عليكم يأهل غزة غبني 
+كم ذي تعانو بين كل النيران
+ذي يقصفوهم ثم بعده دفني
+وتحت الانقاض كلهم بالجثمان
+غزة تنادي من يجي ينقذني 
+وللأسف ماباعها الا الجيران
+غزة تقول حصاركم جوعني
+وهم يشوفوها بنضرة مختان
+غزة تقول النوم ماجاء جفني
+وهم جميعا صم دورا بكمان
+غزة تقول هذا العدو داهمني 
+وهم يشوفها بنضرة حسران
+غزة تقول هذا العدو هدمني 
+وهم يشوفها  بنضرة  بهتان 
+غزة تقول شعب اليمن ساندني 
+وهم يقول هي بتدعم ايران
+غزة تقول شعب اليمن ساعدني 
+وهم يقولوا هو مجوسي واخوان
+كمن  يهودي  كلب  بيمزقني 
+ويجي يطالبنا حقوق الانسان
+حقوق الانسان ذي تقول اتركني
+وهو يطالبها فرس والميدان
+حقوق الانسان ذي تقول احفضني
+من اجل ان تحفظ جميع الابدان 
+جاوب لة بالصوت باتخدمني
+من اجل ان نفسد جميع البلدان
+في الوجة يضهر انة حررني 
+و بالخفاء بيمص دم الابدان
+يضـهـر بمشـهــد ان هـو اكـلـنـي 
+وفي الخفاء بيضخ سم الحنشان</div></div>
+
+<div class="card"><div class="poem-title">5 - يا سيدي يا سيدي</div><div class="poem-box">ياسيدي ياسيدي 
+احنا معك ضد المعتدي 
+والله مانترددي
+شعب اليمن مالة مثيل 
+شعب اليمن كلة وحوش 
+تهوش في الجبهة تهوش 
+وتمرغ اناف الجيوش 
+ولانكيل ولانميل 
+ياسيدي احنا الجنود 
+نحارب اجموع اليهود 
+وحنا الذياب احنا الاسود 
+ومن غزانا اصبح قتيل 
+ياقدسنا ياقدسنا 
+احنا فدالك كلنا 
+صغيرنا وكبيرنا  
+شعب اليمن شعب اصيل
+والله مانخشاء العداء  
+مهما استثار وحشداء 
+ماهمنا جموع الرداء 
+واحنا نشفي القلب العليل</div></div>
 </div>
-<div id="bottomNav" class="bottom hidden"><div id="nav-Home" class="active" onclick="switchTab('Home')">🏠<br>الرئيسية</div><div id="nav-Discover" onclick="switchTab('Discover')">🔥<br>اكتشاف</div><div id="nav-Reels" onclick="switchTab('Reels')">🎬<br>ريلز</div><div id="nav-Watch" onclick="switchTab('Watch')">📺<br>Watch</div><div id="nav-Live" onclick="switchTab('Live')">🔴<br>بث</div><div id="nav-Chat" onclick="switchTab('Chat')">💬<br>دردشة</div><div id="nav-Groups" onclick="switchTab('Groups')">👥<br>مجموعات</div><div id="nav-Profile" onclick="switchTab('Profile')">👤<br>حسابي</div><div id="nav-Ads" onclick="switchTab('Ads')">📢<br>إعلانات</div><div id="nav-AI" onclick="switchTab('AI')">🤖<br>مساعد</div><div id="nav-Notifs" onclick="switchTab('Notifs')">🔔<br><span id="notifCount" class="hidden" style="background:red;color:#fff;padding:0 5px;border-radius:10px">0</span>إشعارات</div><div id="nav-Admin" class="hidden" onclick="switchTab('Admin')">👑<br>المدير</div></div><script>
+
+</div>
+<div id="bottomNav" class="bottom hidden"><div id="nav-Home" class="active" onclick="switchTab('Home')">🏠<br>الرئيسية</div><div id="nav-Discover" onclick="switchTab('Discover')">🔥<br>اكتشاف</div><div id="nav-Reels" onclick="switchTab('Reels')">🎬<br>ريلز</div><div id="nav-Watch" onclick="switchTab('Watch')">📺<br>Watch</div><div id="nav-Live" onclick="switchTab('Live')">🔴<br>بث</div><div id="nav-Chat" onclick="switchTab('Chat')">💬<br>دردشة</div><div id="nav-Groups" onclick="switchTab('Groups')">👥<br>مجموعات</div><div id="nav-Poems" onclick="switchTab('Poems')">📜<br>قصائدي</div><div id="nav-Profile" onclick="switchTab('Profile')">👤<br>حسابي</div><div id="nav-Ads" onclick="switchTab('Ads')">📢<br>إعلانات</div><div id="nav-AI" onclick="switchTab('AI')">🤖<br>مساعد</div><div id="nav-Notifs" onclick="switchTab('Notifs')">🔔<br><span id="notifCount" class="hidden" style="background:red;color:#fff;padding:0 5px;border-radius:10px">0</span>إشعارات</div><div id="nav-Admin" class="hidden" onclick="switchTab('Admin')">👑<br>المدير</div></div><script>
 /* ===== الجزء 2 - مصلح - لا تعيد تعريف supabaseClient ===== */
 const ADMIN_NAME = "عبدالغني عبدالرزاق الرازحي";
 const ADMIN_EMAIL = "admin@alrazhi.com";
@@ -209,7 +401,7 @@ window.uploadLikeFacebook=async(file,onProgress)=>{
 window.compressImageSmart=(file)=>{return new Promise((resolve)=>{if(!file.type.startsWith("image/"))return resolve(file);let img=new Image();img.onload=()=>{let w=img.width,h=img.height,maxDim=1080;if(w>maxDim||h>maxDim){if(w>h){h=Math.round(h*maxDim/w);w=maxDim;}else{w=Math.round(w*maxDim/h);h=maxDim;}}let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d');ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);c.toBlob((b)=>{resolve(new File([b],"compressed.jpg",{type:"image/jpeg"}));},'image/jpeg',0.85);};img.onerror=()=>resolve(file);img.src=URL.createObjectURL(file);});};
 window.uploadImageLikeFacebook=async(f,p)=>{let c=await compressImageSmart(f);return uploadLikeFacebook(c,p);};
 
-// ===== تبديل التبويبات =====
+// ===== تبديل التبويبات - يشمل قصائدي =====
 window.switchTab=(t)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.querySelectorAll('.bottom div').forEach(x=>x.classList.remove('active'));let tab=document.getElementById('tab-'+t); if(tab)tab.classList.remove('hidden');let n=document.getElementById('nav-'+t);if(n)n.classList.add('active');if(t==='Chat')loadUsers();if(t==='Discover')renderDiscover();if(t==='Groups'){loadGroups();loadGroupPosts();loadPages();loadMarket();loadPagePosts();loadEvents();loadJobs();}if(t==='Profile'){loadMyEarnings();loadMyPayouts();loadAdminPayouts();loadFriendSuggestions();loadProDashboard();loadSaved();}if(t==='Admin')loadAdmin();if(t==='Watch')loadWatch();if(t==='Reels')loadReels();window.scrollTo(0,0);};
 
 // ===== التسجيل والدخول - مصلح 100% =====
@@ -334,7 +526,6 @@ async function renderPosts(arr){
   let list=document.getElementById('postsList');if(!list)return;list.innerHTML="";
   let myList=document.getElementById('myPostsList');if(myList)myList.innerHTML="";
   let myCount=0;arr.sort((a,b)=>calcRank(b)-calcRank(a));
-  // جهز الريلز للصف بين المنشورات
   let reelsForFeed=[];
   try{ let {data:rd}=await supabaseClient.from("reels").select("*").order("created_at",{ascending:false}).limit(6); reelsForFeed=rd||[]; }catch(e){}
   let shown=0;
@@ -349,7 +540,6 @@ async function renderPosts(arr){
     let reach=p.is_original!==false?`<span style="background:#d4edda;padding:2px 6px;border-radius:8px;font-size:11px">🌍 أصلي</span>`:`<span style="background:#ffe0b2;padding:2px 6px;border-radius:8px;font-size:11px">👥 للأصدقاء فقط</span>`;
     let safeText=(p.text||'').replace(/'/g,"\\'").replace(/\n/g,' ');
     let commentsHtml=(p.comments||[]).map((c,ci)=>`<div class="comment"><b>${c.name}:</b> ${c.text}${c.likes?` <small>❤️ ${c.likes.length||0}</small>`:''}<br><button onclick="likeComment('${p.id}',${ci})" style="background:#fff;border:1px solid #ddd;border-radius:12px;padding:2px 8px;font-size:12px">❤️ إعجاب بالتعليق</button>${(c.replies||[]).map(r=>`<div style="margin:6px 12px 0 0;border-right:2px solid #1877f2;padding-right:8px;background:#fff;border-radius:8px;padding:4px"><b>${r.name}:</b> ${r.text}</div>`).join('')}<div style="display:flex;gap:4px;margin-top:4px"><input id="reply-${p.id}-${ci}" placeholder="رد..." style="padding:6px;margin:0"><button onclick="replyComment('${p.id}',${ci})" style="background:#1877f2;color:#fff;border:0;border-radius:8px;padding:6px 10px;width:auto">رد</button></div></div>`).join('');
-    // التفاعلات - تجميع الايموجي
     let reactCounts={}; (p.reactions||[]).forEach(r=>{ reactCounts[r.emoji]=(reactCounts[r.emoji]||0)+1; });
     let reactSummary=Object.entries(reactCounts).map(([e,c])=>`${e} ${c}`).join(' ');
     list.innerHTML+=`<div class="card"><div class="post-head"><div class="avatar">${avHtml}</div><div style="flex:1"><b>${p.name||"مستخدم"} ${p.verified?'✅':''}</b><br><small>${p.created_at?new Date(p.created_at).toLocaleString('ar'):''}</small></div>${p.uid===currentUser?.id||currentUserData?.name===ADMIN_NAME?`<button onclick="deletePost('${p.id}')">🗑️</button>`:''}${reach}</div>
@@ -358,7 +548,6 @@ async function renderPosts(arr){
     <small style="cursor:pointer" onclick="showReactions('${p.id}')">👁️ ${p.views||0} | ${reactSummary||'👍 '+(p.likes?.length||0)} | 💬 ${p.comments?.length||0} - اضغط تشوف من تفاعل</small>
     <div class="actions"><div class="like-wrap"><button oncontextmenu="showPicker(this,'${p.id}');return false" onmousedown="clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>showPicker(this,'${p.id}'),500)" onmouseup="clearTimeout(_longPressTimer)" ontouchstart="clearTimeout(_longPressTimer); _longPressTimer=setTimeout(()=>showPicker(this,'${p.id}'),500)" ontouchend="clearTimeout(_longPressTimer)" onclick="toggleLike('posts','${p.id}')">${liked?'❤️':'🤍'} إعجاب</button><div class="react-picker"><button onclick="reactPost('${p.id}','❤️')">❤️</button><button onclick="reactPost('${p.id}','😂')">😂</button><button onclick="reactPost('${p.id}','😭')">😭</button><button onclick="reactPost('${p.id}','😱')">😱</button><button onclick="reactPost('${p.id}','🥺')">🥺</button><button onclick="reactPost('${p.id}','👍')">👍</button></div></div><button onclick="document.getElementById('c-${p.id}').classList.toggle('hidden')">💬 تعليق</button><button onclick="sharePost('${p.id}')">↗️ مشاركة</button><button onclick="savePost('${p.id}')">🔖 حفظ</button><button onclick="reportPost('${p.id}')">🚨 إبلاغ</button>${p.video_url||p.image_url?`<button onclick="downloadPostMedia('${p.id}')">⬇️ تنزيل</button>`:''}</div>
     <div id="c-${p.id}" class="hidden"><input id="ci-${p.id}" placeholder="اكتب تعليق..."><button class="btn btn2" onclick="addComment('posts','${p.id}')">إرسال</button><div>${commentsHtml}</div></div></div>`;
-    // بين كل 3 منشورات - صف ريلز 2 جنب بعض
     if(shown%3===0 && reelsForFeed.length){
       list.innerHTML+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🎬 ريلز</b><span style="color:#1877f2;cursor:pointer" onclick="switchTab('Reels')">عرض الكل ›</span></div><div class="reels-row">${reelsForFeed.slice(0,2).map(r=>`<div class="reel-card" onclick="openLightbox('${r.video_url}','video','${(r.text||'').replace(/'/g,'')}')"><video src="${r.video_url}" muted preload="metadata"></video><span>▶️ ${r.name||''}</span></div>`).join('')}</div></div>`;
     }
@@ -405,7 +594,7 @@ list.innerHTML=`<div class="story" onclick="document.getElementById('storyFile')
 (data||[]).forEach(s=>{if(s.expires_at&&s.expires_at<Date.now())return;let inner=s.type==='video'?`<video src="${s.media_url}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" muted></video>`:`<img src="${s.media_url}">`;list.innerHTML+=`<div class="story" onclick="openLightbox('${s.media_url}','${s.type==='video'?'video':'image'}','${(s.name||'').replace(/'/g,'')}')">${inner}<b>${s.name}</b></div>`;});};
 window.viewStory=(url,type)=>{openLightbox(url,type);};
 
-// ===== ريلز و Watch - مصلح: الريلز كان يروح جدول غلط =====
+// ===== ريلز و Watch - مصلح =====
 window.addReel=async()=>{
   let text=document.getElementById('reelText').value.trim();
   let file=document.getElementById('reelVideo').files[0];
@@ -414,7 +603,6 @@ window.addReel=async()=>{
   showUploadProgress("جارٍ رفع الريلز... لا تخرج");
   try{
     let videoUrl=await uploadLikeFacebook(file,(p,t)=>setUploadProgress(p,t));
-    // أهم إصلاح: نحفظ في جدول reels الصحيح، ونتأكد انه انحفظ
     let {data,error}=await supabaseClient.from("reels").insert({uid:currentUser.id,name:currentUserData.name,verified:currentUserData.verified||false,text,video_url:videoUrl,likes:[],comments:[],views:0,reactions:[]}).select().single();
     if(error) throw error;
     if(!data) throw new Error('ما انحفظ الريلز - جرب مرة ثانية');
@@ -536,7 +724,6 @@ window.openChat=async(uid,name)=>{
   await renderChatMessages();
   if(chatChannel) supabaseClient.removeChannel(chatChannel);
   chatChannel=supabaseClient.channel('chat-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},(payload)=>{ if(chatWithUid && (payload.new.from_uid===chatWithUid || payload.new.to_uid===chatWithUid)) renderChatMessages(); }).subscribe();
-  // افتح تبويب الدردشة لو كان في مكان ثاني
   switchTab('Chat');
   setTimeout(()=>{ let cb2=document.getElementById('chatBox'); if(cb2) cb2.classList.remove('hidden'); },100);
 };
@@ -802,12 +989,12 @@ window.verifyUser=async(id,val)=>{await supabaseClient.from("users").update({ver
 window.banUser=async(id,val)=>{await supabaseClient.from("users").update({banned:val}).eq("id",id);toast(val?"تم الحظر":"تم فك الحظر");loadAdmin();};
 window.approveAd=async(id)=>{await supabaseClient.from("ads").update({status:"مقبول ✅"}).eq("id",id);toast("تم قبول الإعلان");loadAdmin();};
 
-// ===== الذكاء الاصطناعي =====
+// ===== الذكاء الاصطناعي - مع قصائد الرازحي =====
 window.askAI=async()=>{
   let inp=document.getElementById('aiInput'); let q=inp.value.trim(); if(!q)return;
   let box=document.getElementById('aiChat'); box.innerHTML+=`<div class="msg me">${escapeHtml(q)}</div>`; inp.value="";
   let ans="أنا مساعد الرازحي 🤖 ";
-  if(q.includes("شعر")||q.includes("قصيدة")) ans+="أنت في أرض الشعر، اليمن أصل الفن والشعر، والرازحي من أكبر شعراء اليمن، اكتب قصيدتك وانشرها واربح!";
+  if(q.includes("شعر")||q.includes("قصيدة")||q.includes("قصائد")) ans+="أنت في أرض الشعر، اليمن أصل الفن والشعر، والشاعر عبدالغني الرازحي له 5 قصائد في قسم (📜 قصائدي) في التطبيق، روح شوفها: شعب اليمن بالحق والحكمة صدع، ويا سيدي يا سيدي، وغيرها!";
   else if(q.includes("ربح")||q.includes("فلوس")) ans+="عشان تربح: انشر محتوى أصلي، اجمع 100 مشاهدة، وبعدها كل 1000 مشاهدة = 10$، وفعل الوضع الاحترافي";
   else if(q.includes("اليمن")) ans+="اليمن أصل العرب، أرض الحضارة والفن والشعر والكرم، صنعاء أقدم مدينة في العالم";
   else if(q.includes("السلام")||q.includes("مرحبا")||q.includes("اهلا")) ans+="أهلاً وسهلاً فيك في الرازحي تواصل عالمي 👑 نورت";
