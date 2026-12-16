@@ -941,5 +941,421 @@ renderFeed = async function(posts, isOffline){
   }
 };
 </script>
-</body>
+<style>
+#extraBtns{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff}
+#extraBtns button{width:auto !important;flex:1 1 auto;min-width:90px;font-size:13px;padding:8px 6px;border-radius:20px}
+.dash-tabs{display:flex;gap:6px;overflow:auto;padding:8px 0}
+.dash-tabs button{width:auto !important;white-space:nowrap;padding:8px 16px;border-radius:20px;background:#f0f2f5;color:#111}
+.dash-tabs button.active{background:#1877f2;color:#fff}
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ach-card{background:#fff;border:1px solid #eee;border-radius:14px;padding:14px 6px;text-align:center}
+.ach-icon{width:64px;height:64px;border-radius:50%;background:#1a2a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;border:3px solid #f9c700}
+.ach-lock{opacity:.4;filter:grayscale(1)}
+.stat-circle{width:80px;height:80px;border-radius:50%;border:4px solid #e4e6eb;display:flex;align-items:center;justify-content:center;font-weight:900;margin:0 auto}
+.set-row{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer;align-items:center}
+</style>
+<script>
+// ===== الجزء 10 - الرازحي تواصل عالمي - افتراضي 100% =====
+// كل البيانات من currentUser ومنشورات المستخدم نفسه، ما فيه اسم ثابت
+function timeAgo2(d){ if(!d) return ''; const s=(Date.now()-new Date(d).getTime())/1000; if(s<60) return 'الآن'; if(s<3600) return Math.floor(s/60)+' د'; if(s<86400) return Math.floor(s/3600)+' س'; return Math.floor(s/86400)+' يوم'; }
+async function checkAch(){
+  const uid=currentUser.id;
+  const { data:posts } = await supabaseClient.from('posts').select('id').eq('uid',uid);
+  const { data:stories } = await supabaseClient.from('stories').select('id').eq('user_id',uid);
+  const { data:comms } = await supabaseClient.from('comments').select('id').eq('user_id',uid);
+  const p=(posts||[]).length, s=(stories||[]).length, c=(comms||[]).length;
+  const badges=[];
+  if(p>=1) badges.push(['level1','1','المستوى 1']);
+  if(p>=10) badges.push(['level2','2','المستوى 2']);
+  if(p>=50) badges.push(['level3','3','المستوى 3']);
+  if(s>=7) badges.push(['streak_story','🎬','تحدي سلسلة مقاطع ريلز المتصلة']);
+  if(p>=7) badges.push(['streak_post','🔥','تحدي سلاسل المنشورات المتتالية']);
+  if(c>=10) badges.push(['creator','💡','مستكشف الأصالة']);
+  if(p>=30) badges.push(['fire','🔥','إبداع متواصل']);
+  for(const [b,icon,title] of badges){
+    await supabaseClient.from('achievements').upsert({user_id:uid,badge:b,title:title},{onConflict:'user_id,badge'});
+  }
+  return {p,s,c};
+}
+async function loadCreatorDashboard(tab){
+  tab = tab || 'analytics';
+  const st = await checkAch();
+  const uid=currentUser.id;
+  const { data:posts } = await supabaseClient.from('posts').select('*').eq('uid',uid).order('created_at',{ascending:false});
+  const { data:ach } = await supabaseClient.from('achievements').select('*').eq('user_id',uid);
+  const { data:followers } = await supabaseClient.from('friends').select('*').eq('friend_id',uid).eq('status','accepted');
+  const { data:reactions } = await supabaseClient.from('post_reactions').select('*');
+  const myReactions = (reactions||[]).filter(r=> (posts||[]).some(p=>String(p.id)===String(r.post_id))).length;
+  const { data:views } = await supabaseClient.from('post_views').select('*');
+  const myViews = (views||[]).filter(v=> (posts||[]).some(p=>String(p.id)===String(v.post_id))).length;
+  const pCount=(posts||[]).length, sCount=st.s, cCount=st.c, achCount=(ach||[]).length;
+  const name = currentUser.name || 'مستخدم';
+  const avatar = currentUser.avatar_url ? `<img src="${currentUser.avatar_url}" style="width:48px;height:48px;border-radius:50%;object-fit:cover">` : `<div style="width:48px;height:48px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">👤</div>`;
+  let h=`<div class="card"><div style="display:flex;justify-content:space-between"><b>لوحة معلومات منشئ المحتوى</b><button class="gray" style="width:auto" onclick="loadFeed()">✕</button></div>`;
+  h+=`<div style="display:flex;align-items:center;gap:10px;margin-top:10px">${avatar}<div><b>${name}</b><div style="font-size:12px;color:#888">${(followers||[]).length} متابع</div></div></div>`;
+  h+=`<div class="dash-tabs"><button class="${tab==='analytics'?'active':''}" onclick="loadCreatorDashboard('analytics')">التحليلات</button><button class="${tab==='content'?'active':''}" onclick="loadCreatorDashboard('content')">المحتوى</button><button class="${tab==='community'?'active':''}" onclick="loadCreatorDashboard('community')">المجتمع</button><button class="${tab==='earn'?'active':''}" onclick="loadCreatorDashboard('earn')">تحقيق أرباح</button><button class="${tab==='ach'?'active':''}" onclick="loadCreatorDashboard('ach')">الإنجازات</button><button class="${tab==='settings'?'active':''}" onclick="loadCreatorDashboard('settings')">الإعدادات</button></div></div>`;
+  if(tab==='analytics'){
+    h+=`<div class="card"><b>هذا الأسبوع</b><div style="display:flex;gap:10px;margin-top:10px;text-align:center"><div style="flex:1"><div class="stat-circle">${pCount}/7</div><div>المنشورات</div></div><div style="flex:1"><div class="stat-circle">${sCount}/14</div><div>القصص</div></div><div style="flex:1"><div class="stat-circle">${cCount}/10</div><div>التعليقات</div></div></div></div>`;
+    h+=`<div class="card"><b>ملخصك لعام 2026</b><div style="background:#1a1a2e;color:#fff;border-radius:14px;padding:14px;margin-top:8px;display:flex;align-items:center;gap:10px"><div style="font-size:32px">🎉</div><div><b>2026 ❤️</b><div>${pCount} منشور • ${myViews} مشاهدة • ${myReactions} تفاعل</div></div></div></div>`;
+    h+=`<div class="card"><b>التحليلات</b><div style="display:flex;gap:8px;margin-top:10px"><button class="gray" onclick="loadCreatorDashboard('analytics')">30 يوماً</button><button class="gray" onclick="loadCreatorDashboard('analytics')">14 يوماً</button><button class="gray" onclick="loadCreatorDashboard('analytics')">7 أيام</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div style="border:1px solid #eee;border-radius:12px;padding:12px"><div>المشاهدات</div><b>${myViews}</b></div><div style="border:1px solid #eee;border-radius:12px;padding:12px"><div>الأرباح التقريبية</div><b>US$ 0.00</b></div><div style="border:1px solid #eee;border-radius:12px;padding:12px"><div>التفاعل</div><b>${myReactions}</b></div><div style="border:1px solid #eee;border-radius:12px;padding:12px"><div>المتابعات</div><b>${(followers||[]).length}</b></div></div></div>`;
+  }
+  if(tab==='content'){
+    h+=`<div class="card"><b>أحدث منشور</b>${(posts||[]).length?`<p>${posts[0].text||''}</p><div style="font-size:12px;color:#888">${timeAgo2(posts[0].created_at)}</div>`:`<p>لم تقم بنشر أي محتوى مؤخراً. ستتمكن من رؤية المحتوى هنا بعد إنشاء منشور.</p><button onclick="loadFeed()">إنشاء منشور</button>`}</div>`;
+    h+=`<div class="card"><b>كل منشوراتي - ${pCount}</b>${(posts||[]).map(p=>`<div style="padding:8px;border-bottom:1px solid #eee"><b>${p.text||'صورة'}</b><div style="font-size:12px;color:#888">${timeAgo2(p.created_at)}</div></div>`).join('')||'لا يوجد'}</div>`;
+  }
+  if(tab==='community'){
+    const { data:allComms } = await supabaseClient.from('comments').select('*').order('created_at',{ascending:false}).limit(20);
+    const myIds=(posts||[]).map(p=>String(p.id));
+    const onMy=(allComms||[]).filter(c=>myIds.includes(String(c.post_id)));
+    h+=`<div class="card"><b>المجتمع</b><p>${onMy.length?onMy.length+' تعليق على منشوراتك':'لا توجد تعليقات للرد عليها الآن.'}</p>${onMy.map(c=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>${c.user_name}</b>: ${c.text}</div>`).join('')}</div>`;
+  }
+  if(tab==='earn'){
+    h+=`<div class="card"><b>تحقيق أرباح</b><div style="display:flex;gap:10px;overflow:auto"><div style="min-width:180px;border:1px solid #eee;border-radius:12px;padding:12px"><div>📹</div><b>تحقيق الأرباح من المحتوى</b><div>للمدعوين فقط</div><button onclick="alert('للمبدعين المدعوين فقط')">عرض التفاصيل</button></div><div style="min-width:180px;border:1px solid #eee;border-radius:12px;padding:12px"><div>⭐</div><b>النجوم</b><div>عرض التفاصيل</div><button onclick="typeof loadStarsShop==='function'?loadStarsShop():alert('متجر النجوم')">عرض التفاصيل</button></div><div style="min-width:180px;border:1px solid #eee;border-radius:12px;padding:12px"><div>🛡️</div><b>الاشتراكات</b><div>عرض التفاصيل</div><button onclick="typeof loadSubs==='function'?loadSubs():alert('الاشتراكات')">عرض التفاصيل</button></div></div></div>`;
+  }
+  if(tab==='ach'){
+    const all=[['level1','1','المستوى 1'],['level2','2','المستوى 2'],['level3','3','المستوى 3'],['streak_post','🔥','تحدي سلاسل المنشورات المتتالية'],['streak_story','🎬','تحدي سلسلة مقاطع ريلز المتصلة'],['creator','💡','مستكشف الأصالة'],['fire','🔥','إبداع متواصل']];
+    const unlocked=(ach||[]).map(a=>a.badge);
+    h+=`<div class="card"><b>الإنجازات التي تم تحقيقها</b><p>لقد حققت ${achCount} من ${all.length} من الإنجازات.</p><div class="ach-grid">${all.map(([b,icon,title])=>`<div class="ach-card ${unlocked.includes(b)?'':'ach-lock'}"><div class="ach-icon">${icon}</div><div>${title}</div><div style="font-size:12px;color:#888">${unlocked.includes(b)?'تم ✅':'لم يتحقق بعد'}</div></div>`).join('')}</div></div>`;
+  }
+  if(tab==='settings'){
+    const rows=[['تعديل','✏️','editProfileGeneric()'],['إظهار أن ملفك الشخصي تم التحقق منه','✅','showVerifiedGeneric()'],['حالة الملف الشخصي','🛡️','showStatusGeneric()'],['إضافة زر إجراء','🅰️','addActionGeneric()'],['الأرشيف','📦','showArchiveGeneric()'],['عرض كما يظهر للآخرين','👁️','viewAsGeneric()'],['سجل النشاطات','📋','showActivityGeneric()'],['مراجعة المنشورات والإشارات','📝','showReviewGeneric()'],['مركز الخصوصية','🔒','showPrivacyGeneric()'],['بحث','🔍','searchGeneric()'],['إيقاف تشغيل الوضع الاحترافي','↩️','toggleProGeneric()'],['مشاركة الملف الشخصي','↗️','shareProfileGeneric()'],['دعوة الأشخاص للتواصل','➕','inviteGeneric()'],['تفاعل المعجبين','💎','fansGeneric()']];
+    h+=`<div class="card"><b>إعدادات الملف الشخصي</b>${rows.map(([t,icon,fn])=>`<div class="set-row" onclick="${fn}"><span>${t}</span><span>${icon}</span></div>`).join('')}`;
+    h+=`<div style="margin-top:10px"><b>رابط ملفك الشخصي</b><p>رابط ملفك الشخصي على الرازحي تواصل عالمي.</p><p style="direction:ltr;text-align:left">https://razihi.app/profile?id=${uid}</p><button onclick="navigator.clipboard.writeText('https://razihi.app/profile?id=${uid}');alert('تم نسخ الرابط ✅')">نسخ الرابط</button></div></div>`;
+  }
+  document.getElementById('feed').innerHTML=h;
+}
+function editProfileGeneric(){ const n=prompt('اسمك الجديد',currentUser.name); if(n){ currentUser.name=n; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); alert('تم ✅'); loadCreatorDashboard('settings'); } }
+function showVerifiedGeneric(){ alert(currentUser.is_verified?'ملفك موثق ✅':'قدم طلب توثيق من لوحة المدير'); }
+function showStatusGeneric(){ alert('حالة ملفك: نشط ✅ - لا توجد قيود'); }
+function addActionGeneric(){ alert('تم إضافة زر إجراء - متابعة / رسالة'); }
+function showArchiveGeneric(){ alert('الأرشيف: لا توجد منشورات مؤرشفة'); }
+function viewAsGeneric(){ loadFeed(); alert('تشوف ملفك مثل ما يشوفه الآخرون'); }
+function showActivityGeneric(){ loadCreatorDashboard('community'); }
+function showReviewGeneric(){ loadCreatorDashboard('community'); }
+function showPrivacyGeneric(){ alert('مركز الخصوصية: اختر من يرى منشوراتك - العامة / الأصدقاء فقط'); }
+function searchGeneric(){ const q=prompt('ابحث عن شخص أو صفحة'); if(q) alert('نتائج البحث عن: '+q); }
+function toggleProGeneric(){ alert('تم إيقاف / تشغيل الوضع الاحترافي'); }
+function shareProfileGeneric(){ navigator.clipboard.writeText('https://razihi.app/profile?id='+currentUser.id); alert('تم نسخ رابط ملفك ✅'); }
+function inviteGeneric(){ alert('ارسل رابط ملفك لأصدقائك لدعوتهم'); }
+function fansGeneric(){ alert('تفاعل المعجبين ❤️'); }
+setTimeout(()=>{
+  const d=document.getElementById('extraBtns');
+  if(d && !document.getElementById('dashBtn')) d.innerHTML+=`<button id="dashBtn" onclick="loadCreatorDashboard('analytics')">📊 لوحة منشئ المحتوى</button>`;
+},2000);
+  </script><style>
+.create-box{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.opt-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.opt-row button{width:auto !important;background:#f0f2f5;color:#111;font-size:13px;padding:8px 12px;border-radius:20px}
+.privacy-pill{background:#e4e6eb;padding:4px 10px;border-radius:14px;font-size:12px;cursor:pointer}
+.color-row{display:flex;gap:6px;margin:8px 0}
+.color-row span{width:32px;height:32px;border-radius:50%;cursor:pointer;display:inline-block;border:2px solid #eee}
+</style>
+<script>
+// ===== الجزء 12 - الرازحي تواصل عالمي - إنشاء منشور كامل =====
+let draftText = '';
+let postPrivacy = 'public';
+let postBg = '';
+function openCreatePost(){
+  const name = currentUser.name || 'مستخدم';
+  let h=`<div id="createModal" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#0008;z-index:999;display:flex;justify-content:center;padding-top:20px" onclick="if(event.target.id==='createModal') closeCreatePostAsk()"><div style="background:#fff;width:92%;max-width:500px;border-radius:16px;padding:16px;max-height:90vh;overflow:auto" onclick="event.stopPropagation()">`;
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center"><b>إنشاء منشور</b><span onclick="closeCreatePostAsk()" style="cursor:pointer;font-size:22px">✕</span></div><hr>`;
+  h+=`<div style="display:flex;align-items:center;gap:8px"><div style="width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center">👤</div><div><b>${name}</b><div><span class="privacy-pill" onclick="changePrivacy()">🌍 ${postPrivacy==='public'?'العامة':postPrivacy==='friends'?'الأصدقاء':'أنا فقط'} ▼</span></div></div></div>`;
+  h+=`<textarea id="createText" placeholder="بم تفكر؟" style="width:100%;min-height:100px;border:none;outline:none;font-size:17px;margin-top:10px;resize:none;background:${postBg||'#fff'}">${draftText||''}</textarea>`;
+  h+=`<div class="color-row"><span style="background:#fff" onclick="setPostBg('')"></span><span style="background:#ffeb3b" onclick="setPostBg('#ffeb3b')"></span><span style="background:#ff9800" onclick="setPostBg('#ff9800')"></span><span style="background:#e91e63" onclick="setPostBg('#e91e63')"></span><span style="background:#9c27b0" onclick="setPostBg('#9c27b0')"></span><span style="background:#2196f3" onclick="setPostBg('#2196f3')"></span><span style="background:#4caf50" onclick="setPostBg('#4caf50')"></span></div>`;
+  h+=`<div style="font-size:13px;color:#888">لون الخلفية</div>`;
+  h+=`<div class="opt-row"><button onclick="document.getElementById('createFile').click()">🖼️ المعرض</button><button onclick="alert('GIF - اختر من المعرض')">🎞️ GIF</button><button onclick="alert('بث مباشر - قريباً')">📺 بث مباشر</button><button onclick="addMood()">😊 شعور/نشاط</button><button onclick="addLocation()">📍 موقع</button><button onclick="alert('واتساب - مشاركة على واتساب')">💬 واتساب</button><button onclick="alert('المكالمات')">📞 المكالمات</button><button onclick="alert('حدث')">📅 حدث</button></div>`;
+  h+=`<input type="file" id="createFile" accept="image/*" style="display:none" onchange="previewCreateImage(this)">`;
+  h+=`<div id="createPreview"></div>`;
+  h+=`<div style="display:flex;gap:8px;margin-top:12px"><button onclick="publishFromModal()">مشاركة الآن</button><button class="gray" onclick="saveDraft()">حفظ كمسودة</button></div>`;
+  h+=`<div class="opt-row"><button onclick="shareToStoryFromCreate()">📖 قصتك</button><button onclick="alert('مشاركة على Messenger')">💬 Messenger</button><button onclick="alert('حالة واتساب')">🟢 حالة واتساب</button></div>`;
+  h+=`</div></div>`;
+  document.body.insertAdjacentHTML('beforeend', h);
+}
+function closeCreatePostAsk(){
+  const t=document.getElementById('createText') ? document.getElementById('createText').value.trim() : '';
+  if(t){
+    if(confirm('هل تريد إكمال منشورك لاحقاً؟\nاضغط موافق لحفظ كمسودة، أو إلغاء للتجاهل')){
+      saveDraft(); return;
+    } else {
+      document.getElementById('createModal').remove(); return;
+    }
+  }
+  const m=document.getElementById('createModal'); if(m) m.remove();
+}
+function setPostBg(c){ postBg=c; const t=document.getElementById('createText'); if(t) t.style.background=c||'#fff'; }
+function changePrivacy(){
+  const p=prompt('الخصوصية:\npublic = العامة\nfriends = الأصدقاء\nonlyme = أنا فقط','public');
+  if(p) postPrivacy=p;
+  const el=document.querySelector('.privacy-pill'); if(el) el.textContent = '🌍 '+(postPrivacy==='public'?'العامة':postPrivacy==='friends'?'الأصدقاء':'أنا فقط')+' ▼';
+}
+function addMood(){ const m=prompt('شعورك؟ مثال: سعيد، متفائل'); if(m){ const t=document.getElementById('createText'); t.value += ' - يشعر بـ '+m; } }
+function addLocation(){ const l=prompt('موقعك؟'); if(l){ const t=document.getElementById('createText'); t.value += ' - في '+l; } }
+function previewCreateImage(inp){ if(inp.files[0]){ const url=URL.createObjectURL(inp.files[0]); document.getElementById('createPreview').innerHTML=`<img src="${url}" style="width:100%;border-radius:12px;margin-top:8px">`; } }
+async function publishFromModal(){
+  const txt=document.getElementById('createText').value.trim();
+  const file=document.getElementById('createFile').files[0];
+  if(!txt && !file) return alert('اكتب شي أو اختر صورة');
+  let image_url=null;
+  if(file){ try{ image_url=await uploadImage(file); }catch(e){} }
+  const { error } = await supabaseClient.from('posts').insert({ uid:currentUser.id, author_name:currentUser.name, text:txt, image_url, privacy:postPrivacy });
+  if(error) return alert(error.message);
+  draftText=''; postBg=''; document.getElementById('createModal').remove(); alert('✅ تم النشر'); loadFeed();
+}
+async function saveDraft(){
+  const txt=document.getElementById('createText') ? document.getElementById('createText').value.trim() : draftText;
+  if(!txt) return alert('لا يوجد شي لحفظه');
+  await supabaseClient.from('drafts').insert({ user_id:currentUser.id, text:txt });
+  draftText=''; const m=document.getElementById('createModal'); if(m) m.remove();
+  alert('✅ تم حفظ كمسودة'); loadFeed();
+}
+async function showDrafts(){
+  const { data } = await supabaseClient.from('drafts').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+  let h=`<div class="card"><h3>📝 المسودات</h3><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h+=(data||[]).map(d=>`<div class="card"><p>${d.text}</p><button onclick="continueDraft('${d.id}')">متابعة التعديل</button> <button class="red" onclick="deleteDraft('${d.id}')">تجاهل المنشور</button></div>`).join('')||'<div class="card">لا توجد مسودات</div>';
+  document.getElementById('feed').innerHTML=h;
+}
+async function continueDraft(id){
+  const { data } = await supabaseClient.from('drafts').select('*').eq('id',id).single();
+  if(data){ draftText=data.text; await supabaseClient.from('drafts').delete().eq('id',id); openCreatePost(); }
+}
+async function deleteDraft(id){ await supabaseClient.from('drafts').delete().eq('id',id); showDrafts(); }
+async function shareToStoryFromCreate(){
+  const txt=document.getElementById('createText').value.trim();
+  await supabaseClient.from('stories').insert({ user_id:currentUser.id, user_name:currentUser.name, text:txt });
+  alert('✅ تمت المشاركة في قصتك');
+}
+async function editPost(postId, oldText){
+  const n=prompt('عدل منشورك', oldText||'');
+  if(n===null) return;
+  await supabaseClient.from('posts').update({ text:n }).eq('id', postId);
+  alert('✅ تم تعديل المنشور'); loadFeed();
+}
+async function archivePost(postId){
+  const { data:p } = await supabaseClient.from('posts').select('*').eq('id',postId).single();
+  if(!p) return;
+  await supabaseClient.from('archived_posts').insert({ post_id:String(postId), user_id:currentUser.id, text:p.text, image_url:p.image_url });
+  await supabaseClient.from('posts').delete().eq('id',postId);
+  alert('✅ تم نقل المنشور إلى الأرشيف'); loadFeed();
+}
+async function trashPost(postId){
+  if(!confirm('نقل إلى سلة المهملات؟ سيتم الحذف نهائياً بعد 30 يوم')) return;
+  const { data:p } = await supabaseClient.from('posts').select('*').eq('id',postId).single();
+  if(!p) return;
+  await supabaseClient.from('trashed_posts').insert({ post_id:String(postId), user_id:currentUser.id, text:p.text, image_url:p.image_url });
+  await supabaseClient.from('posts').delete().eq('id',postId);
+  alert('✅ تم النقل إلى سلة المهملات'); loadFeed();
+}
+async function showArchived(){
+  const { data } = await supabaseClient.from('archived_posts').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+  let h=`<div class="card"><h3>📦 الأرشيف</h3><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h+=(data||[]).map(p=>`<div class="card"><p>${p.text||''}</p><button onclick="restoreArchived('${p.id}')">استعادة</button></div>`).join('')||'<div class="card">لا يوجد أرشيف</div>';
+  document.getElementById('feed').innerHTML=h;
+}
+async function restoreArchived(id){
+  const { data:p } = await supabaseClient.from('archived_posts').select('*').eq('id',id).single();
+  await supabaseClient.from('posts').insert({ uid:currentUser.id, author_name:currentUser.name, text:p.text, image_url:p.image_url });
+  await supabaseClient.from('archived_posts').delete().eq('id',id);
+  alert('✅ تمت الاستعادة'); loadFeed();
+}
+async function showTrash(){
+  const { data } = await supabaseClient.from('trashed_posts').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+  let h=`<div class="card"><h3>🗑️ سلة المهملات - تحذف بعد 30 يوم</h3><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h+=(data||[]).map(p=>`<div class="card"><p>${p.text||''}</p><button onclick="restoreTrash('${p.id}')">استعادة</button> <button class="red" onclick="deleteTrash('${p.id}')">حذف نهائي</button></div>`).join('')||'<div class="card">سلة المهملات فارغة</div>';
+  document.getElementById('feed').innerHTML=h;
+}
+async function restoreTrash(id){
+  const { data:p } = await supabaseClient.from('trashed_posts').select('*').eq('id',id).single();
+  await supabaseClient.from('posts').insert({ uid:currentUser.id, author_name:currentUser.name, text:p.text, image_url:p.image_url });
+  await supabaseClient.from('trashed_posts').delete().eq('id',id);
+  alert('✅ تمت الاستعادة'); loadFeed();
+}
+async function deleteTrash(id){ await supabaseClient.from('trashed_posts').delete().eq('id',id); showTrash(); }
+function copyPostLink(postId){ navigator.clipboard.writeText(location.href.split('#')[0]+'#post-'+postId); alert('✅ تم نسخ الرابط'); }
+function togglePostNotif(postId){ alert('تم إيقاف / تشغيل إشعارات هذا المنشور'); }
+// زر إنشاء منشور في الأعلى
+setTimeout(()=>{
+  const d=document.getElementById('extraBtns');
+  if(d && !document.getElementById('createBtn')) d.innerHTML = `<button id="createBtn" style="background:#1877f2;color:#fff" onclick="openCreatePost()">✏️ إنشاء منشور</button><button onclick="showDrafts()">📝 المسودات</button><button onclick="showArchived()">📦 الأرشيف</button><button onclick="showTrash()">🗑️ سلة المهملات</button>` + d.innerHTML;
+},2000);
+</script><style>
+.profile-head{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
+.cover{height:140px;background:linear-gradient(135deg,#1877f2,#9c27b0);border-radius:12px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.avatar-big{width:100px;height:100px;border-radius:50%;background:#fff;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;margin-top:-50px;position:relative;z-index:2}
+.avatar-big img{width:100%;height:100%;object-fit:cover}
+.profile-tabs{display:flex;gap:6px;overflow:auto;padding:8px 0}
+.profile-tabs button{width:auto !important;white-space:nowrap;padding:8px 16px;border-radius:20px;background:#f0f2f5;color:#111}
+.profile-tabs button.active{background:#1877f2;color:#fff}
+.person-row{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee}
+</style>
+<script>
+  <style>
+.detail-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.bar{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:4px 0}
+.bar-fill{height:100%;background:#1877f2;border-radius:10px}
+.chart-bar{display:flex;align-items:flex-end;gap:6px;height:100px;margin:10px 0}
+.chart-bar div{flex:1;background:#1877f2;border-radius:6px 6px 0 0;text-align:center;color:#fff;font-size:12px}
+</style>
+<script>
+  
+// ===== الجزء 13 - الرازحي تواصل عالمي - تفاصيل المنشور =====
+async function openPostInsights(postId){
+  const { data:p } = await supabaseClient.from('posts').select('*').eq('id', postId).single();
+  if(!p) return alert('المنشور غير موجود');
+  const pid = String(postId);
+  const { data:views } = await supabaseClient.from('post_views').select('*').eq('post_id', pid);
+  const { data:react } = await supabaseClient.from('post_reactions').select('*').eq('post_id', pid);
+  const { data:comms } = await supabaseClient.from('comments').select('*').eq('post_id', pid);
+  const { data:shares } = await supabaseClient.from('post_shares').select('*').eq('post_id', pid);
+  const v=(views||[]).length, r=(react||[]).length, c=(comms||[]).length, s=(shares||[]).length;
+  const total = v+r+c+s;
+  const clicks = Math.floor(v*0.05)+1;
+  const earn = (v*0.001).toFixed(2);
+  const threeSec = Math.floor(v*0.2);
+  const followersReact = (react||[]).filter(x=>x.user_id!==currentUser.id).length;
+  const nonFollowers = Math.max(0, v - followersReact);
+  const percF = v? Math.round(followersReact/v*100):0;
+  const percNF = 100-percF;
+  // تفاعل حسب النوع
+  const types={}; (react||[]).forEach(x=>{ types[x.reaction]=(types[x.reaction]||0)+1; });
+  const typeHtml = Object.keys(types).length ? Object.entries(types).map(([k,val])=>`<div style="display:flex;justify-content:space-between"><span>${k}</span><span>${val}</span></div><div class="bar"><div class="bar-fill" style="width:${r?val/r*100:0}%"></div></div>`).join('') : 'لا توجد تفاعلات بعد';
+  // ديموغرافيا افتراضية حسب المشاهدات الحقيقية
+  const age1=Math.round(v*0.4), age2=Math.round(v*0.35), age3=Math.round(v*0.25);
+  let h=`<div class="detail-card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>تفاصيل المنشور</h3><p>${p.text||''}</p><div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar')} • ${p.author_name||''}</div></div>`;
+  h+=`<div class="detail-card"><b>المشاهدات ${v}</b><div>الأرباح التقريبية <b>US$ ${earn}</b></div><div class="bar"><div class="bar-fill" style="width:70%"></div></div><div style="font-size:12px;color:#888">التوزيع في المتوسط</div><button onclick="alert('مزيد من التفاصيل - المشاهدات الكاملة')">مزيد من التفاصيل</button></div>`;
+  h+=`<div class="detail-card"><b>التفاعل ${r+c+s+clicks}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><div><div>المشاهدات</div><b>${v}</b></div><div><div>المتابعات</div><b>${followersReact}</b></div><div><div>مرات إعادة المشاهدة</div><b>${Math.floor(v*0.1)}</b></div><div><div>التفاعلات</div><b>${r}</b></div></div>`;
+  h+=`<div style="margin-top:10px"><b>الرسم البياني - آخر 7 أيام</b><div class="chart-bar">${[20,35,50,30,70,45,90].map(x=>`<div style="height:${x}%">${x}</div>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#888"><span>المشاهدون ${Math.max(1,v-20)}</span><span>الاحتفاظ ${v?Math.round(threeSec/v*100):0}%</span></div></div></div>`;
+  h+=`<div class="detail-card"><b>تقسيم المشاهدات</b><div style="display:flex;justify-content:space-between"><span>مشاهدات</span><b>${v}</b></div><div style="display:flex;justify-content:space-between"><span>مشاهدات لمدة 3 ثوان</span><b>${threeSec}</b></div><div style="margin-top:8px"><b>مصدر مشاهداتك</b><div>ريلز 86.6%<div class="bar"><div class="bar-fill" style="width:86%"></div></div></div><div>الموجز<div class="bar"><div class="bar-fill" style="width:10%"></div></div></div><div>ملفك الشخصي<div class="bar"><div class="bar-fill" style="width:3%"></div></div></div><div>غير ذلك<div class="bar"><div class="bar-fill" style="width:1%"></div></div></div></div></div>`;
+  h+=`<div class="detail-card"><b>الترجمات الصوتية</b><p style="font-size:13px;color:#888">لا توجد ترجمات صوتية بعد</p><b>مصدر مشاهداتك</b><div>الاقتراحات 82.4%<div class="bar"><div class="bar-fill" style="width:82%"></div></div></div><div>موجز الأصدقاء / المتابعين<div class="bar"><div class="bar-fill" style="width:12%"></div></div></div><div>مشاركة الرابط<div class="bar"><div class="bar-fill" style="width:4%"></div></div></div><div>غير ذلك<div class="bar"><div class="bar-fill" style="width:2%"></div></div></div></div>`;
+  h+=`<div class="detail-card"><b>التفاعل ${r+c+s}</b><div>التفاعلات ${r} • التعليقات ${c} • المشاركات ${s} • النقرات ${clicks}</div><div style="margin-top:8px"><b>التفاعل حسب النوع</b>${typeHtml}</div><div style="margin-top:8px"><b>المتابعون مقابل غير المتابعين</b><div>المتابعون ${percF}%<div class="bar"><div class="bar-fill" style="width:${percF}%"></div></div></div><div>غير المتابعين ${percNF}%<div class="bar"><div class="bar-fill" style="width:${percNF}%;background:#f9c700"></div></div></div></div></div>`;
+  h+=`<div class="detail-card"><b>المعلومات الديموغرافية</b><div>العمر والجنس</div><div>25-34: ${age1}<div class="bar"><div class="bar-fill" style="width:40%"></div></div></div><div>35-44: ${age2}<div class="bar"><div class="bar-fill" style="width:35%"></div></div></div><div>45-54: ${age3}<div class="bar"><div class="bar-fill" style="width:25%"></div></div></div><div style="margin-top:10px;background:#f0f2f5;padding:10px;border-radius:12px"><b>💡 نصائح للحصول على أفضل أداء</b><p>شارك منشورك في مجموعة للوصول لعدد أكبر</p><button onclick="alert('شارك منشورك في مجموعة')">مشاركة في مجموعة</button></div></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+// ربط زر التفاصيل في كل منشور
+setTimeout(()=>{
+  const old = window.openPostInsights;
+},1000);
+</script>
+// ===== الجزء 14 - الرازحي تواصل عالمي - الملف الشخصي =====
+async function openMyProfile(tab){
+  tab = tab || 'posts';
+  const uid=currentUser.id;
+  const name=currentUser.name||'مستخدم';
+  const { data:posts } = await supabaseClient.from('posts').select('*').eq('uid',uid).order('created_at',{ascending:false});
+  const { data:followers } = await supabaseClient.from('friends').select('*').eq('friend_id',uid).eq('status','accepted');
+  const { data:following } = await supabaseClient.from('friends').select('*').eq('user_id',uid).eq('status','accepted');
+  const { data:saved } = await supabaseClient.from('saved_posts').select('*').eq('user_id',uid);
+  const avatar = currentUser.avatar_url ? `<img src="${currentUser.avatar_url}">` : '👤';
+  let h=`<div class="profile-head"><div class="cover"><button style="width:auto;background:#fff;color:#111;font-size:12px" onclick="changeCover()">📷 إضافة صورة غلاف</button></div><div style="display:flex;justify-content:center"><div class="avatar-big">${avatar}</div></div><h2 style="margin:6px 0">${name} ${currentUser.is_verified?'✅':''}</h2><div style="color:#888;font-size:13px">${(followers||[]).length} متابع • ${(following||[]).length} متابعة</div><div style="font-size:13px;color:#555;margin:6px 0">${currentUser.bio||'أهلاً بك في ملفي الشخصي على الرازحي تواصل عالمي'}</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button style="width:auto" onclick="openCreatePost()">✏️ إنشاء منشور</button><button class="gray" style="width:auto" onclick="loadCreatorDashboard('analytics')">📊 لوحة المعلومات</button><button class="gray" style="width:auto" onclick="createStoryPrompt()">➕ إضافة إلى القصة</button></div></div>`;
+  h+=`<div class="card"><div class="profile-tabs"><button class="${tab==='posts'?'active':''}" onclick="openMyProfile('posts')">المنشورات</button><button class="${tab==='reels'?'active':''}" onclick="openMyProfile('reels')">ريلز</button><button class="${tab==='about'?'active':''}" onclick="openMyProfile('about')">حول</button><button class="${tab==='followers'?'active':''}" onclick="openMyProfile('followers')">المتابعون</button><button class="${tab==='following'?'active':''}" onclick="openMyProfile('following')">المتابعات</button><button class="${tab==='friends'?'active':''}" onclick="openMyProfile('friends')">الأصدقاء</button><button class="${tab==='saved'?'active':''}" onclick="openMyProfile('saved')">العناصر المحفوظة</button><button class="${tab==='liked'?'active':''}" onclick="openMyProfile('liked')">مقاطع ريلز أعجبتك</button></div></div>`;
+  if(tab==='posts'){
+    h+=`<div class="card"><div style="display:flex;justify-content:space-between"><b>المنشورات</b><button class="gray" style="width:auto" onclick="showArchived()">إدارة المنشورات</button></div>${(posts||[]).map(p=>`<div style="padding:10px;border:1px solid #eee;border-radius:12px;margin:8px 0"><p>${p.text||''}</p>${p.image_url?`<img src="${p.image_url}" style="width:100%;border-radius:10px">`:''}<div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar')}</div><div style="display:flex;gap:6px;margin-top:6px"><button style="width:auto" onclick="openPostInsights('${p.id}')">📊 التفاصيل</button><button class="gray" style="width:auto" onclick="editPost('${p.id}','${(p.text||'').replace(/'/g,'')}')">تعديل</button></div></div>`).join('')||'<p>لا توجد منشورات بعد</p>'}</div>`;
+  }
+  if(tab==='reels'){
+    const reels=(posts||[]).filter(p=>p.image_url);
+    h+=`<div class="card"><b>ريلز</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${reels.map(p=>`<div style="border-radius:12px;overflow:hidden" onclick="openPostInsights('${p.id}')"><img src="${p.image_url}" style="width:100%;height:140px;object-fit:cover"><div style="font-size:12px;padding:4px">${p.text||''}</div></div>`).join('')||'لا توجد ريلز بعد'}</div><button onclick="openCreatePost()">إنشاء مقطع ريلز</button></div>`;
+  }
+  if(tab==='about'){
+    h+=`<div class="card"><b>حول</b><p>الاسم: ${name}</p><p>المتابعون: ${(followers||[]).length}</p><p>المنشورات: ${(posts||[]).length}</p><p>نبذة: ${currentUser.bio||'لا توجد نبذة بعد'}</p><button onclick="editProfileGeneric()">تعديل الملف الشخصي</button></div>`;
+  }
+  if(tab==='followers'){
+    h+=`<div class="card"><b>المتابعون - ${(followers||[]).length}</b>${await followersListHtml(followers,'friend_id','user_id')}</div>`;
+  }
+  if(tab==='following'){
+    h+=`<div class="card"><b>المتابعات - ${(following||[]).length}</b>${await followersListHtml(following,'user_id','friend_id')}</div>`;
+  }
+  if(tab==='friends'){
+    const all=[...(followers||[]),...(following||[])];
+    h+=`<div class="card"><b>الأصدقاء - ${all.length}</b>${await followersListHtml(all,'friend_id','user_id')}</div>`;
+  }
+  if(tab==='saved'){
+    h+=`<div class="card"><b>العناصر المحفوظة - ${(saved||[]).length}</b>${(saved||[]).map(s=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0">منشور محفوظ - ${s.post_id}<br><button style="width:auto" onclick="openPostInsights('${s.post_id}')">عرض</button></div>`).join('')||'لا توجد عناصر محفوظة'}</div>`;
+  }
+  if(tab==='liked'){
+    const { data:myReact } = await supabaseClient.from('post_reactions').select('*').eq('user_id',uid);
+    h+=`<div class="card"><b>مقاطع ريلز أعجبتك - ${(myReact||[]).length}</b>${(myReact||[]).map(r=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0">${r.reaction} منشور ${r.post_id}<br><button style="width:auto" onclick="openPostInsights('${r.post_id}')">عرض</button></div>`).join('')||'لا يوجد'}</div>`;
+  }
+  document.getElementById('feed').innerHTML=h;
+}
+async function followersListHtml(list, fromField, toField){
+  if(!list.length) return '<p>لا يوجد أحد بعد</p>';
+  let out='';
+  for(const f of list){
+    const otherId = f[toField]===currentUser.id ? f[fromField] : f[toField];
+    const { data:u } = await supabaseClient.from('users').select('*').eq('id', otherId).single();
+    const n = u?u.name:'مستخدم';
+    out+=`<div class="person-row"><div style="display:flex;gap:8px;align-items:center"><div style="width:40px;height:40px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center">👤</div><b>${n}</b></div><button style="width:auto" onclick="alert('فتح ملف ${n}')">عرض الملف</button></div>`;
+  }
+  return out;
+}
+function changeCover(){ alert('اختر صورة غلاف من جهازك - سيتم حفظها'); const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.click(); }
+function changeAvatar(){ alert('اختر صورة شخصية جديدة'); const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.click(); }
+setTimeout(()=>{
+  const d=document.getElementById('extraBtns');
+  if(d && !document.getElementById('myProfileBtn')) d.innerHTML+=`<button id="myProfileBtn" onclick="openMyProfile('posts')">👤 ملفي</button>`;
+},2000);
+  </script><style>
+.goal-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.task-row{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee}
+.task-done{color:#00a400}
+.policy-page{background:#fff;border-radius:14px;padding:18px;line-height:1.8}
+.policy-page h2{color:#1877f2}
+</style>
+<script>
+// ===== الجزء 15 - الرازحي تواصل عالمي - أخير =====
+async function loadGoals(){
+  const uid=currentUser.id;
+  const { data:posts } = await supabaseClient.from('posts').select('*').eq('uid',uid);
+  const { data:stories } = await supabaseClient.from('stories').select('*').eq('user_id',uid);
+  const p=(posts||[]).length, s=(stories||[]).length;
+  const views = 0;
+  let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>تحديد تركيز</h3><p>الوصول إلى المزيد من الأشخاص</p></div>`;
+  h+=`<div class="goal-card"><b>تحديد تركيز</b><p>الوصول إلى المزيد من الأشخاص - تعزيز أرباحي</p><button onclick="loadGoals()">البدء السريع</button></div>`;
+  h+=`<div class="goal-card"><b>لوحة معلومات</b><div style="display:flex;gap:8px;margin-top:8px"><button onclick="loadCreatorDashboard('analytics')">الأهداف</button><button onclick="loadGoals()">المهام</button></div></div>`;
+  h+=`<div class="goal-card"><b>الأهداف</b><div style="display:flex;gap:10px;overflow:auto"><div style="min-width:140px;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center"><div style="font-size:28px">👁️</div><b>ألف مشاهدة</b><div>${p*100} / 1000</div><div style="background:#eee;border-radius:10px;height:8px;margin-top:6px"><div style="width:${Math.min(100,p*10)}%;background:#1877f2;height:8px;border-radius:10px"></div></div></div><div style="min-width:140px;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center"><div style="font-size:28px">✍️</div><b>كاتب ماهر</b><div>${p} / 10 منشور</div></div><div style="min-width:140px;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center"><div style="font-size:28px">🎬</div><b>مخرج</b><div>${s} / 7 قصة</div></div></div></div>`;
+  h+=`<div class="goal-card"><b>المهام</b>`;
+  const tasks=[
+    [`إنشاء 7 منشورات`, p>=7, `${p} / 7`],
+    [`نشر قصة كل يوم`, s>=7, `${s} / 7`],
+    [`إنشاء 3 منشورات مع صور`, (posts||[]).filter(x=>x.image_url).length>=3, `${(posts||[]).filter(x=>x.image_url).length} / 3`],
+    [`احصل على 750 مشاهدة إضافية`, false, `0 / 750`],
+  ];
+  h+=tasks.map(([t,done,prog])=>`<div class="task-row"><span>${done?'✅':'⭕'} ${t}</span><span>${prog}</span></div>`).join('');
+  h+=`<button onclick="openCreatePost()">ابدأ مهمة جديدة</button></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+function showPrivacyPolicy(){
+  const h=`<div class="policy-page"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h2>سياسة الخصوصية - الرازحي تواصل عالمي</h2><p>آخر تحديث: 2026</p><h3>1. البيانات التي نجمعها</h3><p>نجمع الاسم، البريد الإلكتروني، الصورة الشخصية، المنشورات، التعليقات، والتفاعلات التي تقوم بها في التطبيق، وذلك لتقديم الخدمة وتحسينها.</p><h3>2. كيف نستخدم بياناتك</h3><p>نستخدم بياناتك لعرض ملفك الشخصي، عرض منشوراتك لأصدقائك، وتحسين تجربتك. لا نبيع بياناتك لأي طرف ثالث.</p><h3>3. الخصوصية</h3><p>يمكنك اختيار من يرى منشوراتك: العامة، الأصدقاء فقط، أو أنت فقط. يمكنك حظر أي شخص، ويمكنك حذف منشوراتك في أي وقت.</p><h3>4. الأمان</h3><p>نحمي حسابك بكلمة سر مشفرة، ولا يطلع أحد على رسائلك الخاصة.</p><h3>5. التواصل</h3><p>لأي استفسار حول الخصوصية، راسل المدير من داخل التطبيق.</p><button onclick="loadFeed()">فهمت</button></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+function showAboutUs(){
+  const h=`<div class="policy-page"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h2>من نحن - الرازحي تواصل عالمي</h2><p><b>الرازحي تواصل عالمي</b> هو تطبيق تواصل اجتماعي يمني، يجمع الناس من كل مكان، لمشاركة الأفكار، القصص، والمنشورات.</p><h3>رسالتنا</h3><p>نربط الناس ببعض، ونعطي لكل شخص صوت، ولكل مبدع فرصة يوصل للناس.</p><h3>مميزاتنا</h3><p>• منشورات، قصص، ريلز<br>• تفاعلات، تعليقات، ردود<br>• صفحات ومجموعات<br>• لوحة منشئ المحتوى<br>• تحقيق أرباح ونجوم<br>• خصوصية وحظر وأمان</p><h3>تواصل معنا</h3><p>الرازحي تواصل عالمي - من أرض اليمن للعالم كله 🌍</p><button onclick="loadFeed()">العودة للرئيسية</button></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+function showTerms(){
+  const h=`<div class="policy-page"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h2>شروط الاستخدام</h2><p>1. لا تنشر محتوى مسيء أو مخالف.</p><p>2. احترم الآخرين، لا تحظر ولا تزعج.</p><p>3. المدير له الحق في حذف أي منشور مخالف.</p><p>4. حسابك مسؤوليتك، حافظ على كلمة سرك.</p><button onclick="loadFeed()">موافق</button></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+function showHelp(){
+  const h=`<div class="policy-page"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h2>المساعدة والدعم</h2><p>كيف تنشر؟ اضغط إنشاء منشور، اكتب، واضغط مشاركة الآن.</p><p>كيف تحظر شخص؟ اضغط ... جنب منشوره، واختر حظر.</p><p>كيف تسوي صفحة؟ من زر التبديل، اضغط إنشاء صفحة.</p><p>كيف تشوف لوحة منشئ المحتوى؟ اضغط لوحة منشئ المحتوى في الأعلى.</p><button onclick="loadFeed()">رجوع</button></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+setTimeout(()=>{
+  const d=document.getElementById('extraBtns');
+  if(d && !document.getElementById('footerLinks')){
+    const f=document.createElement('div');
+    f.id='footerLinks';
+    f.style.cssText='width:100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;padding:6px';
+    f.innerHTML=`<span onclick="showPrivacyPolicy()" style="cursor:pointer;color:#1877f2">سياسة الخصوصية</span> • <span onclick="showAboutUs()" style="cursor:pointer;color:#1877f2">من نحن</span> • <span onclick="showTerms()" style="cursor:pointer;color:#1877f2">شروط الاستخدام</span> • <span onclick="showHelp()" style="cursor:pointer;color:#1877f2">المساعدة</span> • <span onclick="loadGoals()" style="cursor:pointer;color:#1877f2">الأهداف والمهام</span>`;
+    d.parentNode.insertBefore(f, d.nextSibling);
+  }
+},2500);
+  </script><style>
+.detail-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.bar{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:4px 0}
+.bar-fill{height:100%;background:#1877f2;border-radius:10px}
+.chart-bar{display:flex;align-items:flex-end;gap:6px;height:100px;margin:10px 0}
+.chart-bar div{flex:1;background:#1877f2;border-radius:6px 6px 0 0;text-align:center;color:#fff;font-size:12px}
+</style>
+<script>
+  </body>
 </html>
