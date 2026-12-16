@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>الرازحي - تواصل عالمي</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui;background:#f0f2f5;padding-bottom:70px}
+header{position:fixed;top:0;right:0;left:0;height:52px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;box-shadow:0 1px 5px #0002;z-index:100}
+header b{color:#1877f2;font-size:22px}
+#feed{margin-top:60px;padding:10px;max-width:560px;margin-left:auto;margin-right:auto}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+input,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:5px 0;font-size:15px}
+button{border:0;border-radius:10px;padding:10px;background:#1877f2;color:#fff;font-weight:700;cursor:pointer;width:100%}
+button.gray{background:#e4e6eb;color:#111} button.red{background:#f02849}
+img.postimg{width:100%;border-radius:10px;margin-top:8px}
+nav{position:fixed;bottom:0;right:0;left:0;height:60px;background:#fff;display:flex;box-shadow:0 -1px 5px #0002;z-index:100}
+nav button{background:none;color:#111;font-size:12px;padding:2px}
+nav button.on{color:#1877f2}
+#offlineBar{background:#ff9800;color:#fff;text-align:center;padding:6px;font-size:13px;display:none}
+#updateBar{background:#1877f2;color:#fff;text-align:center;padding:8px;display:none}
+</style>
+</head>
+<body>
+<div id="offlineBar">⚠️ انت بدون نت - تشوف المنشورات السابقة المحفوظة</div>
+<div id="updateBar">🔄 فيه تحديث جديد - <span onclick="location.reload()" style="text-decoration:underline;cursor:pointer">اضغط للتحديث</span></div>
+<header><b>الرازحي</b><span id="myNameTop">...</span></header>
+<div id="feed"></div>
+<nav>
+<button class="on" onclick="showTab('home',this)">🏠<br>الرئيسية</button>
+<button onclick="showTab('friends',this)">👥<br>أصدقاء</button>
+<button onclick="showTab('notif',this)">🔔<br>إشعارات <span id="notifCount"></span></button>
+<button onclick="showTab('profile',this)">👤<br>ملفي</button>
+<button onclick="showTab('settings',this)">⚙️<br>إعدادات</button>
+</nav>
+<script>
+const SUPABASE_URL = "https://rookidhwjujqwqixxbke.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvb2tpZGh3anVqcXdxaXh4YmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Nzg5NDEsImV4cCI6MjExMTU1NDk0MX0.PFwWH8R8UkTgdHkIK2P_d5ST4OHSTqlH4tKAiFRi96g";
+const IMAGEKIT_AUTH_URL = "https://rookidhwjujqwqixxbke.supabase.co/functions/v1/swift-actionimagekit-auth";
+const APP_VERSION = "4.5.0";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+
+async function checkUpdate(){
+  try{
+    const r = await fetch('https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/version.json?t='+Date.now());
+    const j = await r.json();
+    if(j.version !== APP_VERSION) document.getElementById('updateBar').style.display='block';
+  }catch(e){}
+}
+checkUpdate(); setInterval(checkUpdate, 60000);
+
+function saveOffline(posts){ try{ localStorage.setItem('razihi_offline_posts', JSON.stringify(posts)); }catch(e){} }
+function getOffline(){ try{ return JSON.parse(localStorage.getItem('razihi_offline_posts')||'[]'); }catch(e){ return []; } }
+window.addEventListener('online', ()=>{ document.getElementById('offlineBar').style.display='none'; loadFeed(); });
+window.addEventListener('offline', ()=>{ document.getElementById('offlineBar').style.display='block'; renderFeed(getOffline(), true); });
+if(!navigator.onLine) document.getElementById('offlineBar').style.display='block';
+
+async function uploadImage(file){
+  const authRes = await fetch(IMAGEKIT_AUTH_URL, { headers:{ apikey: SUPABASE_KEY, Authorization: 'Bearer '+SUPABASE_KEY } });
+  const auth = await authRes.json();
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('fileName', 'post_'+Date.now()+'.jpg');
+  fd.append('signature', auth.signature);
+  fd.append('expire', auth.expire);
+  fd.append('token', auth.token);
+  fd.append('publicKey', auth.publicKey || '');
+  fd.append('folder', '/razihi');
+  const up = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method:'POST', body: fd });
+  const j = await up.json();
+  return j.url;
+}
+
+async function init(){
+  const { data:{ session } } = await supabaseClient.auth.getSession();
+  if(!session){ showLogin(); return; }
+  const { data:u } = await supabaseClient.from('users').select('*').eq('id', session.user.id).single();
+  if(!u){ showLogin(); return; }
+  currentUser = u;
+  document.getElementById('myNameTop').textContent = u.name || session.user.email;
+  loadFeed();
+}
+function showLogin(){
+  document.getElementById('feed').innerHTML = `<div class="card"><h2>الرازحي - تواصل عالمي</h2><p>ادخل باسمك الحقيقي، مش إيميل</p><input id="loginName" placeholder="اسمك الحقيقي - مثال: عبدالغني الرازحي"><input id="loginEmail" placeholder="إيميلك"><input id="loginPass" type="password" placeholder="كلمة السر"><button onclick="doLogin()">دخول / إنشاء حساب</button></div>`;
+}
+async function doLogin(){
+  const name = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  if(!name || !email || !pass) return alert('اكتب الاسم والإيميل وكلمة السر');
+  let { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
+  if(error){
+    const s = await supabaseClient.auth.signUp({ email, password: pass });
+    if(s.error) return alert(s.error.message);
+    data = s;
+  }
+  await supabaseClient.from('users').upsert({ id: data.user.id, name: name, email: email });
+  location.reload();
+}
+async function loadFeed(){
+  let posts = [];
+  if(navigator.onLine){
+    const { data } = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(30);
+    posts = data || [];
+    saveOffline(posts);
+  } else { posts = getOffline(); }
+  renderFeed(posts, !navigator.onLine);
+}
+function renderFeed(posts, isOffline){
+  let h = `<div class="card"><b>👤 ${currentUser ? currentUser.name : ''}</b><textarea id="postText" placeholder="بم تفكر؟ اكتب هنا..."></textarea><input type="file" id="postFile" accept="image/*"><button onclick="publishPost()">نشر - حقيقي</button>${isOffline ? '<p style="color:#ff9800;font-size:12px">تشوف المنشورات المحفوظة - بدون نت</p>' : ''}</div>`;
+  h += (posts||[]).map(p=>`<div class="card"><b>${p.author_name||p.name||'مستخدم'}</b><div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar-YE')}</div><p>${p.text||''}</p>${p.image_url ? `<img class="postimg" src="${p.image_url}">` : ''}<div style="display:flex;gap:6px"><button class="gray" onclick="toggleLike('${p.id}')">❤️ إعجاب</button><button class="gray" onclick="showComments('${p.id}')">💬 تعليق</button></div></div>`).join('') || '<div class="card">لا توجد منشورات بعد</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function publishPost(){
+  const txt = document.getElementById('postText').value.trim();
+  const file = document.getElementById('postFile').files[0];
+  if(!txt && !file) return alert('اكتب شي أو اختر صورة');
+  let image_url = null;
+  if(file){ try{ image_url = await uploadImage(file); }catch(e){ return alert('فشل رفع الصورة'); } }
+  const { error } = await supabaseClient.from('posts').insert({ uid: currentUser.id, author_name: currentUser.name, text: txt, image_url });
+  if(error) return alert(error.message);
+  loadFeed();
+}
+async function toggleLike(postId){
+  await supabaseClient.from('likes').insert({ post_id: postId, uid: currentUser.id });
+  alert('✅ تم الإعجاب');
+}
+async function showComments(postId){
+  const txt = prompt('اكتب تعليقك:');
+  if(!txt) return;
+  await supabaseClient.from('comments').insert({ post_id: postId, uid: currentUser.id, author_name: currentUser.name, text: txt });
+  alert('✅ تم التعليق');
+  loadFeed();
+}
+function showTab(tab, btn){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  if(tab==='home') loadFeed();
+  if(tab==='friends') document.getElementById('feed').innerHTML = '<div class="card"><h3>👥 الأصدقاء</h3><p>بيجي في الجزء 2</p></div>';
+  if(tab==='notif') document.getElementById('feed').innerHTML = '<div class="card"><h3>🔔 الإشعارات</h3><p>بيجي في الجزء 2</p></div>';
+  if(tab==='profile') document.getElementById('feed').innerHTML = `<div class="card"><h3>👤 ${currentUser.name}</h3><p>إيميل: ${currentUser.email||''}</p><button class="red" onclick="logout()">خروج</button></div>`;
+  if(tab==='settings') document.getElementById('feed').innerHTML = '<div class="card"><h3>⚙️ الإعدادات</h3><p>سياسة الخصوصية</p><p>شروط الاستخدام</p><p>من نحن</p><p>الإصدار: '+APP_VERSION+'</p></div>';
+}
+async function logout(){ await supabaseClient.auth.signOut(); localStorage.removeItem('razihi_offline_posts'); location.reload(); }
+init();
+<script>
+// ===== الجزء 2 - مفحوص =====
+async function loadFriendsTab(){
+  const { data:users } = await supabaseClient.from('users').select('*').neq('id', currentUser.id).limit(20);
+  const { data:reqs } = await supabaseClient.from('friends').select('*').eq('friend_id', currentUser.id).eq('status','pending');
+  let h = `<div class="card"><h3>👥 أصدقاء - حقيقي</h3><p>طلبات معلقة: ${(reqs||[]).length}</p>`;
+  h += (reqs||[]).map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>طلب صداقة</b><button style="width:auto" onclick="acceptFriend('${r.id}')">قبول</button></div>`).join('');
+  h += `<h4>اقتراحات - ناس حقيقية</h4>`;
+  h += (users||[]).map(u=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>${u.name}</b><button style="width:auto" onclick="sendFriend('${u.id}')">+ إضافة</button></div>`).join('') || 'لا يوجد مستخدمين بعد';
+  h += `</div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function sendFriend(toId){
+  const { error } = await supabaseClient.from('friends').insert({ user_id: currentUser.id, friend_id: toId, status:'pending' });
+  if(error) return alert('انت رسلت له قبل كذا');
+  alert('✅ تم إرسال طلب الصداقة');
+  await supabaseClient.from('notifications').insert({ user_id: toId, from_id: currentUser.id, from_name: currentUser.name, type:'friend', text:'أرسل لك طلب صداقة' });
+  loadFriendsTab();
+}
+async function acceptFriend(id){
+  await supabaseClient.from('friends').update({ status:'accepted' }).eq('id', id);
+  alert('✅ صرتو أصدقاء');
+  loadFriendsTab();
+}
+async function loadNotifTab(){
+  const { data } = await supabaseClient.from('notifications').select('*').eq('user_id', currentUser.id).order('created_at',{ascending:false}).limit(30);
+  let h = `<div class="card"><h3>🔔 إشعارات - حقيقية</h3><button class="gray" onclick="markAllRead()">تحديد الكل كمقروء</button>`;
+  h += (data||[]).map(n=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0;background:${n.is_read?'#fff':'#fff3e0'}"><b>${n.from_name||''}</b> ${n.text||''}<div style="font-size:12px;color:#888">${new Date(n.created_at).toLocaleString('ar-YE')}</div></div>`).join('') || 'لا توجد إشعارات';
+  h += `</div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function markAllRead(){
+  await supabaseClient.from('notifications').update({ is_read:true }).eq('user_id', currentUser.id).eq('is_read', false);
+  updateBadge();
+  loadNotifTab();
+}
+async function updateBadge(){
+  const { count } = await supabaseClient.from('notifications').select('*',{count:'exact',head:true}).eq('user_id', currentUser.id).eq('is_read', false);
+  const el = document.getElementById('notifCount');
+  if(el) el.textContent = count>0 ? '('+count+')' : '';
+}
+async function loadStories(){
+  const { data } = await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(20);
+  let h = `<div class="card"><h3>📸 القصص</h3><input type="file" id="storyFile" accept="image/*"><input id="storyText" placeholder="اكتب على القصة..."><button onclick="publishStory()">نشر قصة</button><div style="display:flex;gap:8px;overflow:auto;margin-top:10px">`;
+  h += (data||[]).map(s=>`<div style="min-width:100px;text-align:center"><img src="${s.image_url}" style="width:90px;height:120px;object-fit:cover;border-radius:12px"><div style="font-size:12px">${s.author_name}</div></div>`).join('') || 'لا توجد قصص';
+  h += `</div></div>`;
+  return h;
+}
+async function publishStory(){
+  const file = document.getElementById('storyFile').files[0];
+  const txt = document.getElementById('storyText').value;
+  if(!file) return alert('اختر صورة للقصة');
+  const url = await uploadImage(file);
+  await supabaseClient.from('stories').insert({ uid: currentUser.id, author_name: currentUser.name, text: txt, image_url: url });
+  alert('✅ تم نشر القصة');
+  loadFeed();
+}
+async function loadMessagesTab(){
+  const { data:users } = await supabaseClient.from('users').select('*').neq('id', currentUser.id).limit(20);
+  let h = `<div class="card"><h3>💬 الرسائل - حقيقية</h3>`;
+  h += (users||[]).map(u=>`<div style="display:flex;justify-content:space-between;padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>${u.name}</b><button style="width:auto" onclick="openChat('${u.id}','${u.name}')">مراسلة</button></div>`).join('');
+  h += `</div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function openChat(toId, toName){
+  const { data:msgs } = await supabaseClient.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${toId}),and(sender_id.eq.${toId},receiver_id.eq.${currentUser.id})`).order('created_at',{ascending:true}).limit(50);
+  let h = `<div class="card"><h3>💬 ${toName}</h3><div id="chatBox">`;
+  h += (msgs||[]).map(m=>`<div style="text-align:${m.sender_id===currentUser.id?'left':'right'};background:${m.sender_id===currentUser.id?'#d3e9ff':'#eee'};padding:8px;border-radius:10px;margin:5px 0">${m.text}</div>`).join('') || 'لا توجد رسائل';
+  h += `</div><input id="msgText" placeholder="اكتب رسالتك..."><button onclick="sendMsg('${toId}','${toName}')">إرسال</button><button class="gray" onclick="loadMessagesTab()">رجوع</button></div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function sendMsg(toId, toName){
+  const txt = document.getElementById('msgText').value.trim();
+  if(!txt) return;
+  await supabaseClient.from('messages').insert({ sender_id: currentUser.id, receiver_id: toId, text: txt });
+  openChat(toId, toName);
+}
+const _oldShowTab2 = showTab;
+showTab = function(tab, btn){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  if(tab==='home') loadFeed();
+  if(tab==='friends') loadFriendsTab();
+  if(tab==='notif') loadNotifTab();
+  if(tab==='profile') _oldShowTab2('profile', btn);
+  if(tab==='settings') _oldShowTab2('settings', btn);
+};
+setTimeout(()=>{
+  const nav = document.querySelector('nav');
+  if(nav && !document.getElementById('msgBtn')){
+    const b = document.createElement('button');
+    b.id='msgBtn'; b.innerHTML='💬<br>رسائل';
+    b.onclick=()=>{ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); loadMessagesTab(); };
+    nav.insertBefore(b, nav.children[3]);
+  }
+  updateBadge();
+  setInterval(updateBadge, 15000);
+}, 1000);
+<script>
+// ===== الجزء 3 - مفحوص =====
+async function openSearch(){
+  const q = prompt('ابحث عن شخص أو صفحة أو منشور:');
+  if(!q) return;
+  const { data:users } = await supabaseClient.from('users').select('*').ilike('name','%'+q+'%').limit(10);
+  const { data:posts } = await supabaseClient.from('posts').select('*').ilike('text','%'+q+'%').limit(10);
+  let h = `<div class="card"><h3>🔍 نتائج: ${q}</h3><button class="gray" onclick="loadFeed()">رجوع</button>`;
+  h += `<h4>أشخاص</h4>` + (users||[]).map(u=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>${u.name}</b> <button style="width:auto" onclick="sendFriend('${u.id}')">+ إضافة</button></div>`).join('') || 'لا يوجد';
+  h += `<h4>منشورات</h4>` + (posts||[]).map(p=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>${p.author_name}</b><p>${p.text||''}</p></div>`).join('') || 'لا يوجد';
+  h += `</div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function loadMarket(){
+  const { data } = await supabaseClient.from('market_items').select('*').order('created_at',{ascending:false}).limit(20);
+  let h = `<div class="card"><h3>🛒 السوق - حقيقي</h3><input id="mTitle" placeholder="اسم المنتج"><input id="mPrice" type="number" placeholder="السعر بالريال اليمني"><input id="mDesc" placeholder="الوصف"><button onclick="addMarket()">نشر في السوق</button><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h += (data||[]).map(i=>`<div class="card"><b>${i.title}</b><div>💰 ${i.price} ريال - البائع: ${i.seller_name}</div><p>${i.description||''}</p><button class="gray" onclick="openChat('${i.seller_id}','${i.seller_name}')">💬 راسل البائع</button></div>`).join('') || '<div class="card">لا توجد منتجات</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function addMarket(){
+  const title = document.getElementById('mTitle').value.trim();
+  const price = document.getElementById('mPrice').value;
+  if(!title || !price) return alert('اكتب الاسم والسعر');
+  await supabaseClient.from('market_items').insert({ seller_id: currentUser.id, seller_name: currentUser.name, title, price: parseInt(price), description: document.getElementById('mDesc').value });
+  alert('✅ تم النشر في السوق');
+  loadMarket();
+}
+async function loadEvents(){
+  const { data } = await supabaseClient.from('events').select('*').order('event_date',{ascending:true});
+  let h = `<div class="card"><h3>📅 فعاليات - حقيقية</h3><input id="eTitle" placeholder="اسم الفعالية"><input id="eDate" type="date"><input id="eLoc" placeholder="المكان"><button onclick="addEvent()">إنشاء فعالية</button><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h += (data||[]).map(e=>`<div class="card"><b>${e.title}</b><div>📅 ${e.event_date} • 📍 ${e.location||''}</div><button onclick="joinEvent('${e.id}')">سأنضم</button></div>`).join('') || '<div class="card">لا توجد فعاليات</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function addEvent(){
+  const t = document.getElementById('eTitle').value.trim();
+  const d = document.getElementById('eDate').value;
+  if(!t || !d) return alert('اكتب الاسم والتاريخ');
+  await supabaseClient.from('events').insert({ creator_id: currentUser.id, creator_name: currentUser.name, title: t, event_date: d, location: document.getElementById('eLoc').value });
+  loadEvents();
+}
+async function joinEvent(id){
+  const { error } = await supabaseClient.from('event_joins').insert({ event_id: id, user_id: currentUser.id });
+  if(error) return alert('انت منضم أصلاً');
+  alert('✅ تم انضمامك');
+}
+async function loadReels(){
+  const { data } = await supabaseClient.from('reels').select('*').order('created_at',{ascending:false}).limit(20);
+  let h = `<div class="card"><h3>🎬 ريلز - حقيقي</h3><input type="file" id="reelFile" accept="video/*,image/*"><input id="reelText" placeholder="وصف الريلز..."><button onclick="publishReel()">نشر ريلز</button><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h += (data||[]).map(r=>{
+    let media = '';
+    if(r.video_url && r.video_url.includes('.mp4')) media = `<video src="${r.video_url}" controls style="width:100%;border-radius:12px"></video>`;
+    else if(r.image_url) media = `<img src="${r.image_url}" style="width:100%;border-radius:12px">`;
+    else if(r.video_url) media = `<img src="${r.video_url}" style="width:100%;border-radius:12px">`;
+    return `<div class="card"><b>${r.author_name}</b><p>${r.text||''}</p>${media}</div>`;
+  }).join('') || '<div class="card">لا توجد ريلز بعد</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function publishReel(){
+  const file = document.getElementById('reelFile').files[0];
+  if(!file) return alert('اختر فيديو أو صورة');
+  const url = await uploadImage(file);
+  const isVideo = file.type.startsWith('video');
+  await supabaseClient.from('reels').insert({ uid: currentUser.id, author_name: currentUser.name, text: document.getElementById('reelText').value, video_url: isVideo ? url : null, image_url: isVideo ? null : url });
+  alert('✅ تم نشر الريلز');
+  loadReels();
+}
+async function startLive(){
+  const title = prompt('عنوان البث:');
+  if(!title) return;
+  document.getElementById('feed').innerHTML = `<div class="card"><h3>🔴 انت مباشر - ${title}</h3><video id="liveVideo" autoplay muted playsinline style="width:100%;height:250px;background:#000;border-radius:12px"></video><input id="liveChat" placeholder="اكتب تعليق..."><button onclick="sendLiveChat()">إرسال تعليق</button><div id="liveComments"></div><button class="red" onclick="loadFeed()">إنهاء البث</button></div>`;
+  try{ const s = await navigator.mediaDevices.getUserMedia({ video:true, audio:true }); document.getElementById('liveVideo').srcObject = s; }catch(e){ alert('الكاميرا غير متاحة'); }
+}
+function sendLiveChat(){
+  const t = document.getElementById('liveChat').value.trim();
+  if(!t) return;
+  document.getElementById('liveComments').innerHTML += `<div><b>${currentUser.name}:</b> ${t}</div>`;
+  document.getElementById('liveChat').value = '';
+}
+async function loadMemories(){
+  const { data:posts } = await supabaseClient.from('posts').select('*').eq('uid', currentUser.id).order('created_at',{ascending:false});
+  const now = new Date();
+  const mem = (posts||[]).filter(p=>{ const d=new Date(p.created_at); return d.getMonth()===now.getMonth() && d.getDate()===now.getDate() && d.getFullYear()!==now.getFullYear(); });
+  let h = `<div class="card"><h3>📅 ذكريات - في مثل هذا اليوم</h3><button class="gray" onclick="loadFeed()">رجوع</button>`;
+  h += mem.length ? mem.map(p=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0"><div style="font-size:12px;color:#888">قبل ${now.getFullYear()-new Date(p.created_at).getFullYear()} سنة</div><p>${p.text||''}</p></div>`).join('') : 'لا توجد ذكريات اليوم';
+  h += `</div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function loadVerify(){
+  document.getElementById('feed').innerHTML = `<div class="card"><h3>✅ توثيق - علامة زرقاء</h3><input id="vName" placeholder="الاسم في البطاقة"><input id="vId" placeholder="رقم البطاقة"><button onclick="submitVerify()">إرسال طلب التوثيق</button><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+}
+async function submitVerify(){
+  const name = document.getElementById('vName').value.trim();
+  const idn = document.getElementById('vId').value.trim();
+  if(!name || !idn) return alert('اكتب الاسم ورقم البطاقة');
+  await supabaseClient.from('verify_requests').insert({ user_id: currentUser.id, user_name: currentUser.name, full_name: name, id_number: idn, status:'pending' });
+  alert('✅ تم إرسال طلبك - قيد المراجعة');
+}
+const LANGS = { ar:'العربية', en:'English', fr:'Français', es:'Español', de:'Deutsch', tr:'Türkçe', ur:'اردو', hi:'हिन्दी', zh:'中文', ru:'Русский' };
+function openLang(){
+  let h = `<div class="card"><h3>🌍 اللغة</h3>`;
+  for(const c in LANGS){ h += `<button class="gray" style="margin:3px 0" onclick="chooseLang('${c}')">${LANGS[c]} - ${c.toUpperCase()}</button>`; }
+  h += `<button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+function chooseLang(code){
+  localStorage.setItem('razihi_lang', code);
+  document.documentElement.lang = code;
+  document.documentElement.dir = (code==='ar' || code==='ur') ? 'rtl' : 'ltr';
+  alert('✅ تم تغيير اللغة إلى: ' + LANGS[code]);
+  loadFeed();
+}
+function toggleDark(){
+  const isDark = document.body.classList.toggle('dark');
+  if(isDark){
+    document.body.style.background = '#18191a';
+    document.querySelectorAll('.card').forEach(c=>{ c.style.background='#242526'; c.style.color='#e4e6eb'; });
+  } else {
+    document.body.style.background = '#f0f2f5';
+    document.querySelectorAll('.card').forEach(c=>{ c.style.background='#fff'; c.style.color='#111'; });
+  }
+  localStorage.setItem('razihi_dark', isDark ? '1' : '0');
+}
+setTimeout(()=>{
+  const feed = document.getElementById('feed');
+  if(feed && !document.getElementById('extraBtns')){
+    const d = document.createElement('div');
+    d.id='extraBtns';
+    d.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-width:560px;margin:0 auto;padding:0 10px';
+    d.innerHTML = `<button class="gray" onclick="openSearch()">🔍 بحث</button><button class="gray" onclick="loadMarket()">🛒 السوق</button><button class="gray" onclick="loadEvents()">📅 فعاليات</button><button class="gray" onclick="loadReels()">🎬 ريلز</button><button class="gray" onclick="startLive()">📺 بث</button><button class="gray" onclick="loadMemories()">📅 ذكريات</button><button class="gray" onclick="loadVerify()">✅ توثيق</button><button class="gray" onclick="openLang()">🌍 اللغة</button><button class="gray" onclick="toggleDark()">🌙 ليلي</button>`;
+    feed.parentNode.insertBefore(d, feed);
+  }
+}, 1500);
+<script>
+// ===== الجزء 4 - مفحوص - 1 نجمة = 6 ريال =====
+const STAR_PRICE = 6;
+const MY_WHATSAPP = "967736251296";
+const STAR_PACKS = [
+  { stars: 50, price: 50*6, label: "50 نجمة" },
+  { stars: 100, price: 100*6, label: "100 نجمة" },
+  { stars: 300, price: 300*6, label: "300 نجمة - الأكثر طلباً" },
+  { stars: 500, price: 500*6, label: "500 نجمة" },
+  { stars: 1000, price: 1000*6, label: "1000 نجمة - VIP" },
+];
+const PROMO_PACKS = [
+  { views: 1000, price: 1500, days: 1, label: "1000 مشاهدة - يوم واحد - 1500 ريال" },
+  { views: 5000, price: 5000, days: 3, label: "5000 مشاهدة - 3 أيام - 5000 ريال" },
+  { views: 10000, price: 9000, days: 7, label: "10000 مشاهدة - أسبوع - 9000 ريال" },
+];
+const SUBS = [
+  { name: "اشتراك شهري", price: 3000, days: 30, color: "#1877f2" },
+  { name: "اشتراك 3 شهور", price: 8000, days: 90, color: "#ff9800" },
+  { name: "اشتراك سنوي", price: 25000, days: 365, color: "#9c27b0" },
+];
+async function getMyStars(){
+  const { data } = await supabaseClient.from('user_stars').select('*').eq('user_id', currentUser.id).single();
+  return data ? data.balance : 0;
+}
+async function showStars(){
+  const balance = await getMyStars();
+  let h = `<div class="card"><h3>⭐ النجوم - رصيدك: ${balance} نجمة</h3><p>سعر النجمة: 6 ريال يمني</p><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h += `<div class="card"><h4>اشحن نجوم - بالواتساب</h4>`;
+  STAR_PACKS.forEach(p=>{
+    h += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px;margin:5px 0"><div><b>${p.label}</b><div>💰 ${p.price} ريال</div></div><button style="width:auto" onclick="buyStars(${p.stars},${p.price})">شراء</button></div>`;
+  });
+  h += `</div><div class="card"><h4>إرسال نجوم لشخص</h4><input id="giftToName" placeholder="اسم الشخص اللي بتهديه"><input id="giftStars" type="number" placeholder="كم نجمة؟"><button onclick="giftStars()">إرسال هدية ⭐</button></div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function buyStars(stars, price){
+  await supabaseClient.from('stars_orders').insert({ user_id: currentUser.id, user_name: currentUser.name, stars, price, status:'pending' });
+  const msg = encodeURIComponent(`مرحبا، أنا ${currentUser.name}\nأشتي أشحن ${stars} نجمة - ${price} ريال يمني\nاسمي في التطبيق: ${currentUser.name}`);
+  window.open(`https://wa.me/${MY_WHATSAPP}?text=${msg}`, '_blank');
+  alert(`✅ تم تسجيل طلبك - ${stars} نجمة بـ ${price} ريال`);
+}
+async function giftStars(){
+  const toName = document.getElementById('giftToName').value.trim();
+  const amount = parseInt(document.getElementById('giftStars').value);
+  if(!toName || !amount) return alert('اكتب الاسم وكم نجمة');
+  const balance = await getMyStars();
+  if(balance < amount) return alert(`رصيدك ${balance} نجمة، ما يكفي - اشحن أول`);
+  await supabaseClient.from('user_stars').update({ balance: balance - amount }).eq('user_id', currentUser.id);
+  const { data:toUser } = await supabaseClient.from('users').select('*').eq('name', toName).single();
+  if(!toUser) return alert('ما لقينا هذا الاسم');
+  const { data:toStars } = await supabaseClient.from('user_stars').select('*').eq('user_id', toUser.id).single();
+  if(toStars) await supabaseClient.from('user_stars').update({ balance: toStars.balance + amount }).eq('user_id', toUser.id);
+  else await supabaseClient.from('user_stars').insert({ user_id: toUser.id, balance: amount });
+  await supabaseClient.from('notifications').insert({ user_id: toUser.id, from_id: currentUser.id, from_name: currentUser.name, type:'stars', text:`أرسل لك ${amount} نجمة ⭐` });
+  alert(`✅ أرسلت ${amount} نجمة لـ ${toName}`);
+  showStars();
+}
+async function showPromo(){
+  let h = `<div class="card"><h3>📢 ترويج منشور</h3><p>روج منشورك ويوصل لناس أكثر</p><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  h += `<div class="card"><h4>اختر باقة الترويج</h4>`;
+  PROMO_PACKS.forEach((p,i)=>{
+    h += `<div style="padding:10px;border:1px solid #eee;border-radius:10px;margin:5px 0"><b>${p.label}</b><div>👀 ${p.views} مشاهدة • 📅 ${p.days} يوم</div><button onclick="buyPromo(${i})">روج الآن - ${p.price} ريال</button></div>`;
+  });
+  h += `</div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+async function buyPromo(index){
+  const p = PROMO_PACKS[index];
+  await supabaseClient.from('promotions').insert({ user_id: currentUser.id, user_name: currentUser.name, views: p.views, days: p.days, price: p.price, status:'pending' });
+  const msg = encodeURIComponent(`مرحبا، أنا ${currentUser.name}\nأشتي ترويج: ${p.views} مشاهدة - ${p.days} يوم - ${p.price} ريال يمني`);
+  window.open(`https://wa.me/${MY_WHATSAPP}?text=${msg}`, '_blank');
+  alert(`✅ تم تسجيل طلب الترويج - ${p.price} ريال`);
+}
+async function showSubs(){
+  let h = `<div class="card"><h3>💎 الاشتراكات - بالريال اليمني</h3><button class="gray" onclick="loadFeed()">رجوع</button></div>`;
+  SUBS.forEach((s,i)=>{
+    h += `<div class="card" style="border:2px solid ${s.color}"><h4>${s.name}</h4><div>💰 ${s.price} ريال • 📅 ${s.days} يوم</div><p>✅ علامة مميزة • ✅ أولوية في الظهور</p><button style="background:${s.color}" onclick="buySub(${i})">اشترك الآن</button></div>`;
+  });
+  document.getElementById('feed').innerHTML = h;
+}
+async function buySub(index){
+  const s = SUBS[index];
+  await supabaseClient.from('subscriptions').insert({ user_id: currentUser.id, user_name: currentUser.name, plan: s.name, price: s.price, days: s.days, status:'pending' });
+  const msg = encodeURIComponent(`مرحبا، أنا ${currentUser.name}\nأشتي اشتراك: ${s.name} - ${s.price} ريال يمني`);
+  window.open(`https://wa.me/${MY_WHATSAPP}?text=${msg}`, '_blank');
+  alert(`✅ تم تسجيل اشتراكك - ${s.name}`);
+}
+setTimeout(()=>{
+  const d = document.getElementById('extraBtns');
+  if(d && !document.getElementById('starsBtn')){
+    d.innerHTML += `<button class="gray" id="starsBtn" onclick="showStars()">⭐ نجوم</button><button class="gray" onclick="showPromo()">📢 ترويج</button><button class="gray" onclick="showSubs()">💎 اشتراك</button>`;
+  }
+}, 2000);
+<script>
+// ===== الجزء 5 - مفحوص =====
+const DICT = {
+  ar: { home:"الرئيسية", friends:"أصدقاء", notif:"إشعارات", profile:"ملفي", settings:"إعدادات", search:"بحث", market:"السوق", events:"فعاليات", reels:"ريلز", live:"بث", memories:"ذكريات", verify:"توثيق", lang:"اللغة", dark:"ليلي", stars:"نجوم", promo:"ترويج", subs:"اشتراك", groups:"مجموعات", pages:"صفحات", publish:"نشر", back:"رجوع", what:"بم تفكر؟" },
+  en: { home:"Home", friends:"Friends", notif:"Notifications", profile:"Profile", settings:"Settings", search:"Search", market:"Market", events:"Events", reels:"Reels", live:"Live", memories:"Memories", verify:"Verify", lang:"Language", dark:"Dark", stars:"Stars", promo:"Boost", subs:"Subscribe", groups:"Groups", pages:"Pages", publish:"Post", back:"Back", what:"What's on your mind?" },
+  fr: { home:"Accueil", friends:"Amis", notif:"Notifications", profile:"Profil", settings:"Paramètres", search:"Recherche", market:"Marché", events:"Événements", reels:"Reels", live:"Direct", memories:"Souvenirs", verify:"Vérification", lang:"Langue", dark:"Nuit", stars:"Étoiles", promo:"Promotion", subs:"Abonnement", groups:"Groupes", pages:"Pages", publish:"Publier", back:"Retour", what:"À quoi pensez-vous ?" },
+};
+let CUR_LANG = localStorage.getItem('razihi_lang') || 'ar';
+function T(k){ return (DICT[CUR_LANG]||DICT.ar)[k] || DICT.ar[k] || k; }
+function applyLang(){
+  document.documentElement.lang = CUR_LANG;
+  document.documentElement.dir = (CUR_LANG==='ar') ? 'rtl' : 'ltr';
+}
+function openLangReal(){
+  let h = `<div class="card"><h3>🌍 ${T('lang')}</h3>`;
+  for(const c in DICT){ h += `<button style="margin:3px 0" onclick="chooseLangReal('${c}')">${c.toUpperCase()} - ${DICT[c].home} / ${DICT[c].friends}</button>`; }
+  h += `<button class="gray" onclick="loadFeed()">${T('back')}</button></div>`;
+  document.getElementById('feed').innerHTML = h;
+}
+function chooseLangReal(code){ CUR_LANG = code; localStorage.setItem('razihi_lang', code); applyLang(); alert('✅ ' + T('lang')); loadFeed(); }
+openLang = openLangReal;
+function applyDarkReal(){
+  const isDark = localStorage.getItem('razihi_dark')==='1';
+  document.body.style.background = isDark ? '#18191a' : '#f0f2f5';
+  document.body.style.color = isDark ? '#e4e6eb' : '#111';
+  document.querySelectorAll('.card').forEach(c=>{ c.style.background = isDark ? '#242526' : '#fff'; c.style.color = isDark ? '#e4e6eb' : '#111'; });
+  document.querySelectorAll('input,textarea').forEach(inp=>{ inp.style.background = isDark ? '#3a3b3c' : '#fff'; inp.style.color = isDark ? '#fff' : '#111'; });
+}
+const darkObserver = new MutationObserver(()=>{ if(localStorage.getItem('razihi_dark')==='1') applyDarkReal(); });
+darkObserver.observe(document.body, { childList:true, subtree:true });
+function toggleDarkReal(){
+  const now = localStorage.getItem('razihi_dark')==='1' ? '0' : '1';
+  localStorage.setItem('razihi_dark', now);
+  applyDarkReal();
+  if(now==='1') setTimeout(applyDarkReal, 100);
+}
+toggleDark = toggleDarkReal;
+setTimeout(applyDarkReal, 500);
+async function loadGroups(){
+  const { data } = await supabaseClient.from('groups').select('*').order('created_at',{ascending:false});
+  let h = `<div class="card"><h3>👥 ${T('groups')} - حقيقية</h3><input id="gName" placeholder="اسم المجموعة"><input id="gDesc" placeholder="وصف المجموعة"><button onclick="createGroup()">إنشاء مجموعة</button><button class="gray" onclick="loadFeed()">${T('back')}</button></div>`;
+  h += (data||[]).map(g=>`<div class="card"><b>${g.name}</b><p>${g.description||''}</p><div>المدير: ${g.creator_name}</div><button onclick="joinGroup('${g.id}')">انضمام</button><button class="gray" onclick="openGroup('${g.id}','${g.name}')">دخول المجموعة</button></div>`).join('') || '<div class="card">لا توجد مجموعات</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function createGroup(){
+  const name = document.getElementById('gName').value.trim();
+  if(!name) return alert('اكتب اسم المجموعة');
+  await supabaseClient.from('groups').insert({ creator_id: currentUser.id, creator_name: currentUser.name, name, description: document.getElementById('gDesc').value });
+  loadGroups();
+}
+async function joinGroup(id){
+  const { error } = await supabaseClient.from('group_members').insert({ group_id: id, user_id: currentUser.id, user_name: currentUser.name });
+  if(error) return alert('انت عضو أصلاً');
+  alert('✅ صرت عضو في المجموعة');
+}
+async function openGroup(id, name){
+  const { data:posts } = await supabaseClient.from('group_posts').select('*').eq('group_id', id).order('created_at',{ascending:false});
+  let h = `<div class="card"><h3>👥 ${name}</h3><textarea id="gpText" placeholder="${T('what')}"></textarea><button onclick="postInGroup('${id}')">نشر في المجموعة</button><button class="gray" onclick="loadGroups()">${T('back')}</button></div>`;
+  h += (posts||[]).map(p=>`<div class="card"><b>${p.author_name}</b><p>${p.text}</p></div>`).join('') || '<div class="card">لا توجد منشورات في المجموعة</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function postInGroup(groupId){
+  const txt = document.getElementById('gpText').value.trim();
+  if(!txt) return;
+  await supabaseClient.from('group_posts').insert({ group_id: groupId, author_id: currentUser.id, author_name: currentUser.name, text: txt });
+  openGroup(groupId, 'المجموعة');
+}
+async function loadPages(){
+  const { data } = await supabaseClient.from('pages').select('*').order('created_at',{ascending:false});
+  let h = `<div class="card"><h3>📄 ${T('pages')} - حقيقية</h3><input id="pName" placeholder="اسم الصفحة"><input id="pDesc" placeholder="وصف الصفحة"><button onclick="createPage()">إنشاء صفحة</button><button class="gray" onclick="loadFeed()">${T('back')}</button></div>`;
+  h += (data||[]).map(p=>`<div class="card"><b>${p.name} ${p.is_verified?'✅':''}</b><p>${p.description||''}</p><div>${p.followers_count||0} متابع</div><button onclick="followPage('${p.id}')">متابعة</button><button class="gray" onclick="openPage('${p.id}','${p.name}')">دخول الصفحة</button></div>`).join('') || '<div class="card">لا توجد صفحات</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function createPage(){
+  const name = document.getElementById('pName').value.trim();
+  if(!name) return alert('اكتب اسم الصفحة');
+  await supabaseClient.from('pages').insert({ owner_id: currentUser.id, owner_name: currentUser.name, name, description: document.getElementById('pDesc').value });
+  loadPages();
+}
+async function followPage(id){
+  const { error } = await supabaseClient.from('page_followers').insert({ page_id: id, user_id: currentUser.id });
+  if(error) return alert('انت متابع أصلاً');
+  alert('✅ صرت متابع');
+}
+async function openPage(id, name){
+  const { data:posts } = await supabaseClient.from('page_posts').select('*').eq('page_id', id).order('created_at',{ascending:false});
+  let h = `<div class="card"><h3>📄 ${name}</h3><textarea id="ppText" placeholder="${T('what')}"></textarea><button onclick="postInPage('${id}')">نشر في الصفحة</button><button class="gray" onclick="loadPages()">${T('back')}</button></div>`;
+  h += (posts||[]).map(p=>`<div class="card"><b>${p.author_name}</b><p>${p.text}</p></div>`).join('') || '<div class="card">لا توجد منشورات</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function postInPage(pageId){
+  const txt = document.getElementById('ppText').value.trim();
+  if(!txt) return;
+  await supabaseClient.from('page_posts').insert({ page_id: pageId, author_id: currentUser.id, author_name: currentUser.name, text: txt });
+  openPage(pageId, 'الصفحة');
+}
+let liveChannel = null;
+async function startLiveReal(){
+  const title = prompt('عنوان البث:');
+  if(!title) return;
+  const { data:room } = await supabaseClient.from('live_rooms').insert({ host_id: currentUser.id, host_name: currentUser.name, title, is_live: true }).select().single();
+  const roomId = room.id;
+  document.getElementById('feed').innerHTML = `<div class="card"><h3>🔴 انت مباشر - ${title}</h3><video id="liveVideo" autoplay muted playsinline style="width:100%;height:250px;background:#000;border-radius:12px"></video><div id="liveComments" style="max-height:200px;overflow:auto"></div><input id="liveChat" placeholder="اكتب تعليق..."><button onclick="sendLiveChatReal('${roomId}')">إرسال</button><button class="red" onclick="endLiveReal('${roomId}')">إنهاء البث</button></div>`;
+  try{ const s = await navigator.mediaDevices.getUserMedia({ video:true, audio:true }); document.getElementById('liveVideo').srcObject = s; }catch(e){}
+  liveChannel = supabaseClient.channel('live-'+roomId).on('postgres_changes', { event:'INSERT', schema:'public', table:'live_comments', filter:`room_id=eq.${roomId}` }, (payload)=>{ const c = payload.new; const el = document.getElementById('liveComments'); if(el) el.innerHTML += `<div><b>${c.author_name}:</b> ${c.text}</div>`; }).subscribe();
+}
+async function sendLiveChatReal(roomId){
+  const t = document.getElementById('liveChat').value.trim();
+  if(!t) return;
+  await supabaseClient.from('live_comments').insert({ room_id: roomId, author_id: currentUser.id, author_name: currentUser.name, text: t });
+  document.getElementById('liveChat').value = '';
+}
+async function endLiveReal(roomId){
+  await supabaseClient.from('live_rooms').update({ is_live:false }).eq('id', roomId);
+  if(liveChannel) supabaseClient.removeChannel(liveChannel);
+  loadFeed();
+}
+async function loadLiveRooms(){
+  const { data } = await supabaseClient.from('live_rooms').select('*').eq('is_live', true).order('created_at',{ascending:false});
+  let h = `<div class="card"><h3>📺 بثوث مباشرة الآن</h3><button onclick="startLiveReal()">ابدأ بثك</button><button class="gray" onclick="loadFeed()">${T('back')}</button></div>`;
+  h += (data||[]).map(r=>`<div class="card"><b>🔴 ${r.title}</b><div>المذيع: ${r.host_name}</div><button onclick="joinLive('${r.id}','${r.title}')">دخول البث</button></div>`).join('') || '<div class="card">لا توجد بثوث الآن</div>';
+  document.getElementById('feed').innerHTML = h;
+}
+async function joinLive(roomId, title){
+  const { data:comments } = await supabaseClient.from('live_comments').select('*').eq('room_id', roomId).order('created_at',{ascending:true}).limit(50);
+  let h = `<div class="card"><h3>🔴 تشاهد: ${title}</h3><div id="liveComments">`;
+  h += (comments||[]).map(c=>`<div><b>${c.author_name}:</b> ${c.text}</div>`).join('');
+  h += `</div><input id="liveChat" placeholder="اكتب تعليق..."><button onclick="sendLiveChatReal('${roomId}')">إرسال</button><button class="gray" onclick="loadLiveRooms()">خروج</button></div>`;
+  document.getElementById('feed').innerHTML = h;
+  liveChannel = supabaseClient.channel('live-'+roomId).on('postgres_changes', { event:'INSERT', schema:'public', table:'live_comments', filter:`room_id=eq.${roomId}` }, (payload)=>{ const c = payload.new; const el = document.getElementById('liveComments'); if(el) el.innerHTML += `<div><b>${c.author_name}:</b> ${c.text}</div>`; }).subscribe();
+}
+startLive = startLiveReal;
+setTimeout(()=>{
+  const d = document.getElementById('extraBtns');
+  if(d && !document.getElementById('groupsBtn')){
+    d.innerHTML += `<button class="gray" id="groupsBtn" onclick="loadGroups()">👥 مجموعات</button><button class="gray" onclick="loadPages()">📄 صفحات</button><button class="gray" onclick="loadLiveRooms()">📺 بثوث</button>`;
+    applyLang(); applyDarkReal();
+  }
+}, 2000);
+<script>
+// ===== الجزء 6 - مفحوص - الأخير =====
+async function followUserFromFeed(targetId, btn){
+  if(!targetId || targetId === currentUser.id) return;
+  const { data:already } = await supabaseClient.from('user_follows').select('*').eq('follower_id', currentUser.id).eq('following_id', targetId).single();
+  if(already){
+    await supabaseClient.from('user_follows').delete().eq('follower_id', currentUser.id).eq('following_id', targetId);
+    btn.textContent = 'متابعة';
+    btn.style.background = '#1877f2';
+    btn.style.color = '#fff';
+    return;
+  }
+  const { error } = await supabaseClient.from('user_follows').insert({ follower_id: currentUser.id, following_id: targetId });
+  if(error) return alert('انت متابعه أصلاً');
+  btn.textContent = 'تمت المتابعة ✓';
+  btn.style.background = '#e4e6eb';
+  btn.style.color = '#111';
+  await supabaseClient.from('notifications').insert({ user_id: targetId, from_id: currentUser.id, from_name: currentUser.name, type:'follow', text:'بدأ بمتابعتك' });
+}
+async function addFriendFromFeed(targetId, btn){
+  if(targetId === currentUser.id) return;
+  const { error } = await supabaseClient.from('friends').insert({ user_id: currentUser.id, friend_id: targetId, status:'pending' });
+  if(error) return alert('رسلت له طلب قبل كذا');
+  btn.textContent = 'تم الإرسال ✓';
+  await supabaseClient.from('notifications').insert({ user_id: targetId, from_id: currentUser.id, from_name: currentUser.name, type:'friend', text:'أرسل لك طلب صداقة' });
+}
+const _oldRenderFeed6 = renderFeed;
+renderFeed = async function(posts, isOffline){
+  let myFollows = new Set();
+  let myFriends = new Set();
+  if(currentUser && navigator.onLine){
+    const { data:f } = await supabaseClient.from('user_follows').select('following_id').eq('follower_id', currentUser.id);
+    (f||[]).forEach(x=>myFollows.add(x.following_id));
+    const { data:fr } = await supabaseClient.from('friends').select('friend_id').eq('user_id', currentUser.id);
+    (fr||[]).forEach(x=>myFriends.add(x.friend_id));
+  }
+  let counts = {};
+  if(posts && posts.length){
+    const ids = [...new Set(posts.map(p=>p.uid).filter(Boolean))];
+    if(ids.length){
+      const { data:users } = await supabaseClient.from('users').select('id, followers_count').in('id', ids);
+      (users||[]).forEach(u=>counts[u.id] = u.followers_count || 0);
+    }
+  }
+  let h = `<div class="card"><b>👤 ${currentUser ? currentUser.name : ''}</b><textarea id="postText" placeholder="بم تفكر؟ اكتب هنا..."></textarea><input type="file" id="postFile" accept="image/*"><button onclick="publishPost()">نشر - حقيقي</button>${isOffline ? '<p style="color:#ff9800;font-size:12px">تشوف المنشورات المحفوظة - بدون نت</p>' : ''}</div>`;
+  h += (posts||[]).map(p=>{
+    const isMe = p.uid === currentUser.id;
+    const isFollowing = myFollows.has(p.uid);
+    const isFriend = myFriends.has(p.uid);
+    const fCount = counts[p.uid] || 0;
+    const fCountText = fCount >= 1000000 ? (fCount/1000000).toFixed(1)+' مليون متابع' : fCount >= 1000 ? (fCount/1000).toFixed(1)+' ألف متابع' : fCount+' متابع';
+    let actionBtn = '';
+    if(!isMe && p.uid){
+      if(isFriend){
+        actionBtn = `<span style="font-size:12px;background:#e7f3ff;color:#1877f2;padding:4px 8px;border-radius:20px">صديق ✓ • ${fCountText}</span>`;
+      } else if(isFollowing){
+        actionBtn = `<button style="width:auto;padding:5px 10px;font-size:12px;background:#e4e6eb;color:#111;border-radius:20px" onclick="followUserFromFeed('${p.uid}',this)">تمت المتابعة ✓</button><div style="font-size:11px;color:#888">${fCountText}</div>`;
+      } else {
+        actionBtn = `<div style="display:flex;gap:4px;align-items:center"><button style="width:auto;padding:5px 10px;font-size:12px;border-radius:20px" onclick="followUserFromFeed('${p.uid}',this)">متابعة</button><button style="width:auto;padding:5px 10px;font-size:12px;background:#e4e6eb;color:#111;border-radius:20px" onclick="addFriendFromFeed('${p.uid}',this)">+ إضافة صديق</button></div><div style="font-size:11px;color:#888">${fCountText}</div>`;
+      }
+    } else if(isMe){
+      actionBtn = `<div style="font-size:11px;color:#888">${fCountText} • هذا أنت</div>`;
+    }
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><b>${p.author_name||p.name||'مستخدم'}</b><div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar-YE')}</div></div>${actionBtn}</div><p>${p.text||''}</p>${p.image_url ? `<img class="postimg" src="${p.image_url}">` : ''}<div style="display:flex;gap:6px"><button class="gray" onclick="toggleLike('${p.id}')">❤️ إعجاب</button><button class="gray" onclick="showComments('${p.id}')">💬 تعليق</button></div></div>`;
+  }).join('') || '<div class="card">لا توجد منشورات بعد - انشر أول منشور</div>';
+  document.getElementById('feed').innerHTML = h;
+  if(localStorage.getItem('razihi_dark')==='1' && typeof applyDarkReal==='function') setTimeout(applyDarkReal, 50);
+};
+<script>
+// ===== الجزء 7 - التحويل بين الملف الشخصي والصفحات - مثل فيسبوك =====
+let currentIdentity = JSON.parse(localStorage.getItem('razihi_identity') || 'null') || null;
+
+function getIdentityName(){
+  if(currentIdentity && currentIdentity.type==='page') return currentIdentity.name;
+  return currentUser ? currentUser.name : '';
+}
+function getIdentityType(){
+  if(currentIdentity && currentIdentity.type==='page') return 'page';
+  return 'profile';
+}
+
+// زر التحويل - في الأعلى جنب اسمك
+setTimeout(()=>{
+  const top = document.getElementById('myNameTop');
+  if(top && !document.getElementById('switchBtn')){
+    const btn = document.createElement('span');
+    btn.id='switchBtn';
+    btn.textContent = ' ▼ ' + getIdentityName();
+    btn.style.cssText='cursor:pointer;font-size:14px;background:#e4e6eb;padding:4px 10px;border-radius:20px;margin-right:6px';
+    btn.onclick = openSwitcher;
+    top.parentNode.insertBefore(btn, top);
+    top.style.display='none';
+  }
+  if(currentIdentity){
+    const sb = document.getElementById('switchBtn');
+    if(sb) sb.textContent = ' ▼ ' + currentIdentity.name;
+  }
+}, 800);
+
+async function openSwitcher(){
+  // نجيب صفحاتي فقط
+  const { data:myPages } = await supabaseClient.from('pages').select('*').eq('owner_id', currentUser.id).order('created_at',{ascending:false});
+  // نجيب عدد الإشعارات غير المقروءة - حقيقي
+  const { count:notifCount } = await supabaseClient.from('notifications').select('*',{count:'exact',head:true}).eq('user_id', currentUser.id).eq('is_read', false);
+  // نجيب عدد طلبات الصداقة المعلقة
+  const { count:friendReq } = await supabaseClient.from('friends').select('*',{count:'exact',head:true}).eq('friend_id', currentUser.id).eq('status','pending');
+
+  let h = `<div id="switchModal" style="position:fixed;top:0;right:0;left:0;bottom:0;background:#0008;z-index:999;display:flex;align-items:flex-start;justify-content:center;padding-top:60px" onclick="if(event.target.id==='switchModal') closeSwitcher()">`;
+  h += `<div style="background:#fff;width:92%;max-width:420px;border-radius:16px;padding:16px;max-height:80vh;overflow:auto">`;
+  h += `<div style="display:flex;justify-content:space-between;align-items:center"><b>التبديل بين الملف والصفحات</b><span onclick="closeSwitcher()" style="cursor:pointer;font-size:20px">✕</span></div><hr>`;
+
+  // 1. ملفي الشخصي - عليه صح لو هو المختار
+  const isProfile = getIdentityType()==='profile';
+  h += `<div onclick="switchToProfile()" style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:12px;cursor:pointer;background:${isProfile?'#f0f2f5':'#fff'}">`;
+  h += `<div style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">👤</div><div><b>${currentUser.name}</b><div style="font-size:12px;color:#888">${friendReq>0 ? '• '+friendReq+' طلب صداقة' : ''} ${notifCount>0 ? '• '+notifCount+' إشعار' : ''}</div></div></div>`;
+  h += `<div style="width:24px;height:24px;border-radius:50%;background:${isProfile?'#1877f2':'#eee'};color:#fff;text-align:center;line-height:24px">${isProfile?'✓':''}</div></div>`;
+
+  // 2. صفحاتي
+  h += `<h4 style="margin:14px 0 6px">صفحاتي</h4>`;
+  if(myPages && myPages.length){
+    for(const p of myPages){
+      const isThis = currentIdentity && currentIdentity.type==='page' && currentIdentity.id===p.id;
+      // عدد متابعين الصفحة - حقيقي من العداد
+      const fCount = p.followers_count || 0;
+      // عدد إشعارات الصفحة - نحسبها من الإشعارات اللي فيها اسم الصفحة، أو من المنشورات الجديدة
+      const { count:pageNotif } = await supabaseClient.from('page_posts').select('*',{count:'exact',head:true}).eq('page_id', p.id);
+      h += `<div onclick="switchToPage('${p.id}','${p.name.replace(/'/g,'')}')" style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:12px;cursor:pointer;background:${isThis?'#f0f2f5':'#fff'}">`;
+      h += `<div style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;background:#ff9800;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">📄</div><div><b>${p.name} ${p.is_verified?'✅':''}</b><div style="font-size:12px;color:#888">${fCount} متابع ${pageNotif>0 ? '• '+pageNotif+' منشور' : ''}</div><div style="font-size:12px;color:#1877f2;background:#e4e6eb;display:inline-block;padding:2px 8px;border-radius:10px;margin-top:2px">صفحة</div></div></div>`;
+      h += `<div style="width:24px;height:24px;border-radius:50%;background:${isThis?'#1877f2':'#eee'};color:#fff;text-align:center;line-height:24px">${isThis?'✓':''}</div></div>`;
+    }
+  } else {
+    h += `<p style="font-size:13px;color:#888">لا توجد صفحات بعد - سوي أول صفحة لك</p>`;
+  }
+
+  // 3. إنشاء صفحة جديدة - مثل + في الصورة
+  h += `<div onclick="closeSwitcher(); loadPages();" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;cursor:pointer;margin-top:10px"><div style="width:36px;height:36px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:20px">+</div><b>إنشاء صفحة على فيسبوكك</b></div>`;
+
+  h += `</div></div>`;
+  document.body.insertAdjacentHTML('beforeend', h);
+}
+function closeSwitcher(){ const m=document.getElementById('switchModal'); if(m) m.remove(); }
+function switchToProfile(){
+  currentIdentity = { type:'profile', id: currentUser.id, name: currentUser.name };
+  localStorage.setItem('razihi_identity', JSON.stringify(currentIdentity));
+  const sb = document.getElementById('switchBtn'); if(sb) sb.textContent = ' ▼ ' + currentUser.name;
+  closeSwitcher();
+  alert('✅ تحولت لملفك الشخصي: ' + currentUser.name);
+  loadFeed();
+}
+function switchToPage(pageId, pageName){
+  currentIdentity = { type:'page', id: pageId, name: pageName };
+  localStorage.setItem('razihi_identity', JSON.stringify(currentIdentity));
+  const sb = document.getElementById('switchBtn'); if(sb) sb.textContent = ' ▼ ' + pageName;
+  closeSwitcher();
+  alert('✅ تحولت للصفحة: ' + pageName + '\nذلحين كل منشور تنشره بيطلع باسم الصفحة');
+  openPage(pageId, pageName);
+}
+
+// نغير النشر عشان ينشر باسم الهوية المختارة
+const _oldPublish = publishPost;
+publishPost = async function(){
+  const txt = document.getElementById('postText') ? document.getElementById('postText').value.trim() : '';
+  const file = document.getElementById('postFile') ? document.getElementById('postFile').files[0] : null;
+  if(!txt && !file) return alert('اكتب شي أو اختر صورة');
+  let image_url = null;
+  if(file){ try{ image_url = await uploadImage(file); }catch(e){ return alert('فشل رفع الصورة'); } }
+  // لو مختار صفحة، ننشر في الصفحة، ولو مختار ملف شخصي ننشر في الرئيسية
+  if(getIdentityType()==='page' && currentIdentity){
+    await supabaseClient.from('page_posts').insert({ page_id: currentIdentity.id, author_id: currentUser.id, author_name: currentIdentity.name, text: txt });
+    alert('✅ تم النشر باسم الصفحة: ' + currentIdentity.name);
+    openPage(currentIdentity.id, currentIdentity.name);
+    return;
+  }
+  const { error } = await supabaseClient.from('posts').insert({ uid: currentUser.id, author_name: currentUser.name, text: txt, image_url });
+  if(error) return alert(error.message);
+  loadFeed();
+};
+</script>
+</body>
+</html>  
