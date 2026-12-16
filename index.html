@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -42,14 +42,6 @@ const APP_VERSION = "4.5.0";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 
-async function checkUpdate(){
-  try{
-    const r = await fetch('https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/version.json?t='+Date.now());
-    const j = await r.json();
-    if(j.version !== APP_VERSION) document.getElementById('updateBar').style.display='block';
-  }catch(e){}
-}
-checkUpdate(); setInterval(checkUpdate, 60000);
 
 function saveOffline(posts){ try{ localStorage.setItem('razihi_offline_posts', JSON.stringify(posts)); }catch(e){} }
 function getOffline(){ try{ return JSON.parse(localStorage.getItem('razihi_offline_posts')||'[]'); }catch(e){ return []; } }
