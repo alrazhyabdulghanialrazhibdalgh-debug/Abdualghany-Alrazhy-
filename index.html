@@ -1051,6 +1051,155 @@ setTimeout(()=>{
 .color-row span{width:32px;height:32px;border-radius:50%;cursor:pointer;display:inline-block;border:2px solid #eee}
 </style>
 <script>
+  <style>
+.react-bar{display:flex;gap:4px;justify-content:space-around;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:6px 0;margin-top:8px}
+.react-bar button{width:auto !important;flex:1;background:transparent;color:#555;font-size:14px;padding:6px}
+.react-bar button.active{color:#1877f2;font-weight:900}
+.react-pick{display:flex;gap:6px;background:#fff;border:1px solid #ddd;border-radius:20px;padding:6px;position:absolute;bottom:40px;left:0;z-index:99;box-shadow:0 2px 10px #0002}
+.react-pick span{font-size:24px;cursor:pointer}
+.story-row{display:flex;gap:8px;overflow:auto;padding:8px 0}
+.story-item{min-width:90px;height:150px;border-radius:14px;background:#eee;position:relative;overflow:hidden;cursor:pointer;text-align:center}
+.story-item img{width:100%;height:100%;object-fit:cover}
+.story-item .sname{position:absolute;bottom:4px;left:0;right:0;background:#0008;color:#fff;font-size:12px;padding:2px}
+.count-row{display:flex;justify-content:space-between;font-size:13px;color:#888;padding:6px 0}
+.comment-box{border:1px solid #eee;border-radius:12px;padding:8px;margin:6px 0;background:#f9f9f9}
+</style>
+<script>
+// ===== الجزء 11 - الرازحي تواصل عالمي - تفاعلات وتعليقات وقصص افتراضية =====
+const REACTIONS = ['👍','❤️','😂','😮','😢','😡','🤩'];
+async function toggleReaction(postId, reaction){
+  if(!currentUser) return;
+  const { data:ex } = await supabaseClient.from('post_reactions').select('*').eq('post_id', String(postId)).eq('user_id', currentUser.id).single();
+  if(ex){
+    if(ex.reaction===reaction){ await supabaseClient.from('post_reactions').delete().eq('id', ex.id); }
+    else { await supabaseClient.from('post_reactions').update({reaction}).eq('id', ex.id); }
+  } else {
+    await supabaseClient.from('post_reactions').insert({ post_id: String(postId), user_id: currentUser.id, reaction });
+  }
+  loadFeed();
+}
+async function getPostCounts(postId){
+  const { data:react } = await supabaseClient.from('post_reactions').select('*').eq('post_id', String(postId));
+  const { data:comms } = await supabaseClient.from('comments').select('*').eq('post_id', String(postId));
+  const { data:shares } = await supabaseClient.from('post_shares').select('*').eq('post_id', String(postId));
+  const { data:views } = await supabaseClient.from('post_views').select('*').eq('post_id', String(postId));
+  const my = (react||[]).find(r=>r.user_id===currentUser.id);
+  return { reactCount:(react||[]).length, commCount:(comms||[]).length, shareCount:(shares||[]).length, viewCount:(views||[]).length, myReaction: my?my.reaction:null, top: (react||[]).slice(0,3).map(r=>r.reaction).join(' ') };
+}
+async function toggleComments(postId){
+  const box = document.getElementById('comments-'+postId);
+  if(!box) return;
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  box.style.display='block';
+  box.innerHTML='جاري التحميل...';
+  const { data:comms } = await supabaseClient.from('comments').select('*').eq('post_id', String(postId)).order('created_at',{ascending:true});
+  let h=`<div style="display:flex;gap:6px"><input id="inp-${postId}" placeholder="اكتب تعليقاً..." style="flex:1;border-radius:20px;border:1px solid #ddd;padding:8px"><button style="width:auto" onclick="addComment('${postId}','')">إرسال</button></div>`;
+  h+=`<div style="font-size:12px;color:#888;margin:6px 0">الأكثر ملاءمة • ${comms.length} تعليق</div>`;
+  for(const c of (comms||[]).filter(x=>!x.parent_id)){
+    const replies=(comms||[]).filter(x=>x.parent_id===c.id);
+    const { data:creact } = await supabaseClient.from('comment_reactions').select('*').eq('comment_id', c.id);
+    h+=`<div class="comment-box"><b>${c.user_name||'مستخدم'}</b><div>${c.text}</div><div style="display:flex;gap:10px;font-size:13px;margin-top:4px"><span onclick="toggleCommentReaction('${c.id}','❤️')" style="cursor:pointer">❤️ ${(creact||[]).length}</span><span onclick="showReplyBox('${c.id}')" style="cursor:pointer;color:#1877f2">رد</span><span style="color:#888">${new Date(c.created_at).toLocaleDateString('ar')}</span></div><div id="reply-${c.id}" style="display:none;margin-top:6px"><input id="rinp-${c.id}" placeholder="اكتب رداً..." style="width:70%;border-radius:14px;border:1px solid #ddd;padding:6px"><button style="width:auto" onclick="addComment('${postId}','${c.id}')">رد</button></div>`;
+    for(const r of replies){ h+=`<div style="margin-right:20px;border-right:2px solid #ddd;padding-right:8px;margin-top:6px"><b>${r.user_name}</b>: ${r.text}</div>`; }
+    h+=`</div>`;
+  }
+  box.innerHTML=h;
+}
+function showReplyBox(id){ const e=document.getElementById('reply-'+id); if(e) e.style.display=e.style.display==='none'?'block':'none'; }
+async function addComment(postId, parentId){
+  const inp = parentId ? document.getElementById('rinp-'+parentId) : document.getElementById('inp-'+postId);
+  const txt = inp.value.trim(); if(!txt) return;
+  await supabaseClient.from('comments').insert({ post_id:String(postId), user_id:currentUser.id, user_name:currentUser.name, text:txt, parent_id: parentId||null });
+  inp.value=''; loadFeed();
+}
+async function toggleCommentReaction(commentId, reaction){
+  const { data:ex } = await supabaseClient.from('comment_reactions').select('*').eq('comment_id', commentId).eq('user_id', currentUser.id).single();
+  if(ex) await supabaseClient.from('comment_reactions').delete().eq('id', ex.id);
+  else await supabaseClient.from('comment_reactions').insert({ comment_id:commentId, user_id:currentUser.id, reaction });
+  loadFeed();
+}
+async function savePostToggle(postId){
+  const { data:ex } = await supabaseClient.from('saved_posts').select('*').eq('post_id', String(postId)).eq('user_id', currentUser.id).single();
+  if(ex){ await supabaseClient.from('saved_posts').delete().eq('id', ex.id); alert('تم إلغاء الحفظ'); }
+  else { await supabaseClient.from('saved_posts').insert({ post_id:String(postId), user_id:currentUser.id }); alert('✅ تم حفظ المنشور'); }
+}
+async function sharePost(postId){
+  await supabaseClient.from('post_shares').insert({ post_id:String(postId), user_id:currentUser.id });
+  const link = location.href.split('#')[0]+'#post-'+postId;
+  navigator.clipboard.writeText(link);
+  alert('✅ تمت المشاركة وتم نسخ الرابط');
+  loadFeed();
+}
+async function downloadPostImage(url){
+  if(!url) return alert('لا توجد صورة للتنزيل');
+  const q = prompt('اختر الجودة:\n1 - عالية\n2 - متوسطة\n3 - منخفضة','1');
+  const a=document.createElement('a'); a.href=url; a.download='razihi-image.jpg'; a.target='_blank'; document.body.appendChild(a); a.click(); a.remove();
+  alert('✅ بدأ التنزيل - الجودة '+(q==='1'?'عالية':q==='2'?'متوسطة':'منخفضة'));
+}
+async function showStoriesRow(){
+  const { data:stories } = await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(20);
+  let h=`<div class="story-row"><div class="story-item" onclick="createStoryPrompt()" style="background:#fff;border:1px solid #eee;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:30px">+</div><div>إنشاء قصة</div></div>`;
+  for(const s of (stories||[])){
+    h+=`<div class="story-item" onclick="openStory('${s.id}')">${s.image_url?`<img src="${s.image_url}">`:`<div style="padding:20px">${s.text||''}</div>`}<div class="sname">${s.user_name||'مستخدم'}</div></div>`;
+  }
+  h+=`</div>`;
+  return h;
+}
+async function createStoryPrompt(){
+  const txt = prompt('اكتب نص قصتك');
+  if(!txt && !confirm('قصة بدون نص؟')) return;
+  await supabaseClient.from('stories').insert({ user_id:currentUser.id, user_name:currentUser.name, text:txt||'' });
+  alert('✅ تم نشر القصة');
+  loadFeed();
+}
+async function openStory(storyId){
+  const { data:s } = await supabaseClient.from('stories').select('*').eq('id', storyId).single();
+  if(!s) return;
+  await supabaseClient.from('story_views').upsert({ story_id:storyId, viewer_id:currentUser.id, viewer_name:currentUser.name },{onConflict:'story_id,viewer_id'});
+  const { data:views } = await supabaseClient.from('story_views').select('*').eq('story_id', storyId);
+  const isOwner = s.user_id===currentUser.id;
+  let h=`<div class="card"><button class="gray" onclick="loadFeed()">✕ إغلاق</button><div style="text-align:center;padding:20px"><b>${s.user_name}</b><div style="margin:12px 0">${s.image_url?`<img src="${s.image_url}" style="max-width:100%;border-radius:12px">`:''}<p>${s.text||''}</p></div><div style="font-size:12px;color:#888">${new Date(s.created_at).toLocaleString('ar')} • ${views.length} مشاهدة</div>`;
+  if(isOwner){ h+=`<div style="margin-top:10px"><b>من شاهدها:</b><br>${(views||[]).map(v=>v.viewer_name).join(' • ')||'لا أحد بعد'}</div>`; }
+  h+=`<div style="display:flex;gap:6px;margin-top:10px"><input id="storyComment" placeholder="رد على القصة..." style="flex:1;border-radius:20px;border:1px solid #ddd;padding:8px"><button style="width:auto" onclick="commentOnStory('${storyId}')">إرسال</button></div></div></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+async function commentOnStory(storyId){
+  const t=document.getElementById('storyComment').value.trim(); if(!t) return;
+  await supabaseClient.from('story_comments').insert({ story_id:storyId, user_id:currentUser.id, user_name:currentUser.name, text:t });
+  alert('✅ تم إرسال ردك');
+}
+async function addView(postId){
+  if(!currentUser) return;
+  await supabaseClient.from('post_views').insert({ post_id:String(postId), user_id:currentUser.id }).catch(()=>{});
+}
+// ربط العدادات بالمنشورات الحالية - بعد تحميل الفيد
+const _loadFeed11 = loadFeed;
+loadFeed = async function(){
+  await _loadFeed11();
+  try{
+    const sr = await showStoriesRow();
+    const feed = document.getElementById('feed');
+    if(feed && !document.getElementById('storiesRowWrap')){
+      const wrap=document.createElement('div'); wrap.id='storiesRowWrap'; wrap.innerHTML=sr;
+      feed.insertBefore(wrap, feed.firstChild);
+    }
+    // نضيف عدادات وتفاعلات لكل منشور
+    const posts = await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(20);
+    const cards = document.querySelectorAll('#feed .card');
+    for(let i=0;i<(posts||[]).length;i++){
+      const p=posts[i];
+      const card=cards[i+1]; if(!card || card.querySelector('.react-bar')) continue;
+      await addView(p.id);
+      const c=await getPostCounts(p.id);
+      const bar=document.createElement('div');
+      bar.innerHTML=`<div class="count-row"><span>${c.top} ${c.reactCount} تفاعل</span><span>${c.commCount} تعليق • ${c.shareCount} مشاركة • ${c.viewCount} مشاهدة</span></div>
+      <div style="position:relative" class="react-bar"><button class="${c.myReaction?'active':''}" onclick="toggleReaction('${p.id}','👍')">${c.myReaction||'👍'} أعجبني</button><button onclick="toggleComments('${p.id}')">💬 تعليق</button><button onclick="sharePost('${p.id}')">↗️ مشاركة</button><button onclick="savePostToggle('${p.id}')">🔖 حفظ</button><button onclick="downloadPostImage('${p.image_url||''}')">⬇️ تنزيل</button><button onclick="openPostInsights('${p.id}')">📊 التفاصيل</button></div>
+      <div style="display:flex;gap:6px;margin-top:6px;justify-content:center">${REACTIONS.map(r=>`<span onclick="toggleReaction('${p.id}','${r}')" style="font-size:22px;cursor:pointer">${r}</span>`).join('')}</div>
+      <div id="comments-${p.id}" style="display:none;margin-top:8px"></div>`;
+      card.appendChild(bar);
+    }
+  }catch(e){}
+};
+</script>
 // ===== الجزء 12 - الرازحي تواصل عالمي - إنشاء منشور كامل =====
 let draftText = '';
 let postPrivacy = 'public';
