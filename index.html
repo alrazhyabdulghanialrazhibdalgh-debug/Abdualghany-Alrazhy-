@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>الرازحي تواصل عالمي</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f0f2f5;font-family:Segoe UI,system-ui,Arial;color:#050505;padding-bottom:80px}
+.card{background:#fff;border-radius:10px;padding:12px;margin:8px 8px 0;box-shadow:0 1px 2px #0002}
+button{background:#1877f2;color:#fff;border:0;padding:10px;border-radius:8px;width:100%;font-weight:700;cursor:pointer;font-size:15px}
+button.gray{background:#e4e6eb;color:#050505} button.gold{background:#f5c518;color:#111} button.red{background:#f02849}
+button.green{background:#42b72a}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:20px;margin:6px 0;font-size:15px;background:#f0f2f5;outline:none}
+input:focus,textarea:focus{background:#fff;border-color:#1877f2}
+.postimg,.postvid{width:100%;border-radius:8px;max-height:520px;object-fit:cover;background:#000}
+.avatar{width:40px;height:40px;border-radius:50%;background:#e4e6eb;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:20px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.fb-actions{display:flex;border-top:1px solid #ced0d4;border-bottom:1px solid #ced0d4;padding:4px 0;margin-top:10px}
+.fb-actions button{background:none!important;color:#65676b!important;padding:8px 4px;font-size:14px;width:auto;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:8px}
+.fb-actions button:hover{background:#f0f2f5!important}
+.fb-actions button.active{color:#1877f2!important}
+.fb-counts{display:flex;justify-content:space-between;font-size:14px;color:#65676b;padding:8px 2px 0}
+.fb-head{display:flex;gap:8px;align-items:center}
+.fb-head b{font-size:15px} .fb-head small{color:#65676b;font-size:12px}
+.follow-btn{width:auto!important;padding:5px 12px!important;font-size:12px!important;border-radius:20px!important;flex-shrink:0}
+.follow-btn.following{background:#e4e6eb!important;color:#050505!important}
+.react-emoji{display:flex;gap:4px;justify-content:center;padding:6px 0}
+.react-emoji span{font-size:26px;cursor:pointer;transition:.15s} .react-emoji span:hover{transform:scale(1.3)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:6px 4px 10px;border-top:1px solid #ddd;z-index:100}
+.bottom div{font-size:22px;cursor:pointer;text-align:center;flex:1;position:relative;padding:4px;border-radius:8px}
+.bottom div.active{background:#e7f3ff;color:#1877f2}
+.bottom div small{display:block;font-size:10px}
+.badge{position:absolute;top:-2px;left:55%;background:#e41e3f;color:#fff;font-size:11px;border-radius:12px;padding:1px 6px;font-weight:700}
+.header{position:sticky;top:0;background:#fff;display:flex;gap:6px;align-items:center;padding:8px 10px;z-index:100;border-bottom:1px solid #ddd;box-shadow:0 1px 4px #0001}
+.header b{color:#1877f2;font-size:20px;flex:1}
+.hicon{width:40px;height:40px;background:#e4e6eb;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;position:relative;flex-shrink:0}
+#updateBar{display:none;position:fixed;top:0;left:0;right:0;background:#f5c518;color:#111;text-align:center;padding:9px;z-index:9999;font-weight:700;cursor:pointer}
+#uploadBar{display:none;position:fixed;bottom:85px;left:10px;right:10px;background:#111;color:#fff;padding:10px;border-radius:12px;z-index:99999;font-size:13px}
+#callBar{display:none;position:fixed;bottom:85px;left:10px;right:10px;background:#1877f2;color:#fff;padding:10px;border-radius:12px;z-index:99999;font-weight:700;text-align:center}
+.story-row{display:flex;gap:8px;overflow:auto;padding:10px 8px 2px;scrollbar-width:none}
+.story-item{min-width:112px;height:200px;border-radius:12px;position:relative;overflow:hidden;cursor:pointer;background:#ddd;flex-shrink:0;box-shadow:0 1px 3px #0002}
+.story-item img,.story-item video{width:100%;height:100%;object-fit:cover}
+.orig-ok{background:#e7f9ee;border:1px solid #2ecc71;border-radius:8px;padding:6px 8px;font-size:12px;color:#0a7a3a;margin-top:6px}
+.orig-bad{background:#fff3cd;border:1px solid #f9c700;border-radius:8px;padding:6px 8px;font-size:12px;color:#856404;margin-top:6px}
+.comment-item{border:1px solid #eee;border-radius:12px;padding:8px;margin:6px 0;background:#f9f9f9}
+.comment-replies{margin-right:18px;border-right:2px solid #1877f2;padding-right:8px}
+.policy h3{color:#1877f2;margin-top:16px} .policy p{line-height:1.9;font-size:14px;color:#333} .policy li{line-height:1.9;font-size:14px;margin:4px 0}
+.policy-link{color:#1877f2;cursor:pointer;text-decoration:underline;font-weight:700}
+.settings-row{padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer}
+.wizard-progress{display:flex;gap:4px;margin:10px 0}
+.wizard-progress div{flex:1;height:6px;background:#e4e6eb;border-radius:10px}
+.wizard-progress div.on{background:#1877f2}
+.gender-box{display:flex;gap:8px}
+.gender-box label{flex:1;background:#f0f2f5;padding:12px;border-radius:12px;text-align:center;cursor:pointer;border:2px solid transparent}
+.gender-box label.sel{background:#e7f3ff;border-color:#1877f2}
+.code-box{display:flex;gap:8px;justify-content:center;direction:ltr}
+.code-box input{width:48px!important;text-align:center;font-size:22px!important;font-weight:700;padding:12px 4px!important;border-radius:12px!important}
+/* شاشة الدخول مثل فيسبوك - نظيفة */
+.login-wrap{max-width:420px;margin:0 auto;padding:20px 12px;text-align:center}
+.login-logo{font-size:38px;color:#1877f2;font-weight:900;margin:28px 0 4px}
+.login-sub{color:#555;margin:0 0 18px}
+</style>
+</head>
+<body>
+<div id="updateBar" onclick="forceUpdateApp()">✨ فيه تحديث جديد - اضغط للتحديث الآن</div>
+<div id="uploadBar">⏳ جاري الرفع...</div>
+<div id="callBar" onclick="answerIncomingCall()">📞 مكالمة واردة - اضغط للرد</div>
+<div class="header" id="topbar" style="display:none"><b>الرازحي تواصل عالمي</b><div class="hicon" onclick="openSearch()">🔍</div><div class="hicon" onclick="loadNotifPage()">🔔<span id="notifCount" class="badge" style="display:none"></span></div><div class="hicon" onclick="openMyProfile('posts')">👤</div></div>
+<div id="feed"></div>
+<div class="bottom" id="bottomNav" style="display:none">
+<div id="nav-feed" class="active" onclick="setNav(this);loadFeed()">🏠<small>الرئيسية</small></div>
+<div onclick="setNav(this);openWatch()">📺<small>Watch</small></div>
+<div onclick="setNav(this);openReels()">🎬<small>ريلز</small></div>
+<div onclick="setNav(this);loadFriendsPage()">👥<small>أصدقاء</small></div>
+<div onclick="setNav(this);openPages()">📄<small>صفحات</small></div>
+<div onclick="setNav(this);loadMessagesPage()">💬<small>رسائل</small></div>
+<div onclick="setNav(this);openSettings()">☰<small>القائمة</small></div>
+</div>
+<script>
+const SUPABASE_URL='https://rookidhwjujqwqixxbke.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvb2tpZGh3anVqcXdxaXh4YmtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Nzg5NDEsImV4cCI6MjExMTU1NDk0MX0.PFwWH8R8UkTgdHkIK2P_d5ST4OHSTqlH4tKAiFRi96g';
+const MANAGER_WA='967736251296';
+const STAR_PRICE=6;
+const APP_VERSION='4.8';
+const SUB_PLANS={free:{name:'مجاني',price:0,stars:0},pro:{name:'برو ⭐',price:3000,stars:100},vip:{name:'VIP 👑',price:6000,stars:300}};
+const IMAGEKIT_PUBLIC_KEY='public_wlxGi7H0ROh7d201azYrLNhhqCA=';
+const IMAGEKIT_URL_ENDPOINT='https://ik.imagekit.io/r0p0w8iyc5';
+const SUPPORT_EMAIL='support@razihi.app';
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=JSON.parse(localStorage.getItem('razihi_user')||'null');
+let chatInterval=null, groupLiveInterval=null, liveStream=null;
+let createPrivacy='public', createBg='', createImg='', selectedFilter='', selectedMusic='';
+let isOffline=false;
+let _postCountsCache={};
+let _followCache={};
+let regData={first:'',last:'',day:'',month:'',year:'',gender:'ذكر',contact:'',password:'',contactType:'email'};
+let regStep=1;
+let regCode='';
+let forgotCode='';
+let forgotUser=null;
+function setNav(el){ document.querySelectorAll('.bottom div').forEach(d=>d.classList.remove('active')); if(el) el.classList.add('active'); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function subBadge(){ if(!currentUser) return ''; if(currentUser.sub_plan==='vip') return '👑'; if(currentUser.sub_plan==='pro') return '⭐'; return ''; }
+function isAdmin(){ return currentUser && (currentUser.email==='admin@razihi.com' || currentUser.phone==='736251296'); }
+function sendNotif(to,title,text){ if(!to||to===currentUser.id) return; supabaseClient.from('notifications').insert({user_id:to,title,text,is_read:false}); }
+// ===== شاشة الدخول مثل فيسبوك - نظيفة =====
+function showMainShell(){
+  const top=document.getElementById('topbar');
+  const bottom=document.getElementById('bottomNav');
+  if(top) top.style.display='flex';
+  if(bottom) bottom.style.display='flex';
+  document.body.style.paddingBottom='80px';
+}
+function hideMainShell(){
+  const top=document.getElementById('topbar');
+  const bottom=document.getElementById('bottomNav');
+  const callBar=document.getElementById('callBar');
+  if(top) top.style.display='none';
+  if(bottom) bottom.style.display='none';
+  if(callBar) callBar.style.display='none';
+  document.body.style.paddingBottom='0px';
+}
+function needLogin(){
+  if(!currentUser){ showLogin(); return false; }
+  return true;
+}
+function showLogin(){
+  hideMainShell();
+  document.getElementById('feed').innerHTML=`<div class="login-wrap"><div class="login-logo">🌍 الرازحي</div><div style="font-size:20px;color:#1877f2;font-weight:700;margin-bottom:4px">تواصل عالمي</div><p class="login-sub">من أرض اليمن للعالم كله</p><div class="card" style="margin:0"><input id="loginPhone" placeholder="رقم الجوال أو البريد الإلكتروني"><input id="loginPass" type="password" placeholder="كلمة السر"><button onclick="doLogin()">تسجيل الدخول</button><div style="text-align:center;margin:10px 0"><span class="policy-link" onclick="showForgotPassword()">هل نسيت كلمة السر؟</span></div><hr><button class="green" onclick="showRegister()">إنشاء حساب جديد</button></div><p style="font-size:11px;color:#888;margin-top:16px;line-height:1.8">بالضغط على دخول، أنت توافق على <span class="policy-link" onclick="showTerms()">شروط الاستخدام</span> و <span class="policy-link" onclick="showPrivacyPolicy()">سياسة الخصوصية</span><br><span class="policy-link" onclick="showAboutUs()">من نحن</span> • <span class="policy-link" onclick="showHelp()">المساعدة</span></p></div>`;
+  window.scrollTo(0,0);
+}
+</script><script>
+// ===== الجزء 2 - دخول + تسجيل + نسيت كلمة السر =====
+// ملاحظة: showLogin موجودة في الجزء 1، لا تكررها هنا
+function showRegister(){ startRegister(); }
+function getDeviceId(){ let id=localStorage.getItem('razihi_device_id'); if(!id){ id='dev_'+Date.now()+'_'+Math.random().toString(36).slice(2,8); localStorage.setItem('razihi_device_id',id); } return id; }
+async function sendWhatsAppOTP(phone, code){
+  try{
+    const {error}=await supabaseClient.functions.invoke('send-otp',{body:{phone,code}});
+    if(error) throw error; return true;
+  }catch(e){
+    let clean=String(phone||'').replace(/[^0-9]/g,''); if(clean.startsWith('0')) clean='967'+clean.slice(1); if(!clean.startsWith('967')) clean='967'+clean;
+    const msg=encodeURIComponent(`🔐 كود التحقق - الرازحي تواصل عالمي\nالكود: ${code}\nلا تشاركه مع أحد`);
+    window.open(`https://wa.me/${clean}?text=${msg}`,'_blank'); return false;
+  }
+}
+function isEmail(v){ return String(v||'').includes('@'); }
+// ===== نسيت كلمة السر - كود حقيقي على الايميل =====
+function showForgotPassword(){
+hideMainShell();
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<button class="gray" style="width:auto;float:right" onclick="showLogin()">← رجوع</button>
+<h2>🔑 هل نسيت كلمة السر؟</h2><p style="color:#555">اكتب بريدك أو رقم جوالك، بنرسل لك كود على الايميل أو على واتساب</p>
+<input id="forgotContact" placeholder="البريد الإلكتروني أو رقم الجوال">
+<button onclick="sendForgotCode()">إرسال الكود</button>
+<p style="font-size:12px;color:#888">الكود يوصلك على الايميل أو على واتساب، مثل فيسبوك بالضبط</p>
+</div>`;
+}
+async function sendForgotCode(){
+const contact=document.getElementById('forgotContact').value.trim();
+if(!contact) return alert('اكتب بريدك أو رقمك أولاً');
+let user=null;
+if(isEmail(contact)){
+  const {data}=await supabaseClient.from('users').select('*').eq('email',contact).single(); user=data;
+  if(!user){ const {data:u2}=await supabaseClient.from('users').select('*').eq('phone',contact).single(); user=u2; }
+} else {
+  const {data}=await supabaseClient.from('users').select('*').eq('phone',contact).single(); user=data;
+}
+if(!user) return alert('❌ مافي حساب بهذا البريد أو الرقم - سوي حساب جديد');
+forgotUser=user;
+forgotCode=Math.floor(100000+Math.random()*900000).toString();
+try{ await supabaseClient.from('login_codes').insert({user_id:user.id,code:forgotCode,used:false}); }catch(e){}
+if(isEmail(contact)){
+  try{
+    await supabaseClient.functions.invoke('send-otp-email',{body:{email:contact, code:forgotCode, name:user.name}});
+    alert('✅ أرسلنا لك كود حقيقي على ايميلك '+contact+'\nافتح ايميلك واكتب الكود هنا');
+  }catch(e){
+    alert('⚠️ ما قدرنا نرسل الايميل تلقائي، تواصل مع المدير واتساب 736251296');
+  }
+} else {
+  await sendWhatsAppOTP(contact, forgotCode);
+  alert('✅ أرسلنا لك كود على واتسابك '+contact);
+}
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>🔐 أدخل الكود</h2><p>أرسلنا كود 6 أرقام على ${isEmail(contact)?'ايميلك':'واتسابك'}<br><b>${esc(contact)}</b></p>
+<div class="code-box"><input id="fc0" maxlength="1" inputmode="numeric"><input id="fc1" maxlength="1" inputmode="numeric"><input id="fc2" maxlength="1" inputmode="numeric"><input id="fc3" maxlength="1" inputmode="numeric"><input id="fc4" maxlength="1" inputmode="numeric"><input id="fc5" maxlength="1" inputmode="numeric"></div>
+<button onclick="checkForgotCode()">تأكيد الكود</button>
+<button class="gray" onclick="sendForgotCode()">إعادة إرسال الكود</button>
+</div>`;
+}
+async function checkForgotCode(){
+const code=['fc0','fc1','fc2','fc3','fc4','fc5'].map(id=>document.getElementById(id).value).join('');
+if(code!==forgotCode) return alert('❌ الكود غلط - تأكد وحاول مرة ثانية');
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>🔑 كلمة سر جديدة</h2><p>اكتب كلمة سر جديدة لحساب <b>${esc(forgotUser.name)}</b></p>
+<input id="newPass1" type="password" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)">
+<input id="newPass2" type="password" placeholder="أعد كتابة كلمة السر">
+<button onclick="saveNewPassword()">حفظ كلمة السر الجديدة</button>
+</div>`;
+}
+async function saveNewPassword(){
+const p1=document.getElementById('newPass1').value.trim();
+const p2=document.getElementById('newPass2').value.trim();
+if(!p1||p1.length<6) return alert('كلمة السر قصيرة - لازم 6 أحرف على الأقل');
+if(p1!==p2) return alert('كلمتا السر مو متطابقتين');
+await supabaseClient.from('users').update({password:p1}).eq('id',forgotUser.id);
+alert('✅ تم تغيير كلمة السر - ادخل بها ذلحين');
+forgotUser=null; forgotCode=''; showLogin();
+}
+function wizardBar(step,total){
+let h='<div class="wizard-progress">';
+for(let i=1;i<=total;i++) h+=`<div class="${i<=step?'on':''}"></div>`;
+return h+'</div><div style="font-size:12px;color:#888;text-align:center">الخطوة '+step+' من '+total+'</div>';
+}
+function startRegister(){ regData={first:'',last:'',day:'',month:'',year:'',gender:'ذكر',contact:'',password:'',contactType:'email'}; regStep=1; hideMainShell(); showRegStep1(); }
+function showRegStep1(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto">
+<button class="gray" style="width:auto" onclick="showLogin()">← رجوع للدخول</button>
+<h2>ما اسمك؟</h2>${wizardBar(1,7)}
+<input id="rFirst" placeholder="الاسم الأول" value="${esc(regData.first)}">
+<input id="rLast" placeholder="اسم العائلة" value="${esc(regData.last)}">
+<button onclick="regNext1()">التالي</button>
+<p style="font-size:12px;color:#888">هذا الاسم بيظهر لأصدقائك في الرازحي تواصل عالمي</p>
+</div>`;
+}
+function regNext1(){
+const f=document.getElementById('rFirst').value.trim();
+const l=document.getElementById('rLast').value.trim();
+if(!f||!l) return alert('اكتب الاسم الأول واسم العائلة');
+regData.first=f; regData.last=l; showRegStep2();
+}
+function showRegStep2(){
+const days=Array.from({length:31},(_,i)=>`<option ${regData.day==i+1?'selected':''}>${i+1}</option>`).join('');
+const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].map((m,i)=>`<option value="${i+1}" ${regData.month==i+1?'selected':''}>${m}</option>`).join('');
+const years=[]; for(let y=2026;y>=1940;y--) years.push(`<option ${regData.year==y?'selected':''}>${y}</option>`);
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto">
+<button class="gray" style="width:auto" onclick="showRegStep1()">← السابق</button>
+<h2>ما تاريخ ميلادك؟</h2>${wizardBar(2,7)}
+<div style="display:flex;gap:6px"><select id="rDay"><option>اليوم</option>${days}</select><select id="rMonth"><option>الشهر</option>${months}</select><select id="rYear"><option>السنة</option>${years.join('')}</select></div>
+<button onclick="regNext2()" style="margin-top:10px">التالي</button>
+</div>`;
+}
+function regNext2(){
+const d=document.getElementById('rDay').value, m=document.getElementById('rMonth').value, y=document.getElementById('rYear').value;
+if(d==='اليوم'||m==='الشهر'||y==='السنة') return alert('اختر يوم وشهر وسنة ميلادك');
+regData.day=d; regData.month=m; regData.year=y; showRegStep3();
+}
+function showRegStep3(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto">
+<button class="gray" style="width:auto" onclick="showRegStep2()">← السابق</button>
+<h2>ما جنسك؟</h2>${wizardBar(3,7)}
+<div class="gender-box">
+<label id="gMale" class="${regData.gender==='ذكر'?'sel':''}" onclick="regData.gender='ذكر';document.getElementById('gMale').classList.add('sel');document.getElementById('gFemale').classList.remove('sel')">👨<br><b>ذكر</b></label>
+<label id="gFemale" class="${regData.gender==='أنثى'?'sel':''}" onclick="regData.gender='أنثى';document.getElementById('gFemale').classList.add('sel');document.getElementById('gMale').classList.remove('sel')">👩<br><b>أنثى</b></label>
+</div>
+<button onclick="showRegStep4()" style="margin-top:12px">التالي</button>
+</div>`;
+}
+function showRegStep4(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto">
+<button class="gray" style="width:auto" onclick="showRegStep3()">← السابق</button>
+<h2>ما بريدك الإلكتروني؟</h2>${wizardBar(4,7)}
+<p style="font-size:13px;color:#555">تقدر تسجل بالايميل أو برقم الجوال - بيوصلك عليه رمز التأكيد</p>
+<div style="display:flex;gap:6px"><button class="${regData.contactType==='email'?'':'gray'}" style="width:auto;flex:1" onclick="regData.contactType='email';showRegStep4()">📧 ايميل</button><button class="${regData.contactType==='phone'?'':'gray'}" style="width:auto;flex:1" onclick="regData.contactType='phone';showRegStep4()">📱 رقم جوال</button></div>
+<input id="rContact" placeholder="${regData.contactType==='email'?'مثال: name@gmail.com':'مثال: 736251296'}" value="${esc(regData.contact)}">
+<button onclick="regNext4()">التالي</button>
+</div>`;
+}
+function regNext4(){
+const c=document.getElementById('rContact').value.trim();
+if(!c) return alert('اكتب بريدك أو رقمك');
+if(regData.contactType==='email' && !isEmail(c)) return alert('اكتب ايميل صحيح - فيه @');
+if(regData.contactType==='phone' && c.replace(/[^0-9]/g,'').length<9) return alert('رقم الجوال ناقص');
+regData.contact=c; showRegStep5();
+}
+function showRegStep5(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto">
+<button class="gray" style="width:auto" onclick="showRegStep4()">← السابق</button>
+<h2>إنشاء كلمة سر</h2>${wizardBar(5,7)}
+<input id="rPass" type="password" placeholder="كلمة السر - 6 أحرف على الأقل">
+<p style="font-size:12px;color:#888">لا تشارك كلمة سرك مع أحد، حتى لو قال لك أنه من الرازحي</p>
+<button onclick="regNext5()">التالي</button>
+</div>`;
+}
+function regNext5(){
+const p=document.getElementById('rPass').value.trim();
+if(!p||p.length<6) return alert('كلمة السر قصيرة - لازم 6 أحرف على الأقل');
+regData.password=p; showRegStep6();
+}
+function showRegStep6(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>أهلاً فيك يا ${esc(regData.first)} 🌍</h2>${wizardBar(6,7)}
+<p>بالضغط على "موافق وإنشاء حساب" أنت توافق على:</p>
+<p><span class="policy-link" onclick="showTerms()">شروط الاستخدام</span> • <span class="policy-link" onclick="showPrivacyPolicy()">سياسة الخصوصية</span> • <span class="policy-link" onclick="showDataDeletion()">سياسة حذف البيانات</span></p>
+<button onclick="createAccountStep()">موافق وإنشاء حساب ✅</button>
+<button class="gray" onclick="showRegStep5()">← السابق</button>
+</div>`;
+}
+async function createAccountStep(){
+const fullName=regData.first+' '+regData.last;
+const contact=regData.contact;
+let ex=null;
+if(isEmail(contact)){ const {data}=await supabaseClient.from('users').select('id').eq('email',contact).single(); ex=data; }
+if(!ex){ const {data}=await supabaseClient.from('users').select('id').eq('phone',contact).single(); ex=data; }
+if(ex) return alert('❌ هذا الايميل أو الرقم مسجل من قبل - سجل دخول بدل التسجيل');
+regCode=Math.floor(100000+Math.random()*900000).toString();
+try{ await supabaseClient.from('login_codes').insert({user_id:'pending-'+Date.now(),code:regCode,used:false}); }catch(e){}
+if(isEmail(contact)){
+  try{
+    await supabaseClient.functions.invoke('send-otp-email',{body:{email:contact, code:regCode, name:fullName}});
+    alert('✅ أرسلنا لك رمز حقيقي على ايميلك '+contact+'\nافتح ايميلك واكتبه هنا');
+  }catch(e){
+    alert('⚠️ ما قدرنا نرسل الايميل تلقائي، تواصل مع المدير واتساب 736251296');
+  }
+} else {
+  await sendWhatsAppOTP(contact, regCode);
+  alert('✅ أرسلنا لك رمز تأكيد على واتسابك '+contact);
+}
+showRegStep7();
+}
+function showRegStep7(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>🔐 أدخل رمز التأكيد</h2>${wizardBar(7,7)}
+<p>أرسلنا رمز 6 أرقام على<br><b>${esc(regData.contact)}</b><br>اكتبه هنا عشان يتأكد حسابك</p>
+<div class="code-box"><input id="rc0" maxlength="1" inputmode="numeric"><input id="rc1" maxlength="1" inputmode="numeric"><input id="rc2" maxlength="1" inputmode="numeric"><input id="rc3" maxlength="1" inputmode="numeric"><input id="rc4" maxlength="1" inputmode="numeric"><input id="rc5" maxlength="1" inputmode="numeric"></div>
+<button onclick="checkRegCode()">تأكيد وإنشاء الحساب ✅</button>
+<button class="gray" onclick="createAccountStep()">إعادة إرسال الرمز</button>
+</div>`;
+}
+async function checkRegCode(){
+const code=['rc0','rc1','rc2','rc3','rc4','rc5'].map(id=>document.getElementById(id).value).join('');
+if(code!==regCode) return alert('❌ الرمز غلط - تأكد وحاول مرة ثانية');
+const fullName=regData.first+' '+regData.last;
+const contact=regData.contact;
+const payload={name:fullName,phone:contact,password:regData.password,sub_plan:'free',is_pro:false,is_verified:true,wallet_balance:0,is_2fa:false,gender:regData.gender,birth_day:regData.day,birth_month:regData.month,birth_year:regData.year};
+if(isEmail(contact)) payload.email=contact;
+const {data,error}=await supabaseClient.from('users').insert(payload).select().single();
+if(error) return alert('صار خطأ: '+error.message);
+currentUser=data; localStorage.setItem('razihi_user',JSON.stringify(currentUser));
+showSaveLoginStep();
+}
+function showSaveLoginStep(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>👋 أهلاً فيك يا ${esc(currentUser.name)}</h2>
+<p>هل تريد حفظ معلومات الدخول؟</p>
+<p style="font-size:13px;color:#555">عشان تدخل بسرعة المرة الجاية بدون ما تكتب كلمة السر</p>
+<div style="display:flex;gap:8px"><button onclick="saveLoginChoice(true)">حفظ ✅</button><button class="gray" onclick="saveLoginChoice(false)">ليس الآن</button></div>
+</div>`;
+}
+function saveLoginChoice(save){
+if(save) localStorage.setItem('razihi_remember','1'); else localStorage.removeItem('razihi_remember');
+showNotifAvatarStep();
+}
+function showNotifAvatarStep(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>🔔 تشغيل الإشعارات؟</h2><p>عشان يوصلك تنبيه إذا علّق أحد أو راسلك</p>
+<button onclick="requestPushPermission();showAvatarStep()">تشغيل الإشعارات ✅</button>
+<button class="gray" onclick="showAvatarStep()">تخطي</button>
+</div>`;
+}
+function showAvatarStep(){
+document.getElementById('feed').innerHTML=`<div class="card" style="max-width:480px;margin:12px auto;text-align:center">
+<h2>📷 أضف صورتك</h2>
+<div class="avatar" style="width:110px;height:110px;font-size:50px;margin:10px auto" id="regAvatarPrev">👤</div>
+<button class="gray" onclick="pickRegAvatar()">اختر صورة من جوالك</button>
+<input type="file" id="regAvatarInput" accept="image/*" style="display:none" onchange="uploadRegAvatar(this)">
+<button onclick="afterLogin()" style="margin-top:10px">دخول التطبيق 🚀</button>
+<button class="gray" onclick="afterLogin()">تخطي ودخول</button>
+</div>`;
+}
+async function pickRegAvatar(){ document.getElementById('regAvatarInput').click(); }
+async function uploadRegAvatar(inp){
+const f=inp.files[0]; if(!f) return;
+try{ const url=await uploadToImageKit(f); await supabaseClient.from('users').update({avatar_url:url}).eq('id',currentUser.id); currentUser.avatar_url=url; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); const p=document.getElementById('regAvatarPrev'); if(p) p.innerHTML=`<img src="${url}">`; alert('✅ تم إضافة صورتك'); }catch(e){ alert('فشل رفع الصورة'); }
+}
+async function doLogin(){
+const phone=document.getElementById('loginPhone').value.trim();
+const pass=document.getElementById('loginPass').value.trim();
+if(!phone||!pass) return alert('عبّي كل الحقول');
+let ex=null;
+if(isEmail(phone)){ const {data}=await supabaseClient.from('users').select('*').eq('email',phone).single(); ex=data; }
+if(!ex){ const {data}=await supabaseClient.from('users').select('*').eq('phone',phone).single(); ex=data; }
+if(!ex) return alert('❌ مافي حساب بهذا الايميل أو الرقم - سوي حساب جديد');
+if(ex.password!==pass) return alert('كلمة السر غلط - اضغط "هل نسيت كلمة السر؟"');
+currentUser=ex;
+const deviceId=getDeviceId();
+const {data:history}=await supabaseClient.from('login_history').select('*').eq('user_id',currentUser.id).eq('device_id',deviceId).limit(1);
+const isNewDevice=!history?.length;
+await supabaseClient.from('login_history').insert({user_id:currentUser.id,device_id:deviceId,device_name:navigator.userAgent.slice(0,80),city:'اليمن'});
+if(isNewDevice){
+  await supabaseClient.from('notifications').insert({user_id:currentUser.id,title:'⚠️ دخول من جهاز جديد',text:'تم الدخول لحسابك من جهاز جديد - إذا مو انت، غيّر كلمة سرك فوراً',is_read:false});
+  showPush('⚠️ دخول من جهاز جديد','تم الدخول لحسابك من جهاز جديد');
+}
+if(currentUser.is_2fa && isNewDevice){
+  const code=Math.floor(100000+Math.random()*900000).toString();
+  await supabaseClient.from('login_codes').insert({user_id:currentUser.id,code,used:false});
+  await sendWhatsAppOTP(phone, code);
+  const entered=prompt(`🔐 التحقق بخطوتين\n\nأرسلنا لك كود 6 أرقام على واتسابك ${phone}\nاكتب الكود هنا:`);
+  if(!entered){ currentUser=null; return showLogin(); }
+  const {data:ok}=await supabaseClient.from('login_codes').select('*').eq('user_id',currentUser.id).eq('code',entered).eq('used',false).order('created_at',{ascending:false}).limit(1).single();
+  if(!ok){ currentUser=null; alert('❌ الكود غلط - الدخول مرفوض'); return showLogin(); }
+  await supabaseClient.from('login_codes').update({used:true}).eq('id',ok.id);
+  alert('✅ تم التحقق - أهلاً فيك');
+}
+localStorage.setItem('razihi_user',JSON.stringify(currentUser)); afterLogin();
+}
+</script><script>
+// ===== الجزء 3 - إشعارات + رفع + مكالمات =====
+async function updateAppBadge(){
+  if(!currentUser) return;
+  const {count}=await supabaseClient.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('is_read',false);
+  const n=count||0;
+  const el=document.getElementById('notifCount');
+  if(el){ if(n>0){ el.style.display='block'; el.textContent=n>99?'99+':String(n); } else el.style.display='none'; }
+  try{ if('setAppBadge' in navigator){ if(n>0) await navigator.setAppBadge(n); else await navigator.clearAppBadge(); } }catch(e){}
+}
+function getOfflinePosts(){ try{ return JSON.parse(localStorage.getItem('razihi_offline')||'[]'); }catch(e){ return []; } }
+function saveOfflinePosts(p){ localStorage.setItem('razihi_offline',JSON.stringify(p.slice(0,20))); }
+window.addEventListener('online',()=>{ isOffline=false; if(currentUser) loadFeed(); });
+window.addEventListener('offline',()=>{ isOffline=true; });
+function isVideoUrl(u, post){
+  if(post && post.media_type) return post.media_type==='video';
+  if(post && post.is_video===true) return true;
+  if(post && post.media_type==='image') return false;
+  if(!u) return false;
+  const l=u.toLowerCase();
+  if(l.includes('/videos/') || l.includes('/razihi/videos')) return true;
+  return l.endsWith('.mp4')||l.endsWith('.mov')||l.endsWith('.webm')||l.includes('.mp4?')||l.includes('.mov?');
+}
+function checkOriginality(file, text){
+  const reasons=[]; let score=100;
+  if(!file) return {isOriginal:true, score:100, label:'✅ لا يوجد مشكلة في منشورك', reach:'public', reasons:[]};
+  const name=(file.name||'').toLowerCase();
+  const wmWords=['tiktok','watermark','capcut','kinemaster','snaptik','ssstik','download','instagram','reels','facebook','youtube','logo'];
+  if(wmWords.some(w=>name.includes(w))){ score-=50; reasons.push('اسم الملف فيه علامة مائية / اسم تطبيق آخر'); }
+  if(text && /tiktok|تيك توك|انستا|سناب/.test(text.toLowerCase())){ score-=30; reasons.push('النص فيه إشارة لتطبيق آخر'); }
+  if(file.lastModified && (Date.now()-file.lastModified)>30*24*60*60*1000){ score-=30; reasons.push('الملف قديم - ممكن يكون معاد استخدامه'); }
+  if(score>=80) return {isOriginal:true, score, label:'✅ لا يوجد مشكلة في منشورك - محتوى أصلي', reach:'public', reasons};
+  return {isOriginal:false, score, label:'⚠️ يوجد مشكلات في منشورك - محتوى غير أصلي / معاد استخدامه', reach:'limited', reasons};
+}
+function originalityBadgeHtml(p){
+  if(!p.image_url) return '';
+  if(p.original_status==='limited') return `<div class="orig-bad">⚠️ يوجد مشكلات في منشورك - ينتشر لبعض الأصدقاء والمتابعين فقط<br><small>${esc(p.original_reason||'محتوى غير أصلي / معاد استخدامه / علامة مائية')}</small></div>`;
+  if(p.original_status==='public') return `<div class="orig-ok">✅ لا يوجد مشكلة في منشورك - ينتشر لناس جدد</div>`;
+  return '';
+}
+async function isFollowingUser(uid){
+  if(!currentUser) return false;
+  if(_followCache[uid]!==undefined) return _followCache[uid];
+  const {data}=await supabaseClient.from('friends').select('id').eq('user_id',currentUser.id).eq('friend_id',uid).in('status',['accepted','pending']).single();
+  _followCache[uid]=!!data; return !!data;
+}
+async function toggleFollowFromFeed(uid, btn){
+  if(!needLogin()) return;
+  if(uid===currentUser.id) return;
+  const following=await isFollowingUser(uid);
+  if(following){ const {data:ex}=await supabaseClient.from('friends').select('id').eq('user_id',currentUser.id).eq('friend_id',uid).single(); if(ex) await supabaseClient.from('friends').delete().eq('id',ex.id); _followCache[uid]=false; btn.textContent='متابعة'; btn.classList.remove('following'); }
+  else { await supabaseClient.from('friends').insert({user_id:currentUser.id,friend_id:uid,status:'pending'}); _followCache[uid]=true; btn.textContent='✅ تتابع'; btn.classList.add('following'); sendNotif(uid,'متابع جديد',`${currentUser.name} بدأ يتابعك`); }
+}
+async function followBtnHtml(uid){
+  if(!currentUser) return '';
+  if(!uid || uid===currentUser.id) return '';
+  const f=await isFollowingUser(uid);
+  return `<button class="follow-btn ${f?'following':''}" onclick="event.stopPropagation();toggleFollowFromFeed('${uid}',this)">${f?'✅ تتابع':'متابعة'}</button>`;
+}
+function showUploadBar(txt){ const b=document.getElementById('uploadBar'); if(b){ b.style.display='block'; b.textContent=txt; } }
+function hideUploadBar(){ const b=document.getElementById('uploadBar'); if(b) b.style.display='none'; }
+async function uploadToImageKit(file){
+  if(!file) return '';
+  const isVid=file.type.startsWith('video');
+  if(isVid && file.size>80*1024*1024){ alert('❌ الفيديو كبير أكثر من 80 ميجا'); throw new Error('video too big'); }
+  if(!isVid && file.size>15*1024*1024){ alert('❌ الصورة كبيرة أكثر من 15 ميجا'); throw new Error('image too big'); }
+  const origName=(file.name||'file');
+  const ext=isVid ? 'mp4' : (origName.includes('.')?origName.split('.').pop().toLowerCase():'jpg');
+  const base=origName.replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,40)||'file';
+  const finalName='razihi_'+Date.now()+'_'+base+'.'+ext;
+  showUploadBar(isVid?'⏳ جاري رفع الفيديو... '+(file.size/1024/1024).toFixed(1)+' ميجا':'⏳ جاري رفع الصورة...');
+  try{
+    const form=new FormData(); form.append('file',file); form.append('fileName',finalName); form.append('publicKey',IMAGEKIT_PUBLIC_KEY); form.append('folder',isVid?'/razihi/videos':'/razihi/images'); form.append('useUniqueFileName','true');
+    const res=await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',headers:{Authorization:'Basic '+btoa(IMAGEKIT_PUBLIC_KEY+':')},body:form});
+    const data=await res.json(); hideUploadBar();
+    if(data && data.url) return data.url; throw new Error(data?.error?.message||'ImageKit رفض');
+  }catch(e1){
+    try{ showUploadBar('⚠️ جاري الرفع البديل...'); const fileName='razihi/'+finalName; const {error}=await supabaseClient.storage.from('uploads').upload(fileName,file,{upsert:true}); if(error) throw error; const {data}=supabaseClient.storage.from('uploads').getPublicUrl(fileName); hideUploadBar(); return data.publicUrl; }
+    catch(e2){ hideUploadBar(); alert('فشل رفع الملف: '+e2.message); throw e2; }
+  }
+}
+const APP_VERSION_KEY='razihi_app_version';
+async function checkAppUpdate(silent){
+  try{
+    const {data}=await supabaseClient.from('app_config').select('version,force_update').eq('id',1).single();
+    const serverVersion=data?.version||APP_VERSION;
+    const saved=localStorage.getItem(APP_VERSION_KEY);
+    if(!saved){ localStorage.setItem(APP_VERSION_KEY,APP_VERSION); return; }
+    if(serverVersion!==saved && serverVersion!==APP_VERSION){
+      localStorage.setItem(APP_VERSION_KEY,serverVersion);
+      const bar=document.getElementById('updateBar'); if(bar) bar.style.display='block';
+      if(data?.force_update) return forceUpdateApp();
+      if(!silent){ if(confirm('✨ فيه تحديث جديد v'+serverVersion+' - تحديث الآن؟')) forceUpdateApp(); }
+    }
+  }catch(e){}
+}
+async function forceUpdateApp(){
+  if('caches' in window){ const keys=await caches.keys(); for(const k of keys) await caches.delete(k); }
+  if('serviceWorker' in navigator){ const regs=await navigator.serviceWorker.getRegistrations(); for(const r of regs) await r.unregister(); }
+  location.reload(true);
+}
+setInterval(()=>{ if(currentUser) checkAppUpdate(true); },20000);
+window.addEventListener('online',()=>{ if(currentUser) checkAppUpdate(true); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && currentUser) checkAppUpdate(true); });
+async function requestPushPermission(){
+  if(!currentUser) return;
+  if(!('Notification' in window)) return;
+  if(Notification.permission==='granted') return;
+  if(Notification.permission!=='denied'){ const perm=await Notification.requestPermission(); if(perm==='granted') alert('✅ تم تفعيل الإشعارات - بيوصلك إشعار حتى والتطبيق مسكر'); }
+}
+function showPush(title, body){
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  try{ if(navigator.serviceWorker && navigator.serviceWorker.controller){ navigator.serviceWorker.controller.postMessage({type:'PUSH', title, body}); } else { new Notification(title, {body}); } }catch(e){ new Notification(title, {body}); }
+}
+if('serviceWorker' in navigator){
+  const swCode=`self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.map(k=>caches.delete(k)))));self.clients.claim();});self.addEventListener('message',e=>{ if(e.data && e.data.type==='PUSH'){ self.registration.showNotification(e.data.title,{body:e.data.body, vibrate:[200,100,200]}); } });self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));});`;
+  const blob=new Blob([swCode],{type:'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+const ICE_SERVERS={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:openrelay.metered.ca:80'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}]};
+let _pc=null, _localStream=null, _callId=null, _incomingCall=null, _livePCs={};
+async function rtcCleanup(){
+  try{ if(_pc){ _pc.close(); _pc=null; } }catch(e){}
+  try{ if(_localStream){ _localStream.getTracks().forEach(t=>t.stop()); _localStream=null; } }catch(e){}
+  Object.values(_livePCs).forEach(pc=>{ try{pc.close()}catch(e){} }); _livePCs={};
+}
+async function sendSignal(to, callId, type, payload){ if(!currentUser) return; await supabaseClient.from('call_signals').insert({call_id:callId, from_id:currentUser.id, to_id:to, type, payload: JSON.stringify(payload||{})}); }
+function listenSignals(){
+  if(!currentUser || window._signalListened) return; window._signalListened=true;
+  supabaseClient.channel('signals-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'call_signals',filter:`to_id=eq.${currentUser.id}`}, async (p)=>{
+      const s=p.new; if(s.from_id===currentUser.id) return;
+      if(s.type==='offer-call'){
+        _incomingCall={callId:s.call_id, fromId:s.from_id, fromName:JSON.parse(s.payload).fromName||'', callType:JSON.parse(s.payload).callType||'video'};
+        const bar=document.getElementById('callBar'); if(bar){ bar.style.display='block'; bar.textContent='📞 مكالمة واردة من '+_incomingCall.fromName+' - اضغط للرد'; }
+      }
+      if(s.type==='offer-live' && window._watchingLiveId===s.call_id){
+        const pc=new RTCPeerConnection(ICE_SERVERS);
+        pc.ontrack=e=>{ const v=document.getElementById('liveRemoteVideo'); if(v) v.srcObject=e.streams[0]; };
+        pc.onicecandidate=e=>{ if(e.candidate) sendSignal(s.from_id, s.call_id, 'ice-live-viewer', {candidate:e.candidate}); };
+        await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.payload).sdp));
+        const ans=await pc.createAnswer(); await pc.setLocalDescription(ans);
+        await sendSignal(s.from_id, s.call_id, 'answer-live', {sdp:pc.localDescription});
+        _livePCs['viewer']=pc;
+      }
+      if(s.type==='answer-call' && _pc){ await _pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(s.payload).sdp)); const st=document.getElementById('callStatus'); if(st) st.textContent='✅ تم الرد - انت متصل الآن'; }
+      if(s.type==='answer-live' && _livePCs[s.from_id]){ await _livePCs[s.from_id].setRemoteDescription(new RTCSessionDescription(JSON.parse(s.payload).sdp)); }
+      if((s.type==='ice' || s.type==='ice-live' || s.type==='ice-live-viewer') && _pc){ try{ await _pc.addIceCandidate(new RTCIceCandidate(JSON.parse(s.payload).candidate)); }catch(e){} }
+      if(s.type==='end-call'){ rtcCleanup(); const st=document.getElementById('callStatus'); if(st) st.textContent='⏹️ انتهت المكالمة'; setTimeout(()=>openChat(s.from_id,''),800); }
+    }).subscribe();
+}
+async function answerIncomingCall(){
+  if(!needLogin()) return;
+  if(!_incomingCall) return;
+  document.getElementById('callBar').style.display='none';
+  const {callId, fromId, fromName, callType}=_incomingCall; _callId=callId;
+  document.getElementById('feed').innerHTML=`<div class="card"><h3>📹 مكالمة مع ${esc(fromName)}</h3><video id="callRemote" autoplay playsinline style="width:100%;border-radius:12px;background:#000;min-height:260px"></video><video id="callLocal" autoplay muted playsinline style="width:110px;height:150px;border-radius:10px;position:fixed;bottom:90px;left:10px;z-index:999;border:2px solid #fff;object-fit:cover"></video><p id="callStatus" style="text-align:center">جاري الاتصال...</p><div style="display:flex;gap:6px"><button class="red" onclick="endRealCall('${fromId}')">⏹️ إنهاء</button></div></div>`;
+  _localStream=await navigator.mediaDevices.getUserMedia({video:callType==='video',audio:true});
+  document.getElementById('callLocal').srcObject=_localStream;
+  _pc=new RTCPeerConnection(ICE_SERVERS);
+  _localStream.getTracks().forEach(t=>_pc.addTrack(t,_localStream));
+  _pc.ontrack=e=>{ document.getElementById('callRemote').srcObject=e.streams[0]; };
+  _pc.onicecandidate=e=>{ if(e.candidate) sendSignal(fromId, callId, 'ice', {candidate:e.candidate}); };
+  const {data}=await supabaseClient.from('call_signals').select('*').eq('call_id',callId).eq('type','offer-call').order('created_at',{ascending:false}).limit(1).single();
+  if(data){ await _pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(JSON.parse(data.payload).sdp))); const ans=await _pc.createAnswer(); await _pc.setLocalDescription(ans); await sendSignal(fromId, callId, 'answer-call', {sdp:ans}); }
+}
+async function startRealCall(otherId, otherName, type){
+  if(!needLogin()) return;
+  _callId='call_'+Date.now()+'_'+currentUser.id;
+  document.getElementById('feed').innerHTML=`<div class="card"><h3>${type==='video'?'📹 مكالمة فيديو':'📞 مكالمة صوتية'} مع ${esc(otherName)}</h3><video id="callRemote" autoplay playsinline style="width:100%;border-radius:12px;background:#000;min-height:260px"></video><video id="callLocal" autoplay muted playsinline style="width:110px;height:150px;border-radius:10px;position:fixed;bottom:90px;left:10px;z-index:999;border:2px solid #fff;object-fit:cover"></video><p id="callStatus" style="text-align:center">📞 جاري الاتصال بـ ${esc(otherName)}... انتظر الرد</p><div style="display:flex;gap:6px"><button class="red" onclick="endRealCall('${otherId}')">⏹️ إنهاء</button><button class="gray" onclick="openChat('${otherId}','${esc(otherName)}')">← رجوع للشات</button></div></div>`;
+  try{
+    _localStream=await navigator.mediaDevices.getUserMedia({video:type==='video',audio:true});
+    document.getElementById('callLocal').srcObject=_localStream;
+    _pc=new RTCPeerConnection(ICE_SERVERS);
+    _localStream.getTracks().forEach(t=>_pc.addTrack(t,_localStream));
+    _pc.ontrack=e=>{ document.getElementById('callRemote').srcObject=e.streams[0]; };
+    _pc.onicecandidate=e=>{ if(e.candidate) sendSignal(otherId, _callId, 'ice', {candidate:e.candidate}); };
+    const offer=await _pc.createOffer(); await _pc.setLocalDescription(offer);
+    await sendSignal(otherId, _callId, 'offer-call', {sdp:offer, fromName:currentUser.name, callType:type});
+    await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:otherId,text:type==='video'?'📹 مكالمة فيديو - اتصل بك':'📞 مكالمة صوتية - اتصل بك'});
+    sendNotif(otherId,'مكالمة واردة',`${currentUser.name} يتصل بك الآن`);
+  }catch(e){ const st=document.getElementById('callStatus'); if(st) st.textContent='❌ لازم تسمح للكاميرا والمايك'; }
+}
+async function endRealCall(otherId){ if(_callId && otherId) await sendSignal(otherId, _callId, 'end-call', {}); rtcCleanup(); _callId=null; if(otherId) openChat(otherId,''); }
+async function toggle2FA(){
+  if(!needLogin()) return;
+  const newVal=!currentUser.is_2fa;
+  if(newVal){ if(!confirm('تفعيل التحقق بخطوتين؟\n✅ أي جهاز جديد بيطلب كود من واتسابك')) return; }
+  else { if(!confirm('إيقاف التحقق بخطوتين؟')) return; }
+  await supabaseClient.from('users').update({is_2fa:newVal}).eq('id',currentUser.id);
+  currentUser.is_2fa=newVal; localStorage.setItem('razihi_user',JSON.stringify(currentUser));
+  alert(newVal?'✅ تم تفعيل التحقق بخطوتين':'تم إيقاف التحقق بخطوتين'); openSettings();
+}
+async function openLoginHistory(){
+  if(!needLogin()) return;
+  const {data:list}=await supabaseClient.from('login_history').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20);
+  let h=`<div class="card"><button class="gray" style="width:auto" onclick="openSettings()">← رجوع</button><h3>📱 الأجهزة اللي دخلت حسابك</h3></div>`;
+  for(const l of (list||[])){ const isMine=l.device_id===getDeviceId(); h+=`<div class="card" style="${isMine?'border:2px solid #1877f2':''}"><b>${isMine?'📱 هذا الجهاز ✅':'⚠️ جهاز آخر'}</b><div style="font-size:12px;color:#888">${new Date(l.created_at).toLocaleString('ar')}</div><div style="font-size:11px;color:#aaa;word-break:break-all">${esc(l.device_name||'')}</div>${!isMine?`<button class="red" style="width:auto;margin-top:6px" onclick="logoutDevice('${l.device_id}')">⛔ تسجيل خروج من هذا الجهاز</button>`:''}</div>`; }
+  if(!list?.length) h+=`<div class="card">مافي سجل بعد</div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+async function logoutDevice(deviceId){ if(!confirm('تسجيل خروج من هذا الجهاز؟')) return; await supabaseClient.from('login_history').delete().eq('device_id',deviceId).eq('user_id',currentUser.id); alert('✅ تم تسجيل الخروج'); openLoginHistory(); }
+async function changePasswordReal(){ if(!needLogin()) return; const oldPass=prompt('كلمة السر القديمة:'); if(!oldPass) return; if(oldPass!==currentUser.password) return alert('كلمة السر القديمة غلط'); const newPass=prompt('كلمة السر الجديدة (6 أحرف على الأقل):'); if(!newPass || newPass.length<6) return alert('كلمة السر قصيرة'); await supabaseClient.from('users').update({password:newPass}).eq('id',currentUser.id); currentUser.password=newPass; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); alert('✅ تم تغيير كلمة السر'); openSettings(); }
+function afterLogin(){
+  showMainShell();
+  listenSignals(); if(typeof startRealtimeAll==='function') startRealtimeAll(); checkAppUpdate(true); updateAppBadge(); loadFeed();
+}
+function logout(){ rtcCleanup(); localStorage.removeItem('razihi_user'); currentUser=null; hideMainShell(); showLogin(); }
+async function openSubscriptions(){ if(!needLogin()) return; const bal=typeof getMyStarsBalance==='function'?await getMyStarsBalance():{balance:0}; document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>💎 الاشتراكات</h3><p>اشتراكك الحالي: <b>${SUB_PLANS[currentUser.sub_plan||'free']?.name||'مجاني'}</b> • رصيدك ⭐ ${bal.balance}</p></div><div class="card"><b>⭐ برو - 3000 ريال / شهر</b><p>✅ علامة ⭐ - 100 نجمة هدية - أولوية ظهور</p><button onclick="buySub('pro',3000,100)">اشتراك برو</button></div><div class="card"><b>👑 VIP - 6000 ريال / شهر</b><p>✅ علامة 👑 + توثيق - 300 نجمة هدية - ظهور أكثر</p><button class="gold" onclick="buySub('vip',6000,300)">اشتراك VIP</button></div>`; }
+async function buySub(plan,price,stars){ if(!needLogin()) return; await supabaseClient.from('subscriptions').insert({user_id:currentUser.id,user_name:currentUser.name,plan,price,status:'pending'}); const msg=encodeURIComponent(`أهلاً مدير الرازحي\nأنا ${currentUser.name}\nأبغى اشتراك ${plan} - ${price} ريال`); window.open(`https://wa.me/${MANAGER_WA}?text=${msg}`,'_blank'); alert('✅ تم فتح واتساب المدير، ارسل الرسالة وادفع '+price+' ريال'); }
+</script><script>
+// ===== الجزء 4 - المنشورات + قصص + ريلز + تعليقات =====
+function getOfflineQueue(){ try{ return JSON.parse(localStorage.getItem('razihi_queue')||'[]'); }catch(e){ return []; } }
+function saveOfflineQueue(q){ localStorage.setItem('razihi_queue', JSON.stringify(q)); }
+function queueOfflinePost(text){
+  if(!currentUser) return;
+  const q=getOfflineQueue(); q.push({text, at:Date.now(), author_name:currentUser.name}); saveOfflineQueue(q);
+  alert('⚠️ مافي نت - تم حفظ منشورك، وبينتشر لوحده أول ما يرجع النت ✅');
+}
+async function syncOfflineQueue(){
+  if(!currentUser) return;
+  const q=getOfflineQueue(); if(!q.length || !navigator.onLine) return;
+  for(const item of q){
+    await supabaseClient.from('posts').insert({uid:currentUser.id, author_name:currentUser.name, text:item.text, image_url:'', privacy:'public', bg:'', post_filter:'', extra_music:'', media_type:'image', is_video:false, original_status:'public', original_reason:''});
+  }
+  saveOfflineQueue([]); if(q.length) { alert('✅ رجع النت - تم نشر '+q.length+' منشور كان محفوظ'); loadFeed(); }
+}
+window.addEventListener('online', ()=>{ isOffline=false; if(currentUser){ syncOfflineQueue(); checkAppUpdate(true); } });
+async function getCountsBatch(postIds){
+  if(!postIds.length) return {};
+  const out={};
+  const [react, comms, shares, views] = await Promise.all([
+    supabaseClient.from('post_reactions').select('post_id,reaction,user_id').in('post_id', postIds.map(String)),
+    supabaseClient.from('comments').select('post_id').in('post_id', postIds.map(String)),
+    supabaseClient.from('post_shares').select('post_id').in('post_id', postIds.map(String)),
+    supabaseClient.from('post_views').select('post_id').in('post_id', postIds.map(String))
+  ]);
+  for(const id of postIds){
+    const r=(react.data||[]).filter(x=>x.post_id===String(id));
+    const my=currentUser ? r.find(x=>x.user_id===currentUser.id) : null;
+    out[id]={reactCount:r.length, commCount:(comms.data||[]).filter(x=>x.post_id===String(id)).length, shareCount:(shares.data||[]).filter(x=>x.post_id===String(id)).length, viewCount:(views.data||[]).filter(x=>x.post_id===String(id)).length, myReaction:my?my.reaction:null, top:r.slice(0,3).map(x=>x.reaction).join(' ')};
+  }
+  return out;
+}
+async function recordPostView(postId){ if(!currentUser) return; try{ await supabaseClient.from('post_views').upsert({post_id:String(postId),user_id:currentUser.id},{onConflict:'post_id,user_id'}); }catch(e){} }
+async function getPostCounts(postId){
+  if(_postCountsCache[postId]) return _postCountsCache[postId];
+  const m=await getCountsBatch([postId]); _postCountsCache[postId]=m[postId]||{reactCount:0,commCount:0,shareCount:0,viewCount:0,myReaction:null,top:''}; return _postCountsCache[postId];
+}
+async function refreshPostCounts(postId){
+  delete _postCountsCache[postId];
+  const c=await getPostCounts(postId);
+  const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
+  set('num-react-'+postId, c.reactCount);
+  set('cnt-comm-'+postId, c.commCount+' تعليق');
+  set('cnt-share-'+postId, c.shareCount+' مشاركة');
+  set('cnt-view-'+postId, c.viewCount+' مشاهدة');
+  set('btn-react-count-'+postId, c.reactCount);
+  set('btn-comm-count-'+postId, c.commCount);
+  set('btn-share-count-'+postId, c.shareCount);
+  set('btn-view-count-'+postId, c.viewCount);
+  return c;
+}
+async function loadFeed(){
+  if(!needLogin()) return;
+  showMainShell();
+  cleanOldStories();
+  updateAppBadge();
+  if(!navigator.onLine){
+    const off=getOfflinePosts(); const q=getOfflineQueue();
+    let h=`<div class="card" style="text-align:center;background:#fff3cd">⚠️ بدون نت - شغال من الذاكرة ${q.length?`• عندك ${q.length} منشور محفوظ بانتظار النت`:''}</div>`;
+    h+=`<div class="card" style="display:flex;gap:8px;align-items:center" onclick="openCreatePost()"><div class="avatar">${currentUser.avatar_url?`<img src="${currentUser.avatar_url}">`:'👤'}</div><div style="flex:1;background:#f0f2f5;padding:10px;border-radius:20px;color:#555">بم تفكر يا ${esc(currentUser.name)}؟ ${subBadge()}</div></div>`;
+    const counts=await getCountsBatch(off.map(p=>p.id));
+    for(const p of off) h+=await postCardHtml(p, counts[p.id]);
+    if(!off.length) h+=`<div class="card" style="text-align:center">لا توجد منشورات محفوظة - ارجع لما يجي النت</div>`;
+    document.getElementById('feed').innerHTML=h; return;
+  }
+  let h=`<div class="card" style="display:flex;gap:8px;align-items:center" onclick="openCreatePost()"><div class="avatar">${currentUser.avatar_url?`<img src="${currentUser.avatar_url}">`:'👤'}</div><div style="flex:1;background:#f0f2f5;padding:10px;border-radius:20px;color:#555">بم تفكر يا ${esc(currentUser.name)}؟ ${subBadge()}</div></div>`;
+  h+=`<div style="display:flex;gap:6px;padding:0 8px"><button class="gray" onclick="openCreatePost()">📷 صورة / فيديو</button><button class="gray" onclick="createStoryReal()">➕ قصة</button><button class="gray" onclick="showLiveList()">📺 بث مباشر</button></div>`;
+  h+=await showStoriesRow();
+  const ads=await getActiveAds();
+  for(const a of ads) h+=`<div class="card" style="border:1px solid #1877f2"><div style="font-size:11px;color:#888">📢 إعلان ممول • ${a.targetLabel||''}</div><b>${esc(a.title)}</b><p>${esc(a.text||'')}</p><button style="width:auto" onclick="clickAd('${a.id}')">عرض الإعلان</button></div>`;
+  const {data:posts}=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(30);
+  if(posts && posts.length) saveOfflinePosts(posts);
+  if(!posts||!posts.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد منشورات بعد<br>كن أول من ينشر 🎉</div>`;
+  const blockedIds=await getBlockedIds();
+  const {data:myFriends}=await supabaseClient.from('friends').select('friend_id').eq('user_id',currentUser.id).eq('status','accepted');
+  const friendSet=new Set((myFriends||[]).map(x=>x.friend_id));
+  const visible=(posts||[]).filter(p=>{
+    if(blockedIds.includes(p.uid)) return false;
+    if(p.privacy==='only_me' && p.uid!==currentUser.id) return false;
+    if(p.original_status==='limited' && p.uid!==currentUser.id){
+      if(!friendSet.has(p.uid) && p.privacy!=='friends') return Math.random()<0.3;
+    }
+    return true;
+  });
+  const counts=await getCountsBatch(visible.map(p=>p.id));
+  _postCountsCache={..._postCountsCache, ...counts};
+  let postsHtml='';
+  for(const p of visible){ recordPostView(p.id); postsHtml+=await postCardHtml(p, counts[p.id]); }
+  h+=postsHtml;
+  document.getElementById('feed').innerHTML=h;
+  document.getElementById('feed').insertAdjacentHTML('beforeend', `<div class="card" style="text-align:center;font-size:12px;color:#888"><span class="policy-link" onclick="showPrivacyPolicy()">الخصوصية</span> • <span class="policy-link" onclick="showTerms()">الشروط</span> • <span class="policy-link" onclick="showAboutUs()">من نحن</span> • <span class="policy-link" onclick="showDataDeletion()">حذف البيانات</span> • <span class="policy-link" onclick="showHelp()">المساعدة</span><br>الرازحي تواصل عالمي © 2026</div>`);
+}
+async function getBlockedIds(){ if(!currentUser) return []; const {data}=await supabaseClient.from('friends').select('friend_id').eq('user_id',currentUser.id).eq('status','blocked'); return (data||[]).map(x=>x.friend_id); }
+function getQualityUrl(url,quality,post){
+  if(!url) return url;
+  if(url.includes('ik.imagekit.io')){
+    let clean=url.replace(/\/tr:[^\/]+\//g,'/');
+    if(quality==='original') return clean;
+    const isV=post ? isVideoUrl(url,post) : isVideoUrl(url);
+    if(isV){ const hMap={low:'360',medium:'480',high:'720',full:'1080'}; return clean.replace('ik.imagekit.io/','ik.imagekit.io/tr:h-'+(hMap[quality]||'720')+'/'); }
+    else { const wMap={low:'480',medium:'720',high:'1080',full:'1920'}; return clean.replace('ik.imagekit.io/','ik.imagekit.io/tr:w-'+(wMap[quality]||'1080')+',q-80/'); }
+  }
+  return url;
+}
+function openDownloadMenu(url,isVideo){
+  const old=document.getElementById('dlBox'); if(old) old.remove();
+  const safeUrl=encodeURIComponent(url);
+  const opts = isVideo ? [{q:'low',label:'📱 360p - خفيفة'},{q:'medium',label:'📱 480p - متوسطة'},{q:'high',label:'🎬 720p - عالية'},{q:'full',label:'🎬 1080p - كاملة'},{q:'original',label:'⭐ أصلية'}] : [{q:'low',label:'📱 480 - خفيفة'},{q:'medium',label:'🖼️ 720 - متوسطة'},{q:'high',label:'✨ 1080 - عالية'},{q:'full',label:'🖼️ 1920 - كاملة'},{q:'original',label:'⭐ أصلية'}];
+  document.body.insertAdjacentHTML('beforeend',`<div id="dlBox" style="position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target==this)this.remove()"><div class="card" style="width:100%;max-width:500px"><h3>⬇️ تنزيل ${isVideo?'الفيديو':'الصورة'}</h3>${opts.map(o=>`<div onclick="downloadMedia('${safeUrl}','${o.q}',${isVideo});document.getElementById('dlBox')?.remove()" style="padding:14px;border-bottom:1px solid #eee;cursor:pointer">${o.label}</div>`).join('')}<button class="gray" style="margin-top:8px" onclick="document.getElementById('dlBox')?.remove()">إلغاء</button></div></div>`);
+}
+async function downloadMedia(encodedUrl,quality,isVideo){
+  const url=decodeURIComponent(encodedUrl); const finalUrl=getQualityUrl(url,quality); const ext=isVideo?'mp4':'jpg'; const name='razihi_'+Date.now()+'_'+quality+'.'+ext;
+  try{ const res=await fetch(finalUrl); const blob=await res.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); alert('✅ تم التنزيل - '+name); }
+  catch(e){ window.open(finalUrl,'_blank'); }
+}
+async function postCardHtml(p, preCounts){
+  if(!currentUser) return '';
+  const c=preCounts||await getPostCounts(p.id);
+  const isMine=p.uid===currentUser.id;
+  const isV = p.image_url ? isVideoUrl(p.image_url, p) : false;
+  const media=p.image_url ? (isV?`<video src="${p.image_url}" class="postvid" controls preload="metadata" playsinline style="filter:${p.post_filter||''}"></video>`:`<img src="${p.image_url}" class="postimg" onclick="openPostInsights('${p.id}')" style="filter:${p.post_filter||''}" loading="lazy">`) : '';
+  const starCount=p.stars||0;
+  const followBtn=await followBtnHtml(p.uid);
+  const origBadge=originalityBadgeHtml(p);
+  return `<div class="card">
+  <div class="fb-head"><div class="avatar">${p.avatar_url?`<img src="${p.avatar_url}">`:'👤'}</div><div style="flex:1"><b>${esc(p.author_name||'مستخدم')} ${p.is_verified?'✅':''}</b><br><small>${new Date(p.created_at).toLocaleString('ar')} • ${p.privacy==='friends'?'👥 أصدقاء':p.privacy==='only_me'?'🔒 أنا فقط':'🌍 العامة'} ${starCount?`• ⭐ ${starCount}`:''}</small></div>${followBtn}<span onclick="openPostMenu('${p.id}',${isMine})" style="cursor:pointer;font-size:22px;padding:4px">...</span></div>
+  ${p.bg?`<div style="background:${p.bg};color:#fff;padding:22px;border-radius:8px;text-align:center;font-size:20px;font-weight:700;margin-top:10px">${esc(p.text||'')}</div>`:`<p style="white-space:pre-wrap;margin:10px 2px;font-size:15px;line-height:1.5">${esc(p.text||'')}</p>`}
+  ${media}
+  ${origBadge}
+  ${p.extra_music?`<button class="gray" style="width:auto;font-size:12px;margin-top:6px" onclick="playMusic('${p.extra_music}')">🎵 تشغيل الموسيقى</button>`:''}
+  ${p.image_url?`<button class="gray" style="width:auto;font-size:12px;margin-top:6px" onclick="openDownloadMenu('${encodeURIComponent(p.image_url)}',${isV})">⬇️ تنزيل - جودات</button>`:''}
+  <div class="fb-counts"><span>${c.top} <b id="num-react-${p.id}">${c.reactCount}</b></span><span><span id="cnt-comm-${p.id}">${c.commCount} تعليق</span> • <span id="cnt-share-${p.id}">${c.shareCount} مشاركة</span> • <span id="cnt-view-${p.id}">${c.viewCount} مشاهدة</span></span></div>
+  <div class="fb-actions"><button id="btn-react-${p.id}" class="${c.myReaction?'active':''}" onclick="toggleReactionCount('${p.id}','👍')">👍 أعجبني (<span id="btn-react-count-${p.id}">${c.reactCount}</span>)</button><button onclick="toggleComments('${p.id}')">💬 تعليق (<span id="btn-comm-count-${p.id}">${c.commCount}</span>)</button><button onclick="sharePostCount('${p.id}')">↗️ مشاركة (<span id="btn-share-count-${p.id}">${c.shareCount}</span>)</button><button onclick="giftStar('${p.id}','${esc(p.author_name||'')}')">⭐ نجمة</button><button onclick="savePostToggle('${p.id}')">🔖 حفظ</button></div>
+  <div style="font-size:12px;color:#888;text-align:center">👁️ <span id="btn-view-count-${p.id}">${c.viewCount}</span> مشاهدة</div>
+  <div class="react-emoji">${['👍','❤️','😂','😮','😢','😡','🤩'].map(r=>`<span onclick="toggleReactionCount('${p.id}','${r}')">${r}</span>`).join('')}</div>
+  <div id="comments-${p.id}" style="display:none;margin-top:8px"></div></div>`;
+}
+function playMusic(url){ const a=new Audio(url); a.play(); }
+function openPostMenu(id,isMine){
+  if(!needLogin()) return;
+  const old=document.getElementById('postMenuBox'); if(old) old.remove();
+  let opts=isMine?'تعديل\nحذف\nخصوصية\nالتفاصيل\nحالة الأصالة':'حظر صاحب المنشور\nإبلاغ\nحفظ\nخصوصية';
+  if(isAdmin()) opts+='\nحذف كمدير';
+  const box=document.createElement('div'); box.id='postMenuBox'; box.style.cssText='position:fixed;inset:0;background:#0008;z-index:999;display:flex;align-items:flex-end;justify-content:center'; box.onclick=e=>{ if(e.target===box) box.remove(); };
+  box.innerHTML=`<div class="card" style="width:100%;max-width:500px">${opts.split('\n').map(o=>`<div style="padding:14px;border-bottom:1px solid #eee;cursor:pointer" onclick="handlePostMenu('${id}',${isMine},'${o}');document.getElementById('postMenuBox')?.remove()">${o}</div>`).join('')}<button class="gray" onclick="document.getElementById('postMenuBox')?.remove()">إلغاء</button></div>`;
+  document.body.appendChild(box);
+}
+function handlePostMenu(id,isMine,opt){ if(opt.includes('تعديل')) editPost(id,''); if(opt.includes('حذف')) deletePost(id); if(opt.includes('حظر')) blockUserByPost(id); if(opt.includes('إبلاغ')) reportPost(id); if(opt.includes('حفظ')) savePostToggle(id); if(opt.includes('التفاصيل')) openPostInsights(id); if(opt.includes('خصوصية')) openPrivacyAdvanced(id); if(opt.includes('الأصالة')) openOriginalityStatus(id); }
+async function openOriginalityStatus(postId){
+  if(!needLogin()) return;
+  const {data:p}=await supabaseClient.from('posts').select('*').eq('id',postId).single(); if(!p) return;
+  if(p.original_status==='limited') alert('⚠️ يوجد مشكلات في منشورك\n\nالسبب: '+(p.original_reason||'محتوى غير أصلي / معاد استخدامه / علامة مائية')+'\n\nالانتشار: يظهر لبعض الأصدقاء والمتابعين فقط\nنصيحة: انشر فيديو من تصويرك بدون علامة مائية عشان ينتشر لناس جدد');
+  else alert('✅ لا يوجد مشكلة في منشورك\n\nمحتوى أصلي - ينتشر لناس جدد\nاستمر كذا 🔥');
+}
+async function deletePost(id){ if(!needLogin()) return; if(!confirm('حذف المنشور؟')) return; await supabaseClient.from('posts').delete().eq('id',id); loadFeed(); }
+async function editPost(id,old){ if(!needLogin()) return; const t=prompt('عدل منشورك:',old||''); if(t===null) return; await supabaseClient.from('posts').update({text:t}).eq('id',id); loadFeed(); }
+async function blockUserByPost(id){ if(!needLogin()) return; const {data:p}=await supabaseClient.from('posts').select('*').eq('id',id).single(); if(!p) return; if(confirm('حظر '+p.author_name+'؟')){ await supabaseClient.from('friends').insert({user_id:currentUser.id,friend_id:p.uid,status:'blocked'}); alert('تم الحظر'); loadFeed(); } }
+async function reportPost(id){ if(!needLogin()) return; const r=prompt('سبب الإبلاغ؟'); if(!r) return; await supabaseClient.from('reports').insert({post_id:String(id),user_id:currentUser.id,reason:r}); alert('✅ تم إرسال البلاغ للمدير'); }
+function openCreatePost(){ if(!needLogin()) return; document.getElementById('feed').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between"><h3 style="margin:0">إنشاء منشور</h3><span onclick="loadFeed()" style="cursor:pointer">✕</span></div><hr><div style="display:flex;gap:8px;align-items:center"><div class="avatar">${currentUser.avatar_url?`<img src="${currentUser.avatar_url}">`:'👤'}</div><div><b>${esc(currentUser.name)}</b><br><span id="privLabel" onclick="changePrivacy()" style="font-size:12px;background:#e4e6eb;padding:4px 10px;border-radius:14px;cursor:pointer">🌍 العامة ▼</span></div></div><textarea id="postText" rows="4" placeholder="بم تفكر يا ${esc(currentUser.name)}؟" style="font-size:18px;border:0;background:#fff"></textarea><div id="imgPreview"></div><div id="origPreview"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="gray" style="width:auto" onclick="document.getElementById('postImgInput').click()">📷 صورة / 🎬 فيديو</button><button class="gray" style="width:auto" onclick="openFilterPicker('post')">🎨 فلتر + 🎵 موسيقى</button><button class="gray" style="width:auto" onclick="setBg('#1877f2')">🎨 أزرق</button><button class="gray" style="width:auto" onclick="setBg('#9c27b0')">🎨 بنفسجي</button><button class="gray" style="width:auto" onclick="setBg('')">⬜ بدون</button></div><input type="file" id="postImgInput" accept="image/*,video/*" style="display:none" onchange="previewPostImg(this)"><button id="pubBtn" onclick="publishPost()">مشاركة الآن</button></div>`; }
+function changePrivacy(){ if(!needLogin()) return; const v=prompt('الخصوصية:\npublic = العامة\nfriends = الأصدقاء\nonly_me = أنا فقط','public'); if(!v) return; createPrivacy=v; document.getElementById('privLabel').textContent=v==='friends'?'👥 الأصدقاء ▼':v==='only_me'?'🔒 أنا فقط ▼':'🌍 العامة ▼'; }
+function setBg(c){ createBg=c; const t=document.getElementById('postText'); if(t){ t.style.background=c||''; t.style.color=c?'#fff':''; t.style.padding='14px'; t.style.borderRadius='12px'; } }
+function previewPostImg(inp){ const f=inp.files[0]; if(!f) return; createImg=f; const url=URL.createObjectURL(f); document.getElementById('imgPreview').innerHTML=f.type.startsWith('video')?`<video id="previewMedia" src="${url}" controls playsinline style="width:100%;border-radius:10px"></video>`:`<img id="previewMedia" src="${url}" style="width:100%;border-radius:10px">`; const txt=document.getElementById('postText')?.value||''; const chk=checkOriginality(f, txt); const box=document.getElementById('origPreview'); if(box) box.innerHTML=chk.isOriginal?`<div class="orig-ok">✅ لا يوجد مشكلة في منشورك - ينتشر لناس جدد</div>`:`<div class="orig-bad">⚠️ يوجد مشكلات في منشورك<br><small>${chk.reasons.join(' • ')}</small><br><small>بينتشر لبعض الأصدقاء والمتابعين فقط</small></div>`; window._origCheck=chk; }
+async function publishPost(){
+  if(!needLogin()) return;
+  const txt=document.getElementById('postText').value.trim();
+  if(!txt && !createImg) return alert('اكتب شي أو اختر صورة');
+  if(!navigator.onLine && !createImg){ queueOfflinePost(txt); createImg=''; createBg=''; loadFeed(); return; }
+  if(!navigator.onLine && createImg) return alert('⚠️ مافي نت - الصور والفيديو تحتاج نت، اكتب نص بس وبيتخزن');
+  const isVid=createImg && createImg.type.startsWith('video');
+  document.getElementById('pubBtn').textContent=isVid?'⏳ جاري رفع الفيديو...':'جاري الرفع...'; document.getElementById('pubBtn').disabled=true;
+  let imgUrl=''; let mediaType='image';
+  if(createImg){ try{ imgUrl=await uploadToImageKit(createImg); mediaType=isVid?'video':'image'; } catch(e){ document.getElementById('pubBtn').disabled=false; document.getElementById('pubBtn').textContent='مشاركة الآن'; return; } }
+  const chk=window._origCheck||checkOriginality(createImg, txt);
+  const origStatus=chk.isOriginal?'public':'limited';
+  const origReason=chk.reasons.join(' • ');
+  const {error}=await supabaseClient.from('posts').insert({uid:currentUser.id,author_name:currentUser.name,text:txt,image_url:imgUrl,privacy:createPrivacy,bg:createBg,post_filter:selectedFilter,extra_music:selectedMusic,media_type:mediaType,is_video:mediaType==='video',original_status:origStatus,original_reason:origReason});
+  if(error){ document.getElementById('pubBtn').disabled=false; return alert('صار خطأ: '+error.message); }
+  createImg=''; createBg=''; selectedFilter=''; selectedMusic=''; window._origCheck=null;
+  if(origStatus==='limited') alert('⚠️ يوجد مشكلات في منشورك\n'+origReason+'\nبينتشر لبعض الأصدقاء والمتابعين فقط');
+  else if(imgUrl) alert('✅ لا يوجد مشكلة في منشورك - ينتشر لناس جدد 🔥');
+  loadFeed();
+}
+async function showStoriesRow(){ if(!currentUser) return ''; const {data:stories}=await supabaseClient.from('stories').select('*').order('created_at',{ascending:false}).limit(20); let h=`<div class="story-row"><div onclick="createStoryReal()" style="min-width:112px;height:200px;border-radius:12px;background:#fff;border:1px solid #eee;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><div style="font-size:30px">+</div><div>إنشاء قصة</div></div>`; for(const s of (stories||[])){ const isV=isVideoUrl(s.image_url, s); h+=`<div class="story-item" onclick="openStory('${s.id}')">${s.image_url?(isV?`<video src="${s.image_url}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>`:`<img src="${s.image_url}" loading="lazy" style="width:100%;height:100%;object-fit:cover">`):`<div style="padding:20px">${esc(s.text||'')}</div>`}<div style="position:absolute;bottom:4px;left:0;right:0;background:#0008;color:#fff;font-size:12px;padding:4px;text-align:center">${esc(s.user_name||'مستخدم')}</div></div>`; } h+=`</div>`; return h; }
+async function createStoryReal(){
+  if(!needLogin()) return;
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*,video/*';
+  inp.onchange=async()=>{ const f=inp.files[0]; if(!f){ const t=prompt('اكتب نص القصة:'); if(t) await supabaseClient.from('stories').insert({user_id:currentUser.id,user_name:currentUser.name,text:t,media_type:'text'}); } else { try{ const url=await uploadToImageKit(f); const mt=f.type.startsWith('video')?'video':'image'; await supabaseClient.from('stories').insert({user_id:currentUser.id,user_name:currentUser.name,text:'',image_url:url,media_type:mt,is_video:mt==='video'}); }catch(e){ return; } } alert('✅ تم نشر القصة - بتختفي بعد 24 ساعة'); loadFeed(); }; inp.click();
+}
+async function cleanOldStories(){ if(!currentUser) return; const dayAgo=new Date(Date.now()-24*60*60*1000).toISOString(); await supabaseClient.from('stories').delete().lt('created_at',dayAgo); }
+async function openStory(id){ if(!needLogin()) return; const {data:s}=await supabaseClient.from('stories').select('*').eq('id',id).single(); if(!s) return; await supabaseClient.from('story_views').upsert({story_id:id,viewer_id:currentUser.id,viewer_name:currentUser.name},{onConflict:'story_id,viewer_id'}); const {data:views}=await supabaseClient.from('story_views').select('*').eq('story_id',id); const isV=isVideoUrl(s.image_url, s); const dlBtn=s.image_url?`<button style="width:auto" onclick="openDownloadMenu('${encodeURIComponent(s.image_url)}',${isV})">⬇️ تنزيل</button>`:'';
+  document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" onclick="loadFeed()">✕ إغلاق</button><div style="text-align:center;padding:20px"><b>${esc(s.user_name)}</b><div style="margin:12px 0">${s.image_url?(isV?`<video src="${s.image_url}" controls playsinline style="max-width:100%;border-radius:12px"></video>`:`<img src="${s.image_url}" style="max-width:100%;border-radius:12px">`):''}<p>${esc(s.text||'')}</p></div><div style="display:flex;gap:6px;justify-content:center">${dlBtn}</div><div style="font-size:12px;color:#888">${new Date(s.created_at).toLocaleString('ar')} • ${views.length} مشاهدة</div></div></div>`; }
+async function openReels(){ if(!needLogin()) return; const {data:posts}=await supabaseClient.from('posts').select('*').not('image_url','is',null).order('created_at',{ascending:false}).limit(20); const counts=await getCountsBatch((posts||[]).map(p=>p.id)); let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>🎬 ريلز</h3><button onclick="createReelWithFilter()">➕ إنشاء ريلز</button></div>`; for(const p of (posts||[])){ const isV=isVideoUrl(p.image_url, p); const c=counts[p.id]||{reactCount:0,commCount:0,shareCount:0,viewCount:0}; const fb=await followBtnHtml(p.uid); h+=`<div class="card"><div class="fb-head"><div class="avatar">👤</div><b>${esc(p.author_name)}</b><div style="flex:1"></div>${fb}</div><p>${esc(p.text||'')}</p>${isV?`<video src="${p.image_url}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;max-height:480px;filter:${p.post_filter||''}"></video>`:`<img src="${p.image_url}" loading="lazy" style="width:100%;border-radius:12px;filter:${p.post_filter||''}">`}${p.extra_music?`<button class="gray" onclick="playMusic('${p.extra_music}')">🎵 تشغيل الموسيقى</button>`:''}${originalityBadgeHtml(p)}<div class="fb-actions"><button onclick="toggleReactionCount('${p.id}','❤️')">❤️ ${c.reactCount}</button><button onclick="toggleComments('${p.id}')">💬 تعليق (${c.commCount})</button><button onclick="giftStar('${p.id}','${esc(p.author_name)}')">⭐ نجمة</button></div><div id="comments-${p.id}" style="display:none"></div></div>`; } document.getElementById('feed').innerHTML=h; }
+async function openWatch(){
+  if(!needLogin()) return;
+  const {data:posts}=await supabaseClient.from('posts').select('*').eq('is_video',true).order('created_at',{ascending:false}).limit(20);
+  const counts=await getCountsBatch((posts||[]).map(p=>p.id));
+  let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>📺 Watch - فيديوهات</h3><button onclick="createReelWithFilter()">🎬 انشر فيديو</button></div>`;
+  if(!posts?.length) h+=`<div class="card" style="text-align:center;color:#888">مافي فيديوهات بعد<br>كن أول من ينشر فيديو 🎬</div>`;
+  for(const p of (posts||[])){
+    const c=counts[p.id]||{reactCount:0,commCount:0,shareCount:0,viewCount:0};
+    const fb=await followBtnHtml(p.uid);
+    h+=`<div class="card"><div class="fb-head"><div class="avatar">👤</div><div style="flex:1"><b>${esc(p.author_name)}</b><br><small>${new Date(p.created_at).toLocaleString('ar')}</small></div>${fb}</div><p>${esc(p.text||'')}</p><video src="${p.image_url}" controls playsinline preload="metadata" style="width:100%;border-radius:12px;max-height:480px;background:#000;filter:${p.post_filter||''}"></video>${originalityBadgeHtml(p)}<div class="fb-counts"><span>👍 ${c.reactCount}</span><span>${c.commCount} تعليق • ${c.shareCount} مشاركة • ${c.viewCount} مشاهدة</span></div><div class="fb-actions"><button onclick="toggleReactionCount('${p.id}','👍')">👍 أعجبني (${c.reactCount})</button><button onclick="toggleComments('${p.id}')">💬 تعليق (${c.commCount})</button><button onclick="sharePostCount('${p.id}')">↗️ مشاركة (${c.shareCount})</button><button onclick="openDownloadMenu('${encodeURIComponent(p.image_url)}',true)">⬇️ تنزيل</button></div><div id="comments-${p.id}" style="display:none"></div></div>`;
+    recordPostView(p.id);
+  }
+  document.getElementById('feed').innerHTML=h;
+}
+async function createReel(){ createReelWithFilter(); }
+async function toggleReaction(postId,reaction){ toggleReactionCount(postId,reaction); }
+async function toggleReactionCount(postId,reaction){
+  if(!needLogin()) return;
+  const {data:ex}=await supabaseClient.from('post_reactions').select('*').eq('post_id',String(postId)).eq('user_id',currentUser.id).single();
+  if(ex){ if(ex.reaction===reaction){ await supabaseClient.from('post_reactions').delete().eq('id',ex.id); } else { await supabaseClient.from('post_reactions').update({reaction}).eq('id',ex.id); } }
+  else { await supabaseClient.from('post_reactions').insert({post_id:String(postId),user_id:currentUser.id,reaction}); const {data:p}=await supabaseClient.from('posts').select('uid').eq('id',postId).single(); if(p) sendNotif(p.uid,'تفاعل جديد',`${currentUser.name} تفاعل ${reaction} على منشورك`); }
+  const c=await refreshPostCounts(postId);
+  const btn=document.getElementById('btn-react-'+postId); if(btn){ btn.classList.toggle('active',!!c.myReaction); }
+}
+async function toggleComments(postId){ if(!needLogin()) return; const box=document.getElementById('comments-'+postId); if(!box) return; if(box.style.display==='block'){ box.style.display='none'; return; } box.style.display='block'; await renderCommentsTree(postId, null, box, 0); }
+async function renderCommentsTree(postId, parentId, container, depth){
+  let q=supabaseClient.from('comments').select('*').eq('post_id',String(postId)).order('created_at',{ascending:true});
+  if(parentId===null) q=q.is('parent_id',null); else q=q.eq('parent_id',parentId);
+  const {data:comms}=await q;
+  let h='';
+  if(depth===0) h+=`<div style="display:flex;gap:6px"><input id="inp-${postId}" placeholder="اكتب تعليقاً..." style="flex:1"><button style="width:auto" onclick="addComment('${postId}','')">إرسال</button></div>`;
+  for(const cmt of (comms||[])){
+    const rid='replies-'+postId+'-'+cmt.id;
+    h+=`<div class="comment-item"><b>${esc(cmt.user_name||'مستخدم')}</b><div>${esc(cmt.text)}</div><div style="font-size:12px;color:#888">${new Date(cmt.created_at).toLocaleDateString('ar')}</div><div style="display:flex;gap:8px;margin-top:4px"><span onclick="showReplyBox('${postId}','${cmt.id}')" style="color:#1877f2;cursor:pointer;font-size:12px">↩️ رد</span><span onclick="toggleReplies('${postId}','${cmt.id}')" style="color:#65676b;cursor:pointer;font-size:12px">عرض الردود ▼</span></div><div id="replybox-${postId}-${cmt.id}" style="display:none;margin-top:6px"><div style="display:flex;gap:6px"><input id="replyinp-${postId}-${cmt.id}" placeholder="اكتب رداً..." style="flex:1"><button style="width:auto" onclick="addComment('${postId}','${cmt.id}')">إرسال الرد</button></div></div><div id="${rid}" class="comment-replies" style="display:none"></div></div>`;
+  }
+  container.innerHTML=h;
+}
+function showReplyBox(postId, commentId){ const b=document.getElementById('replybox-'+postId+'-'+commentId); if(b) b.style.display=b.style.display==='block'?'none':'block'; }
+async function toggleReplies(postId, commentId){
+  const box=document.getElementById('replies-'+postId+'-'+commentId); if(!box) return;
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  box.style.display='block'; box.innerHTML='جاري التحميل...';
+  await renderCommentsTree(postId, commentId, box, 1);
+}
+async function addComment(postId,parentId){
+  if(!needLogin()) return;
+  let txt='';
+  if(!parentId){ const inp=document.getElementById('inp-'+postId); if(!inp) return; txt=inp.value.trim(); if(!txt) return; inp.value=''; }
+  else { const inp=document.getElementById('replyinp-'+postId+'-'+parentId); if(!inp) return; txt=inp.value.trim(); if(!txt) return; inp.value=''; }
+  await supabaseClient.from('comments').insert({post_id:String(postId),user_id:currentUser.id,user_name:currentUser.name,text:txt,parent_id:parentId||null});
+  const {data:p}=await supabaseClient.from('posts').select('uid').eq('id',postId).single(); if(p) sendNotif(p.uid,'تعليق جديد',`${currentUser.name}: ${txt.slice(0,40)}`);
+  await refreshPostCounts(postId);
+  const box=document.getElementById('comments-'+postId);
+  if(box && box.style.display==='block'){ if(!parentId) await renderCommentsTree(postId, null, box, 0); else { const rb=document.getElementById('replies-'+postId+'-'+parentId); if(rb){ rb.style.display='block'; await renderCommentsTree(postId, parentId, rb, 1); } } }
+}
+async function savePostToggle(postId){ if(!needLogin()) return; const {data:ex}=await supabaseClient.from('saved_posts').select('*').eq('post_id',String(postId)).eq('user_id',currentUser.id).single(); if(ex){ await supabaseClient.from('saved_posts').delete().eq('id',ex.id); alert('تم إلغاء الحفظ'); } else { await supabaseClient.from('saved_posts').insert({post_id:String(postId),user_id:currentUser.id}); alert('✅ تم حفظ المنشور'); } }
+async function sharePostCount(postId){
+  if(!needLogin()) return;
+  const {data:p}=await supabaseClient.from('posts').select('*').eq('id',postId).single(); if(!p) return;
+  const where=prompt('وين تشارك المنشور؟\n1 = على صفحتك\n2 = في مجموعة\n3 = في صفحة تديرها\n4 = لصديق في رسالة\n5 = في قصتك\n6 = نسخ الرابط فقط\nاكتب رقم','1');
+  if(where==='1'){ await supabaseClient.from('posts').insert({uid:currentUser.id,author_name:currentUser.name,text:p.text||'',image_url:p.image_url||'',privacy:'public',bg:p.bg||'',post_filter:p.post_filter||'',extra_music:p.extra_music||'',media_type:p.media_type||'image',is_video:!!p.is_video,original_status:p.original_status||'public',original_reason:p.original_reason||''}); alert('✅ تمت المشاركة على صفحتك'); }
+  if(where==='2'){ const {data:groups}=await supabaseClient.from('groups').select('id,name').order('created_at',{ascending:false}).limit(20); if(!groups?.length) return alert('مافي مجموعات'); const names=groups.map((g,i)=>(i+1)+' = '+g.name).join('\n'); const pick=parseInt(prompt('اختر مجموعة:\n'+names,'1')||'1'); const g=groups[pick-1]; if(!g) return; await supabaseClient.from('group_posts').insert({group_id:g.id,author_id:currentUser.id,author_name:currentUser.name,text:p.text||'',status:'approved'}); alert('✅ تمت المشاركة في مجموعة '+g.name); }
+  if(where==='3'){ const {data:pages}=await supabaseClient.from('pages').select('id,name').eq('owner_id',currentUser.id).limit(20); if(!pages?.length) return alert('ماعندك صفحات'); const names=pages.map((pg,i)=>(i+1)+' = '+pg.name).join('\n'); const pick=parseInt(prompt('اختر صفحة:\n'+names,'1')||'1'); const pg=pages[pick-1]; if(!pg) return; await supabaseClient.from('page_posts').insert({page_id:pg.id,author_id:currentUser.id,author_name:currentUser.name,text:p.text||''}); alert('✅ تمت المشاركة في صفحة '+pg.name); }
+  if(where==='4'){ const {data:friends}=await supabaseClient.from('friends').select('*').eq('user_id',currentUser.id).eq('status','accepted').limit(20); if(!friends?.length) return alert('ماعندك أصدقاء'); const names=friends.map((f,i)=>(i+1)+' = '+f.friend_id).join('\n'); const pick=parseInt(prompt('اختر صديق برقمه:\n'+names,'1')||'1'); const f=friends[pick-1]; if(!f) return; await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:f.friend_id,text:'شارك معك منشور: '+(p.text||''),image_url:p.image_url||'',media_type:p.media_type||'image',is_video:!!p.is_video}); alert('✅ تم إرسال المنشور لصديقك'); }
+  if(where==='5'){ await supabaseClient.from('stories').insert({user_id:currentUser.id,user_name:currentUser.name,text:p.text||'',image_url:p.image_url||'',media_type:p.media_type||'image',is_video:!!p.is_video}); alert('✅ تمت المشاركة في قصتك'); }
+  if(where==='6'){ const link=location.href.split('#')[0]+'#post-'+postId; try{ await navigator.clipboard.writeText(link); }catch(e){} alert('✅ تم نسخ رابط المنشور'); }
+  await supabaseClient.from('post_shares').insert({post_id:String(postId),user_id:currentUser.id});
+  await refreshPostCounts(postId);
+}
+</script><script>
+// ===== الجزء 5 - أصدقاء + رسائل + صفحات + مجموعات + بث =====
+const FRIEND_LIMIT = 10000;
+let currentIdentity = JSON.parse(localStorage.getItem('razihi_identity')||'null') || {type:'profile',id:null,name:''};
+let friendsPageNum = 0, pagesPageNum = 0;
+let _watchingLiveId=null, _liveOwnerId=null;
+function isProMode(){ return currentUser && currentUser.is_pro===true; }
+function getActiveName(){ if(!currentUser) return 'ضيف'; return currentIdentity.type==='page' ? currentIdentity.name : currentUser.name; }
+function fmt(n){ n=parseInt(n||0); if(n>=100000000) return (n/100000000).toFixed(1)+' مائة مليون'; if(n>=1000000) return (n/1000000).toFixed(1)+' مليون'; if(n>=1000) return (n/1000).toFixed(1)+' ألف'; return String(n); }
+function identityBarHtml(){ if(!currentUser) return ''; const ident = currentIdentity.type==='page' ? '📄 '+esc(currentIdentity.name) : '👤 '+esc(currentUser.name)+(isProMode()?' • 📊 احترافي':''); return `<div class="card" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><div style="flex:1"><span style="font-size:12px;color:#888">تنشر الآن باسم</span><br><b>${ident}</b></div><button class="gray" style="width:auto" onclick="openIdentitySwitcher()">🔄 تبديل</button><button class="gold" style="width:auto" onclick="createPage()">➕ إضافة صفحة</button></div>`; }
+function openIdentitySwitcher(){
+  if(!needLogin()) return;
+  const old=document.getElementById('identityBox'); if(old) old.remove();
+  document.body.insertAdjacentHTML('beforeend',`<div id="identityBox" style="position:fixed;inset:0;background:#0008;z-index:999;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target==this)this.remove()"><div class="card" style="width:100%;max-width:500px"><h3>🔄 التبديل بين ملفي وصفحاتي</h3><div onclick="switchToProfile();document.getElementById('identityBox')?.remove()" style="padding:12px;border:1px solid #1877f2;border-radius:12px;margin:6px 0;cursor:pointer"><b>👤 ${esc(currentUser.name)}</b><div style="font-size:12px;color:#888">ملفي الشخصي ${isProMode()?'• الوضع الاحترافي مفعل ✅':'• الوضع العادي - حد 10000 صديق'}</div></div><div id="switchPagesList">جاري التحميل...</div><button onclick="createPage()">➕ إضافة صفحة</button><button class="gray" style="margin-top:8px" onclick="document.getElementById('identityBox')?.remove()">إلغاء</button></div></div>`);
+  supabaseClient.from('pages').select('id,name,followers').eq('owner_id',currentUser.id).limit(100).then(({data})=>{ const el=document.getElementById('switchPagesList'); if(!el) return; el.innerHTML=(data||[]).map(p=>`<div onclick="switchToPage('${p.id}','${esc(p.name)}');document.getElementById('identityBox')?.remove()" style="padding:12px;border:1px solid #eee;border-radius:12px;margin:6px 0;cursor:pointer"><b>📄 ${esc(p.name)}</b><div style="font-size:12px;color:#888">${fmt(p.followers||0)} متابع</div></div>`).join('')||'<p style="color:#888">ما عندك صفحات بعد</p>'; });
+}
+function switchToPage(id,name){ if(!needLogin()) return; currentIdentity={type:'page',id,name}; localStorage.setItem('razihi_identity',JSON.stringify(currentIdentity)); alert('✅ ذلحين تنشر باسم الصفحة: '+name); loadFeed(); }
+function switchToProfile(){ if(!needLogin()) return; currentIdentity={type:'profile',id:currentUser.id,name:currentUser.name}; localStorage.setItem('razihi_identity',JSON.stringify(currentIdentity)); alert('✅ رجعت لملفك الشخصي'); loadFeed(); }
+function proModeButtonHtml(user){ if(!currentUser) return ''; if(user.id!==currentUser.id) return ''; if(isProMode()) return `<div style="background:#e7f3ff;border:1px solid #1877f2;border-radius:12px;padding:10px;margin:10px 0"><b>📊 الوضع الاحترافي مفعل ✅</b><div style="font-size:12px;color:#555">الناس تتابعك، متابعين بلا حدود</div><div style="display:flex;gap:6px;margin-top:8px"><button style="width:auto" onclick="openProDashboard()">📊 لوحة احترافية</button><button class="gray" style="width:auto" onclick="toggleProfessionalMode()">إيقاف</button></div></div>`; return `<div style="background:#fff3cd;border:1px solid #f9c700;border-radius:12px;padding:10px;margin:10px 0"><b>📊 الوضع الاحترافي</b><div style="font-size:12px;color:#555">فعّله عشان الناس تتابعك بدل طلب صداقة، ومتابعين بلا حدود (ذلحين حدك ${FRIEND_LIMIT.toLocaleString()} صديق)</div><button class="gold" style="margin-top:8px" onclick="toggleProfessionalMode()">⭐ تفعيل الوضع الاحترافي</button></div>`; }
+async function toggleProfessionalMode(){
+  if(!needLogin()) return;
+  if(!isProMode()){ if(!confirm('تفعيل الوضع الاحترافي؟\n✅ زر متابعة بدل إضافة صديق\n✅ متابعين بلا حدود')) return; await supabaseClient.from('users').update({is_pro:true}).eq('id',currentUser.id); currentUser.is_pro=true; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); alert('🎉 تم تفعيل الوضع الاحترافي!'); openProDashboard(); }
+  else { if(!confirm('إيقاف الوضع الاحترافي؟')) return; await supabaseClient.from('users').update({is_pro:false}).eq('id',currentUser.id); currentUser.is_pro=false; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); alert('تم إيقاف الوضع الاحترافي'); openMyProfile('posts'); }
+}
+async function openProDashboard(){
+  if(!needLogin()) return;
+  if(!isProMode()) return toggleProfessionalMode();
+  const {count:followers}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).eq('friend_id',currentUser.id).eq('status','accepted');
+  const {data:posts}=await supabaseClient.from('posts').select('id,stars').eq('uid',currentUser.id).limit(100);
+  let totalViews=0; for(const p of (posts||[])){ const {count:v}=await supabaseClient.from('post_views').select('id',{count:'exact',head:true}).eq('post_id',String(p.id)); totalViews+=(v||0); }
+  const totalStars=(posts||[]).reduce((a,b)=>a+(b.stars||0),0);
+  document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="openMyProfile('posts')">← رجوع</button><h3>📊 لوحة احترافية - ${esc(currentUser.name)}</h3></div><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center"><div><b style="font-size:22px">${fmt(followers||0)}</b><div>متابع</div></div><div><b style="font-size:22px">${fmt(totalViews)}</b><div>مشاهدة</div></div><div><b style="font-size:22px">⭐ ${totalStars}</b><div>نجمة = ${totalStars*6} ريال</div></div><div><b style="font-size:22px">${(posts||[]).length}</b><div>منشور</div></div></div></div><div class="card"><b>أدوات المحترفين</b><button onclick="loadCreatorDashboard()">📊 لوحة منشئ المحتوى</button><button onclick="openStarsShop()" style="margin-top:6px">⭐ أرباح النجوم</button><button onclick="openAdsManager()" style="margin-top:6px">📢 ترويج منشور</button><button class="red" onclick="toggleProfessionalMode()" style="margin-top:6px">إيقاف الوضع الاحترافي</button></div>`;
+}
+function openSearch(){ if(!needLogin()) return; document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>🔍 بحث</h3><input id="searchInput" placeholder="ابحث عن شخص، منشور، صورة، فيديو، صفحة..." oninput="doSearch(this.value)" style="padding:13px;font-size:16px"><div id="searchRes"></div></div>`; }
+async function doSearch(q){
+  if(!currentUser) return;
+  q=(q||'').trim(); if(q.length<2){ const e=document.getElementById('searchRes'); if(e) e.innerHTML=''; return; }
+  const {data:users}=await supabaseClient.from('users').select('*').ilike('name','%'+q+'%').limit(10);
+  const {data:posts}=await supabaseClient.from('posts').select('*').ilike('text','%'+q+'%').limit(10);
+  const {data:pages}=await supabaseClient.from('pages').select('*').ilike('name','%'+q+'%').limit(5);
+  const {data:mediaPosts}=await supabaseClient.from('posts').select('*').ilike('text','%'+q+'%').not('image_url','is',null).limit(10);
+  let h=`<h4>أشخاص</h4>`;
+  for(const u of (users||[])) h+=`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee"><b>${esc(u.name)} ${u.is_verified?'✅':''}</b><div style="display:flex;gap:6px"><button style="width:auto" onclick="sendFriend('${u.id}')">➕ إضافة</button><button class="gray" style="width:auto" onclick="openChat('${u.id}','${esc(u.name)}')">💬</button></div></div>`;
+  h+=`<h4>📷 صور وفيديوهات</h4>`;
+  if(!mediaPosts?.length) h+=`<p style="color:#888">مافي صور أو فيديوهات بهذا الاسم</p>`;
+  for(const p of (mediaPosts||[])){ const isV=isVideoUrl(p.image_url,p); h+=`<div style="padding:10px;border:1px solid #eee;border-radius:12px;margin:6px 0"><b>${esc(p.author_name)}</b><p>${esc(p.text||'')}</p>${originalityBadgeHtml(p)}${isV?`<video src="${p.image_url}" controls playsinline preload="metadata" style="width:100%;border-radius:10px"></video>`:`<img src="${p.image_url}" loading="lazy" style="width:100%;border-radius:10px">`}<button style="width:auto;margin-top:6px" onclick="openPostInsights('${p.id}')">عرض</button></div>`; }
+  h+=`<h4>منشورات نصية</h4>`;
+  for(const p of (posts||[]).filter(x=>!x.image_url)) h+=`<div style="padding:10px;border:1px solid #eee;border-radius:12px;margin:6px 0"><b>${esc(p.author_name)}</b><p>${esc(p.text||'')}</p><button style="width:auto" onclick="openPostInsights('${p.id}')">عرض</button></div>`;
+  h+=`<h4>صفحات</h4>`;
+  for(const pg of (pages||[])) h+=`<div style="padding:10px;border-bottom:1px solid #eee"><b>${esc(pg.name)}</b> - ${fmt(pg.followers||0)} متابع <button style="width:auto" onclick="openPageFeed('${pg.id}','${esc(pg.name)}')">عرض</button></div>`;
+  document.getElementById('searchRes').innerHTML=h;
+}
+async function checkFriendLimit(targetUserId){ const {data:target}=await supabaseClient.from('users').select('is_pro').eq('id',targetUserId).single(); if(target && target.is_pro===true) return true; const {count}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).eq('friend_id',targetUserId).eq('status','accepted'); if((count||0)>=FRIEND_LIMIT){ alert('❌ هذا الحساب وصل حد '+FRIEND_LIMIT.toLocaleString()+' صديق'); return false; } return true; }
+async function loadFriendsPage(page=0){
+  if(!needLogin()) return;
+  friendsPageNum=page;
+  const {count:pendingCount}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).eq('friend_id',currentUser.id).eq('status','pending');
+  const {data:pending}=await supabaseClient.from('friends').select('*').eq('friend_id',currentUser.id).eq('status','pending').range(0,19);
+  const {count:totalFriends}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`).eq('status','accepted');
+  const {data:mine}=await supabaseClient.from('friends').select('*').or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`).eq('status','accepted').range(page*20,(page+1)*20-1);
+  const {data:suggest}=await supabaseClient.from('users').select('id,name,bio,is_pro').neq('id',currentUser.id).limit(10);
+  let h=identityBarHtml(); h+=`<div class="card"><h3>${isProMode()?'متابعيني':'طلبات الصداقة'} - ${fmt(pendingCount||0)}</h3>`;
+  if(!pending||!pending.length) h+=`<p style="color:#888">لا توجد طلبات</p>`;
+  for(const f of (pending||[])){ const {data:u}=await supabaseClient.from('users').select('id,name').eq('id',f.user_id).single(); h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee"><b>${esc(u?u.name:'مستخدم')}</b><div style="display:flex;gap:6px"><button style="width:auto" onclick="acceptFriend('${f.id}')">قبول</button><button class="gray" style="width:auto" onclick="rejectFriend('${f.id}')">رفض</button></div></div>`; }
+  h+=`</div><div class="card"><h3>${isProMode()?'متابعيني - بلا حدود ✅':'أصدقائي - '+fmt(totalFriends||0)+' / '+FRIEND_LIMIT.toLocaleString()}</h3>`;
+  if(!isProMode()) h+=`<div style="height:8px;background:#eee;border-radius:10px;overflow:hidden"><div style="height:100%;background:${(totalFriends||0)>=9000?'#f02849':'#1877f2'};width:${Math.min(100,(totalFriends||0)/FRIEND_LIMIT*100)}%"></div></div><p style="font-size:12px;color:#888">${fmt((totalFriends||0))} من ${FRIEND_LIMIT.toLocaleString()}</p><button class="gold" style="width:auto" onclick="toggleProfessionalMode()">⭐ تفعيل الوضع الاحترافي</button>`;
+  for(const f of (mine||[])){ const other=f.user_id===currentUser.id?f.friend_id:f.user_id; const {data:u}=await supabaseClient.from('users').select('id,name').eq('id',other).single(); h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee"><b>${esc(u?u.name:'مستخدم')}</b><div style="display:flex;gap:6px"><button class="gray" style="width:auto" onclick="openChat('${other}','${esc(u?u.name:'مستخدم')}')">💬 رسالة</button><button class="gray" style="width:auto" onclick="blockUser('${other}','${esc(u?u.name:'مستخدم')}')">⛔ حظر</button></div></div>`; }
+  if((totalFriends||0)>(page+1)*20) h+=`<button onclick="loadFriendsPage(${page+1})">عرض المزيد</button>`;
+  if(page>0) h+=`<button class="gray" onclick="loadFriendsPage(${page-1})">← السابق</button>`;
+  h+=`</div><div class="card"><h3>أشخاص قد تعرفهم</h3>`;
+  for(const u of (suggest||[])) h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee"><div><b>${esc(u.name)}</b> ${u.is_pro?'• 📊 احترافي':''}<div style="font-size:12px;color:#888">${esc(u.bio||'')}</div></div><button style="width:auto" onclick="sendFriend('${u.id}')">${u.is_pro?'👀 متابعة':'➕ إضافة'}</button></div>`;
+  h+=`</div>`; document.getElementById('feed').innerHTML=h;
+}
+async function sendFriend(fid){ if(!needLogin()) return; if(!(await checkFriendLimit(fid))) return; const {data:ex}=await supabaseClient.from('friends').select('id').eq('user_id',currentUser.id).eq('friend_id',fid).single(); if(ex) return alert('ارسلت له من قبل'); await supabaseClient.from('friends').insert({user_id:currentUser.id,friend_id:fid,status:'pending'}); _followCache[fid]=true; const {data:t}=await supabaseClient.from('users').select('is_pro').eq('id',fid).single(); sendNotif(fid, t&&t.is_pro?'متابع جديد':'طلب صداقة جديد',`${currentUser.name} ${t&&t.is_pro?'بدأ يتابعك':'أرسل لك طلب صداقة'}`); alert('✅ تم'); loadFriendsPage(); }
+async function acceptFriend(id){ if(!needLogin()) return; if(!isProMode()){ const {count}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`).eq('status','accepted'); if((count||0)>=FRIEND_LIMIT) return alert('❌ وصلت حد '+FRIEND_LIMIT.toLocaleString()+' صديق'); } const {data:f}=await supabaseClient.from('friends').select('*').eq('id',id).single(); await supabaseClient.from('friends').update({status:'accepted'}).eq('id',id); if(f){ _followCache[f.user_id]=true; sendNotif(f.user_id,'تم قبول طلبك',`${currentUser.name} قبل طلب صداقتك`); } loadFriendsPage(); }
+async function rejectFriend(id){ if(!needLogin()) return; await supabaseClient.from('friends').delete().eq('id',id); loadFriendsPage(); }
+async function blockUser(uid,name){ if(!needLogin()) return; if(!confirm('حظر '+name+'؟')) return; await supabaseClient.from('friends').insert({user_id:currentUser.id,friend_id:uid,status:'blocked'}); _followCache[uid]=false; alert('تم الحظر'); loadFeed(); }
+async function loadMessagesPage(){ if(!needLogin()) return; if(chatInterval) clearInterval(chatInterval); const {data:msgs}=await supabaseClient.from('messages').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).order('created_at',{ascending:false}).limit(80); const seen={}; let h=identityBarHtml()+`<div class="card"><h3>الرسائل</h3>`; if(!msgs||!msgs.length) h+=`<p style="color:#888;text-align:center">لا توجد رسائل بعد</p>`; for(const m of (msgs||[])){ const other=m.sender_id===currentUser.id?m.receiver_id:m.sender_id; if(seen[other]) continue; seen[other]=true; const {data:u}=await supabaseClient.from('users').select('id,name').eq('id',other).single(); h+=`<div onclick="openChat('${other}','${esc(u?u.name:'مستخدم')}')" style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee;cursor:pointer"><b>${esc(u?u.name:'مستخدم')}</b><span style="font-size:12px;color:#888">${m.image_url?(isVideoUrl(m.image_url,m)?'🎬 فيديو':'📷 صورة'):esc(m.text||'').slice(0,30)}</span></div>`; } h+=`</div><div class="card"><button onclick="loadFriendsPage()">➕ محادثة جديدة</button></div>`; document.getElementById('feed').innerHTML=h; }
+async function openChat(otherId,otherName){ if(!needLogin()) return; if(chatInterval) clearInterval(chatInterval); await renderChat(otherId,otherName); }
+async function renderChat(otherId,otherName,silent){ if(!currentUser) return; const {data:msgs}=await supabaseClient.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${currentUser.id})`).order('created_at',{ascending:true}); if(!silent){ document.getElementById('feed').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><button class="gray" style="width:auto" onclick="loadMessagesPage()">← رجوع</button><div style="display:flex;gap:4px"><button class="gray" style="width:auto" onclick="startRealCall('${otherId}','${esc(otherName)}','audio')">📞</button><button class="gray" style="width:auto" onclick="startRealCall('${otherId}','${esc(otherName)}','video')">📹 مكالمة حقيقية</button><button class="gray" style="width:auto" onclick="blockUser('${otherId}','${esc(otherName)}')">⛔</button></div></div><h3>${esc(otherName)}</h3><div style="font-size:12px;color:#888">ترسل باسم: ${esc(getActiveName())}</div><div id="chatBox" style="max-height:320px;overflow:auto"></div><div style="display:flex;gap:6px;margin-top:10px"><input id="chatInput" placeholder="اكتب رسالة..." style="flex:1"><button style="width:auto" onclick="document.getElementById('chatImg').click()">📷 / 🎬</button><input type="file" id="chatImg" accept="image/*,video/*" style="display:none" onchange="sendMsgImg('${otherId}','${esc(otherName)}',this)"><button style="width:auto" onclick="sendMsg('${otherId}','${esc(otherName)}')">إرسال</button></div></div>`; } const box=document.getElementById('chatBox'); if(!box) return; box.innerHTML=(msgs||[]).map(m=>{ const mine=m.sender_id===currentUser.id; const isV=m.image_url?isVideoUrl(m.image_url,m):false; const media=m.image_url?(isV?`<video src="${m.image_url}" controls playsinline preload="metadata" style="max-width:200px;border-radius:10px;display:block"></video>`:`<img src="${m.image_url}" loading="lazy" style="max-width:200px;border-radius:10px;display:block">`):''; return `<div style="text-align:${mine?'left':'right'};margin:6px 0"><span style="display:inline-block;background:${mine?'#1877f2;color:#fff':'#f0f2f5'};padding:8px 12px;border-radius:16px">${media}${esc(m.text||'')}</span></div>`; }).join(''); box.scrollTop=box.scrollHeight; }
+async function sendMsg(otherId,otherName){ if(!needLogin()) return; const inp=document.getElementById('chatInput'); const t=inp.value.trim(); if(!t) return; if(!navigator.onLine) return alert('⚠️ مافي نت - الرسائل تحتاج نت'); await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:otherId,text:t}); sendNotif(otherId,'رسالة جديدة',`${getActiveName()}: ${t.slice(0,40)}`); inp.value=''; renderChat(otherId,otherName,true); }
+async function sendMsgImg(otherId,otherName,inp){ if(!needLogin()) return; const f=inp.files[0]; if(!f) return; try{ const url=await uploadToImageKit(f); const mt=f.type.startsWith('video')?'video':'image'; await supabaseClient.from('messages').insert({sender_id:currentUser.id,receiver_id:otherId,text:mt==='video'?'🎬 فيديو':'📷 صورة',image_url:url,media_type:mt,is_video:mt==='video'}); }catch(e){ return; } sendNotif(otherId,'وسائط جديدة',`${getActiveName()} أرسل لك ${inp.files[0].type.startsWith('video')?'فيديو':'صورة'}`); renderChat(otherId,otherName,true); }
+async function startCall(otherId,otherName,type){ return startRealCall(otherId,otherName,type); }
+function endCall(otherId,otherName){ return endRealCall(otherId); }
+async function loadNotifPage(){ if(!needLogin()) return; const {data:notifs}=await supabaseClient.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(40); let h=`<div class="card"><h3>الإشعارات</h3>`; if(!notifs||!notifs.length) h+=`<p style="color:#888;text-align:center">لا توجد إشعارات بعد</p>`; for(const n of (notifs||[])){ h+=`<div style="padding:10px;border-bottom:1px solid #eee;${n.is_read?'':'background:#eef3ff'}"><b>${esc(n.title||'إشعار')}</b><div>${esc(n.text||'')}</div><div style="font-size:12px;color:#888">${new Date(n.created_at).toLocaleString('ar')}</div></div>`; } h+=`</div>`; document.getElementById('feed').innerHTML=h; await supabaseClient.from('notifications').update({is_read:true}).eq('user_id',currentUser.id); const nc=document.getElementById('notifCount'); if(nc) nc.style.display='none'; try{ if('clearAppBadge' in navigator) await navigator.clearAppBadge(); }catch(e){} }
+async function openPages(pageNum=0){ if(!needLogin()) return; pagesPageNum=pageNum; const {count:total}=await supabaseClient.from('pages').select('id',{count:'exact',head:true}); const {data:pages}=await supabaseClient.from('pages').select('*').order('created_at',{ascending:false}).range(pageNum*20,(pageNum+1)*20-1); const {data:myFollows}=await supabaseClient.from('page_follows').select('page_id').eq('user_id',currentUser.id).limit(500); const followed=new Set((myFollows||[]).map(x=>x.page_id)); let h=identityBarHtml()+`<div class="card"><h3>📄 الصفحات - ${fmt(total||0)} صفحة</h3><div style="display:flex;gap:6px"><button onclick="createPage()">➕ إضافة صفحة</button><button class="gray" onclick="openIdentitySwitcher()">🔄 التبديل</button></div></div>`; for(const p of (pages||[])){ const isF=followed.has(p.id); h+=`<div class="card"><b onclick="openPageFeed('${p.id}','${esc(p.name)}')" style="cursor:pointer;color:#1877f2">${esc(p.name)}</b><p>${esc(p.description||'')}</p><div style="font-size:12px;color:#888">${fmt(p.followers||0)} متابع</div><div style="display:flex;gap:6px;margin-top:6px"><button class="${isF?'gray':''}" style="width:auto" onclick="followPage('${p.id}',${isF})">${isF?'✅ تتابعها - إلغاء':'👍 متابعة'}</button><button class="gray" style="width:auto" onclick="openPageFeed('${p.id}','${esc(p.name)}')">عرض</button>${p.owner_id===currentUser.id?`<button class="gold" style="width:auto" onclick="switchToPage('${p.id}','${esc(p.name)}')">🔄 نشر باسمها</button>`:''}</div></div>`; } if((total||0)>(pageNum+1)*20) h+=`<div class="card"><button onclick="openPages(${pageNum+1})">عرض المزيد</button></div>`; if(!pages||!pages.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد صفحات بعد</div>`; document.getElementById('feed').innerHTML=h; }
+async function createPage(){ if(!needLogin()) return; const name=prompt('اسم الصفحة:'); if(!name) return; const desc=prompt('وصف الصفحة:')||''; const {data,error}=await supabaseClient.from('pages').insert({owner_id:currentUser.id,name,description:desc}).select().single(); if(error) return alert('صار خطأ: '+error.message); if(data) await supabaseClient.from('page_follows').insert({page_id:data.id,user_id:currentUser.id}); if(confirm('✅ تم إنشاء الصفحة: '+name+'\nتبغى تتبدل لها وتنشر باسمها الآن؟')) switchToPage(data.id,name); else openPages(); }
+async function followPage(id,isF){ if(!needLogin()) return; if(isF){ await supabaseClient.from('page_follows').delete().eq('page_id',id).eq('user_id',currentUser.id); const {data:p}=await supabaseClient.from('pages').select('followers').eq('id',id).single(); await supabaseClient.from('pages').update({followers:Math.max(0,(p?.followers||1)-1)}).eq('id',id); } else { await supabaseClient.from('page_follows').insert({page_id:id,user_id:currentUser.id}); const {data:p}=await supabaseClient.from('pages').select('followers,owner_id').eq('id',id).single(); await supabaseClient.from('pages').update({followers:(p?.followers||0)+1}).eq('id',id); if(p) sendNotif(p.owner_id,'متابع جديد',`${currentUser.name} تابع صفحتك`); } openPages(pagesPageNum); }
+async function openPageFeed(pageId,pageName){ if(!needLogin()) return; const {count:fc}=await supabaseClient.from('page_follows').select('id',{count:'exact',head:true}).eq('page_id',pageId); const {data:posts}=await supabaseClient.from('page_posts').select('*').eq('page_id',pageId).order('created_at',{ascending:false}).limit(50); let h=`<div class="card"><button class="gray" style="width:auto" onclick="openPages()">← رجوع</button><h3>📄 ${esc(pageName)}</h3><div>${fmt(fc||0)} متابع • تنشر باسم: ${esc(getActiveName())}</div><div style="display:flex;gap:6px;margin-top:8px"><button style="width:auto" onclick="switchToPage('${pageId}','${esc(pageName)}')">🔄 النشر باسم الصفحة</button><button class="gray" style="width:auto" onclick="switchToProfile()">👤 النشر باسمي</button></div><div style="display:flex;gap:6px;margin-top:8px"><input id="ppText" placeholder="اكتب منشور باسم ${esc(getActiveName())}..." style="flex:1"><button style="width:auto" onclick="postInPage('${pageId}','${esc(pageName)}')">نشر</button></div></div>`; for(const p of (posts||[])) h+=`<div class="card"><b>${esc(p.author_name)}</b><p>${esc(p.text)}</p><div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar')}</div></div>`; if(!posts||!posts.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد منشورات في الصفحة بعد</div>`; document.getElementById('feed').innerHTML=h; }
+async function postInPage(pageId,pageName){ if(!needLogin()) return; const t=document.getElementById('ppText').value.trim(); if(!t) return; await supabaseClient.from('page_posts').insert({page_id:pageId,author_id:currentUser.id,author_name:getActiveName(),text:t}); openPageFeed(pageId,pageName); }
+async function openGroups(){ if(!needLogin()) return; const {data:groups}=await supabaseClient.from('groups').select('*').order('created_at',{ascending:false}).limit(30); const {data:myJoins}=await supabaseClient.from('group_members').select('group_id').eq('user_id',currentUser.id); const joined=new Set((myJoins||[]).map(x=>x.group_id)); let h=identityBarHtml()+`<div class="card"><h3>👥 المجموعات</h3><button onclick="createGroup()">➕ إنشاء مجموعة</button></div>`; for(const g of (groups||[])){ const isJ=joined.has(g.id); h+=`<div class="card"><b onclick="openGroupFeed('${g.id}','${esc(g.name)}')" style="cursor:pointer;color:#1877f2">${esc(g.name)}</b><p>${esc(g.description||'')}</p><div style="display:flex;gap:6px;margin-top:6px"><button class="${isJ?'gray':''}" style="width:auto" onclick="joinGroup('${g.id}',${isJ})">${isJ?'✅ منضم - مغادرة':'➕ انضمام'}</button><button class="gray" style="width:auto" onclick="openGroupFeed('${g.id}','${esc(g.name)}')">عرض المنشورات</button></div></div>`; } if(!groups||!groups.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد مجموعات بعد</div>`; document.getElementById('feed').innerHTML=h; }
+async function createGroup(){ if(!needLogin()) return; const name=prompt('اسم المجموعة:'); if(!name) return; const desc=prompt('وصف المجموعة:')||''; const {data}=await supabaseClient.from('groups').insert({owner_id:currentUser.id,name,description:desc}).select().single(); if(data) await supabaseClient.from('group_members').insert({group_id:data.id,user_id:currentUser.id,role:'admin'}); alert('✅ تم إنشاء المجموعة'); openGroups(); }
+async function joinGroup(id,isJ){ if(!needLogin()) return; if(isJ){ await supabaseClient.from('group_members').delete().eq('group_id',id).eq('user_id',currentUser.id); } else { await supabaseClient.from('group_members').insert({group_id:id,user_id:currentUser.id,role:'member'}); } openGroups(); }
+async function openGroupFeed(groupId,groupName){ if(!needLogin()) return; const {data:posts}=await supabaseClient.from('group_posts').select('*').eq('group_id',groupId).eq('status','approved').order('created_at',{ascending:false}).limit(50); let h=`<div class="card"><button class="gray" style="width:auto" onclick="openGroups()">← رجوع</button><h3>👥 ${esc(groupName)}</h3><button class="gold" style="width:auto" onclick="openGroupManage('${groupId}','${esc(groupName)}')">🛠️ إدارة المجموعة</button><div>تنشر باسم: ${esc(getActiveName())}</div><div style="display:flex;gap:6px"><input id="gpText" placeholder="اكتب منشور في المجموعة..." style="flex:1"><button style="width:auto" onclick="postInGroup_v43('${groupId}','${esc(groupName)}')">نشر</button></div></div>`; for(const p of (posts||[])) h+=`<div class="card"><b>${esc(p.author_name)}</b><p>${esc(p.text)}</p><div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar')}</div></div>`; if(!posts||!posts.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد منشورات في المجموعة بعد - المنشورات الجديدة تروح للمالك للموافقة</div>`; document.getElementById('feed').innerHTML=h; }
+async function postInGroup(groupId,groupName){ return postInGroup_v43(groupId,groupName); }
+async function postInGroup_v43(groupId,groupName){
+  if(!needLogin()) return;
+  const t=document.getElementById('gpText').value.trim(); if(!t) return;
+  const {data:g}=await supabaseClient.from('groups').select('owner_id').eq('id',groupId).single();
+  const status=(g?.owner_id===currentUser.id)?'approved':'pending';
+  await supabaseClient.from('group_posts').insert({group_id:groupId,author_id:currentUser.id,author_name:getActiveName(),text:t,status});
+  if(status==='pending') alert('⏳ منشورك راح للمالك للموافقة عليه، مثل الرازحي');
+  openGroupFeed(groupId,groupName);
+}
+async function openGroupManage(groupId, groupName){
+  if(!needLogin()) return;
+  const {data:g}=await supabaseClient.from('groups').select('*').eq('id',groupId).single();
+  if(!g || g.owner_id!==currentUser.id) return alert('هذي للمالك فقط');
+  const {data:members}=await supabaseClient.from('group_members').select('*').eq('group_id',groupId);
+  const {data:pending}=await supabaseClient.from('group_posts').select('*').eq('group_id',groupId).eq('status','pending').order('created_at',{ascending:false});
+  let h=`<div class="card"><button class="gray" style="width:auto" onclick="openGroupFeed('${groupId}','${esc(groupName)}')">← رجوع للمجموعة</button><h3>🛠️ إدارة مجموعة ${esc(groupName)}</h3><p>انت المالك 👑</p></div>`;
+  h+=`<div class="card"><h4>⏳ منشورات معلقة - ${(pending||[]).length}</h4>`;
+  if(!pending?.length) h+=`<p style="color:#888">مافي منشورات معلقة</p>`;
+  for(const p of (pending||[])){ h+=`<div style="padding:10px;border:1px solid #f9c700;border-radius:12px;margin:6px 0"><b>${esc(p.author_name)}</b><p>${esc(p.text)}</p><div style="display:flex;gap:6px"><button style="width:auto" onclick="approveGroupPost('${p.id}','${groupId}','${esc(groupName)}')">✅ قبول</button><button class="red" style="width:auto" onclick="rejectGroupPost('${p.id}','${groupId}','${esc(groupName)}')">❌ رفض</button></div></div>`; }
+  h+=`</div><div class="card"><h4>👥 الأعضاء - ${(members||[]).length}</h4>`;
+  for(const m of (members||[])){ const {data:u}=await supabaseClient.from('users').select('name').eq('id',m.user_id).single(); h+=`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee"><b>${esc(u?.name||'مستخدم')} ${m.role==='admin'?'🛡️ مشرف':m.user_id===g.owner_id?'👑 مالك':''}</b>${m.user_id!==g.owner_id?`<div style="display:flex;gap:6px"><button class="gold" style="width:auto" onclick="makeGroupAdmin('${m.id}','${groupId}','${esc(groupName)}')">${m.role==='admin'?'إلغاء إشراف':'🛡️ مشرف'}</button><button class="red" style="width:auto" onclick="removeGroupMember('${m.id}','${groupId}','${esc(groupName)}')">⛔ طرد</button></div>`:''}</div>`; }
+  h+=`</div><div class="card"><h4>⚙️ إعدادات المجموعة</h4><button onclick="editGroupInfo('${groupId}','${esc(groupName)}')">✏️ تعديل الاسم والوصف</button><button class="red" style="margin-top:6px" onclick="deleteGroupReal('${groupId}')">🗑️ حذف المجموعة نهائياً</button></div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+async function approveGroupPost(postId,groupId,groupName){ if(!needLogin()) return; await supabaseClient.from('group_posts').update({status:'approved'}).eq('id',postId); alert('✅ تم قبول المنشور'); openGroupManage(groupId,groupName); }
+async function rejectGroupPost(postId,groupId,groupName){ if(!needLogin()) return; await supabaseClient.from('group_posts').delete().eq('id',postId); alert('تم رفض المنشور'); openGroupManage(groupId,groupName); }
+async function makeGroupAdmin(memberId,groupId,groupName){ if(!needLogin()) return; const {data:m}=await supabaseClient.from('group_members').select('role').eq('id',memberId).single(); await supabaseClient.from('group_members').update({role:m?.role==='admin'?'member':'admin'}).eq('id',memberId); openGroupManage(groupId,groupName); }
+async function removeGroupMember(memberId,groupId,groupName){ if(!needLogin()) return; if(!confirm('طرد هذا العضو؟')) return; await supabaseClient.from('group_members').delete().eq('id',memberId); openGroupManage(groupId,groupName); }
+async function editGroupInfo(groupId,groupName){ if(!needLogin()) return; const name=prompt('اسم المجموعة الجديد:',groupName); if(!name) return; const desc=prompt('الوصف الجديد:')||''; await supabaseClient.from('groups').update({name,description:desc}).eq('id',groupId); alert('✅ تم التعديل'); openGroupFeed(groupId,name); }
+async function deleteGroupReal(groupId){ if(!needLogin()) return; if(!confirm('متأكد تحذف المجموعة نهائياً؟')) return; await supabaseClient.from('groups').delete().eq('id',groupId); alert('تم حذف المجموعة'); openGroups(); }
+async function showLiveList(){ if(!needLogin()) return; const {data:lives}=await supabaseClient.from('live_streams').select('*').eq('is_live',true).order('created_at',{ascending:false}); let h=identityBarHtml()+`<div class="card"><h3>📺 البث المباشر</h3><button onclick="startGroupLive()">🔴 ابدأ بث حقيقي - بالكاميرا</button><p style="font-size:12px;color:#888">الناس بتشوفك فعلاً الآن</p></div>`; for(const l of (lives||[])) h+=`<div class="card"><span style="color:red">● مباشر</span> <b>${esc(l.title||'بث مباشر')}</b><div>${esc(l.owner_name||'')}</div><button onclick="joinGroupLive('${l.id}','${esc(l.title||'بث')}','${esc(l.owner_name||'')}','${l.owner_id}')">▶️ مشاهدة البث الحقيقي</button></div>`; if(!lives||!lives.length) h+=`<div class="card" style="text-align:center;color:#888">لا يوجد بث مباشر الآن</div>`; document.getElementById('feed').innerHTML=h; }
+async function startGroupLive(){
+  if(!needLogin()) return;
+  const title=prompt('عنوان البث:','بث مباشر من الرازحي تواصل عالمي'); if(!title) return;
+  const {data:live}=await supabaseClient.from('live_streams').insert({owner_id:currentUser.id,owner_name:getActiveName(),title,is_live:true}).select().single(); if(!live) return alert('صار خطأ');
+  _watchingLiveId=live.id;
+  document.getElementById('feed').innerHTML=`<div class="card"><h3>🔴 انت مباشر الآن - حقيقي</h3><p>${esc(title)} • باسم: ${esc(getActiveName())}</p><video id="groupLiveVideo" autoplay muted playsinline style="width:100%;border-radius:12px;background:#000;min-height:250px"></video><p style="text-align:center">👁️ <span id="groupLiveViews">1 مشاهد (انت)</span></p><div id="groupLiveComments" style="max-height:200px;overflow:auto"></div><div style="display:flex;gap:6px;margin-top:10px"><input id="groupLiveInput" placeholder="اكتب تعليق..." style="flex:1"><button style="width:auto" onclick="sendGroupLiveComment('${live.id}')">إرسال</button></div><button class="red" style="margin-top:10px" onclick="stopGroupLive('${live.id}')">⏹️ إنهاء البث</button></div>`;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('groupLiveVideo').srcObject=s; window._groupStream=s; liveStream=s; _localStream=s;
+    supabaseClient.channel('live-req-'+live.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'call_signals',filter:`call_id=eq.${live.id}`}, async (p)=>{
+      const sig=p.new; if(sig.type!=='request-live' || sig.from_id===currentUser.id) return;
+      const pc=new RTCPeerConnection(ICE_SERVERS); _livePCs[sig.from_id]=pc;
+      s.getTracks().forEach(t=>pc.addTrack(t,s));
+      pc.onicecandidate=e=>{ if(e.candidate) sendSignal(sig.from_id, live.id, 'offer-live-ice', {candidate:e.candidate}); };
+      const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
+      await sendSignal(sig.from_id, live.id, 'offer-live', {sdp:offer});
+    }).subscribe();
+  }catch(e){ alert('اسمح للكاميرا والمايك'); }
+  groupLiveInterval=setInterval(()=>{ loadGroupLiveComments(live.id); updateGroupLiveViews(live.id); },2000);
+}
+async function joinGroupLive(liveId,title,ownerName,ownerId){
+  if(!needLogin()) return;
+  if(groupLiveInterval) clearInterval(groupLiveInterval);
+  _watchingLiveId=liveId; _liveOwnerId=ownerId;
+  document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="clearInterval(groupLiveInterval);_watchingLiveId=null;showLiveList()">← رجوع</button><h3>🔴 ${esc(title)}</h3><p>صاحب البث: ${esc(ownerName)} • 👁️ <span id="groupLiveViews">0 مشاهد</span></p><video id="liveRemoteVideo" autoplay playsinline controls style="width:100%;border-radius:12px;background:#000;min-height:260px"></video><p style="font-size:12px;color:#888;text-align:center">⏳ جاري الاتصال بالبث الحقيقي...</p><div id="groupLiveComments" style="max-height:220px;overflow:auto;margin:10px 0"></div><div style="display:flex;gap:6px"><input id="groupLiveInput" placeholder="اكتب تعليق..." style="flex:1"><button style="width:auto" onclick="sendGroupLiveComment('${liveId}')">إرسال</button><button style="width:auto" onclick="giftStarLive('${liveId}','${esc(ownerName)}')">⭐ نجمة</button></div></div>`;
+  updateGroupLiveViews(liveId); loadGroupLiveComments(liveId);
+  groupLiveInterval=setInterval(()=>{ loadGroupLiveComments(liveId); updateGroupLiveViews(liveId); },2000);
+  if(ownerId) await sendSignal(ownerId, liveId, 'request-live', {viewer:currentUser.name});
+}
+async function loadGroupLiveComments(liveId){ if(!currentUser) return; const {data}=await supabaseClient.from('live_comments').select('*').eq('live_id',liveId).order('created_at',{ascending:true}).limit(60); const box=document.getElementById('groupLiveComments'); if(!box) return; box.innerHTML=(data||[]).map(c=>`<div style="padding:6px;border-bottom:1px solid #eee"><b>${esc(c.user_name)}</b>: ${esc(c.text)}</div>`).join('')||'<p style="color:#888">لا توجد تعليقات بعد</p>'; box.scrollTop=box.scrollHeight; }
+async function sendGroupLiveComment(liveId){ if(!needLogin()) return; const inp=document.getElementById('groupLiveInput'); const t=inp.value.trim(); if(!t) return; await supabaseClient.from('live_comments').insert({live_id:liveId,user_id:currentUser.id,user_name:getActiveName(),text:t}); inp.value=''; loadGroupLiveComments(liveId); }
+async function updateGroupLiveViews(liveId){ if(!currentUser) return; await supabaseClient.from('live_views').upsert({live_id:liveId,viewer_id:currentUser.id},{onConflict:'live_id,viewer_id'}); const {count}=await supabaseClient.from('live_views').select('id',{count:'exact',head:true}).eq('live_id',liveId); const el=document.getElementById('groupLiveViews'); if(el) el.textContent=fmt(count||0)+' مشاهد'; }
+async function stopGroupLive(liveId){ if(!needLogin()) return; if(window._groupStream) window._groupStream.getTracks().forEach(t=>t.stop()); if(groupLiveInterval) clearInterval(groupLiveInterval); rtcCleanup(); _watchingLiveId=null; await supabaseClient.from('live_streams').update({is_live:false}).eq('id',liveId); alert('تم إنهاء البث'); showLiveList(); }
+function toggleDark(){ const b=document.body; const dark=b.style.background==='#111'; b.style.background=dark?'#f0f2f5':'#111'; b.style.color=dark?'':'#fff'; localStorage.setItem('razihi_dark',dark?'0':'1'); document.querySelectorAll('.card').forEach(c=>{ c.style.background=dark?'#fff':'#222'; c.style.color=dark?'':'#fff'; }); }
+async function openMarketplace(){ if(!needLogin()) return; const {data:items}=await supabaseClient.from('marketplace').select('*').order('created_at',{ascending:false}).limit(30); let h=identityBarHtml()+`<div class="card"><h3>🛒 السوق - الرازحي</h3><button onclick="createMarketItem()">➕ أضف منتج للبيع</button><p style="font-size:12px;color:#888">البيع بالريال اليمني، والتواصل واتساب</p></div>`; for(const it of (items||[])){ const isV=it.image_url?isVideoUrl(it.image_url,it):false; h+=`<div class="card">${it.image_url?(isV?`<video src="${it.image_url}" controls playsinline preload="metadata" style="width:100%;border-radius:10px"></video>`:`<img src="${it.image_url}" loading="lazy" style="width:100%;border-radius:10px">`):''}<b>${esc(it.title)}</b><div style="color:#00a400;font-weight:900">${it.price} ريال يمني</div><p>${esc(it.description||'')}</p><div>البائع: ${esc(it.seller_name||'')}</div><button onclick="window.open('https://wa.me/${it.seller_phone||MANAGER_WA}?text=${encodeURIComponent('أهلاً، أبغى '+it.title)}','_blank')">💬 واتساب البائع</button></div>`; } if(!items||!items.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد منتجات بعد</div>`; document.getElementById('feed').innerHTML=h; }
+async function createMarketItem(){ if(!needLogin()) return; const title=prompt('اسم المنتج:'); if(!title) return; const price=prompt('السعر بالريال اليمني:'); if(!price) return; const desc=prompt('وصف المنتج:')||''; const phone=prompt('رقم واتسابك للتواصل:','736251296')||'736251296'; const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*,video/*'; inp.onchange=async()=>{ let url=''; let mt='image'; if(inp.files[0]){ try{ url=await uploadToImageKit(inp.files[0]); mt=inp.files[0].type.startsWith('video')?'video':'image'; }catch(e){ return; } } await supabaseClient.from('marketplace').insert({seller_id:currentUser.id,seller_name:getActiveName(),seller_phone:phone,title,price:parseInt(price)||0,description:desc,image_url:url,media_type:mt,is_video:mt==='video'}); alert('✅ تم نشر المنتج'); openMarketplace(); }; inp.click(); }
+async function openEvents(){ if(!needLogin()) return; const {data:evs}=await supabaseClient.from('events').select('*').order('created_at',{ascending:false}).limit(30); const {data:myInt}=await supabaseClient.from('event_interests').select('event_id').eq('user_id',currentUser.id); const mine=new Set((myInt||[]).map(x=>x.event_id)); let h=identityBarHtml()+`<div class="card"><h3>📅 المناسبات</h3><button onclick="createEvent()">➕ إنشاء مناسبة</button></div>`; for(const e of (evs||[])){ const {count:cnt}=await supabaseClient.from('event_interests').select('id',{count:'exact',head:true}).eq('event_id',e.id); h+=`<div class="card"><b>${esc(e.title)}</b><div>📅 ${esc(e.event_date||'')}</div><p>${esc(e.description||'')}</p><div style="font-size:12px;color:#888">⭐ ${fmt(cnt||0)} مهتم</div><button class="${mine.has(e.id)?'gray':''}" style="width:auto" onclick="toggleEventInterest('${e.id}')">${mine.has(e.id)?'✅ مهتم - إلغاء':'⭐ مهتم'}</button></div>`; } if(!evs||!evs.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد مناسبات بعد</div>`; document.getElementById('feed').innerHTML=h; }
+async function toggleEventInterest(eventId){ if(!needLogin()) return; const {data:ex}=await supabaseClient.from('event_interests').select('id').eq('event_id',eventId).eq('user_id',currentUser.id).single(); if(ex) await supabaseClient.from('event_interests').delete().eq('id',ex.id); else await supabaseClient.from('event_interests').insert({event_id:eventId,user_id:currentUser.id}); openEvents(); }
+async function createEvent(){ if(!needLogin()) return; const title=prompt('اسم المناسبة:'); if(!title) return; const date=prompt('تاريخ المناسبة (مثال: 2026-12-25):')||''; const desc=prompt('وصف المناسبة:')||''; await supabaseClient.from('events').insert({owner_id:currentUser.id,title,event_date:date,description:desc}); alert('✅ تم إنشاء المناسبة'); openEvents(); }
+async function loadCreatorDashboard(){ if(!needLogin()) return; const {count:postsCount}=await supabaseClient.from('posts').select('id',{count:'exact',head:true}).eq('uid',currentUser.id); const {count:followersCount}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).eq('friend_id',currentUser.id).eq('status','accepted'); const {data:posts}=await supabaseClient.from('posts').select('id,stars,text').eq('uid',currentUser.id).limit(20); let totalViews=0, totalReact=0, totalStars=0; for(const p of (posts||[])){ const {count:v}=await supabaseClient.from('post_views').select('id',{count:'exact',head:true}).eq('post_id',String(p.id)); totalViews+=(v||0); const {count:r}=await supabaseClient.from('post_reactions').select('id',{count:'exact',head:true}).eq('post_id',String(p.id)); totalReact+=(r||0); totalStars+=(p.stars||0); } const starMoney=totalStars*STAR_PRICE; let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>📊 لوحة منشئ المحتوى</h3><p>أهلاً ${esc(currentUser.name)} ${currentUser.is_verified?'✅':''} ${subBadge()} ${isProMode()?'• 📊 احترافي':''}</p></div>`; h+=`<div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center"><div><b style="font-size:22px">${fmt(postsCount||0)}</b><div>منشور</div></div><div><b style="font-size:22px">${fmt(followersCount||0)}</b><div>متابع</div></div><div><b style="font-size:22px">${fmt(totalViews)}</b><div>مشاهدة حقيقية</div></div><div><b style="font-size:22px">${fmt(totalReact)}</b><div>تفاعل حقيقي</div></div><div><b style="font-size:22px">⭐ ${totalStars}</b><div>نجمة = ${starMoney} ريال</div></div><div><b style="font-size:22px">${starMoney} ريال</b><div>أرباح النجوم</div></div></div><p style="font-size:12px;color:#888">النجوم تُصرف عبر واتساب المدير 736251296</p><button onclick="openStarsShop()">⭐ شحن نجوم</button> <button class="gold" onclick="openSubscriptions()">💎 ترقية اشتراك</button></div>`; document.getElementById('feed').innerHTML=h; }
+async function openPostInsights(postId){ if(!needLogin()) return; const {data:p}=await supabaseClient.from('posts').select('*').eq('id',postId).single(); if(!p) return alert('المنشور غير موجود'); const pid=String(postId); const {count:v}=await supabaseClient.from('post_views').select('id',{count:'exact',head:true}).eq('post_id',pid); const {data:react}=await supabaseClient.from('post_reactions').select('reaction').eq('post_id',pid); const {count:c}=await supabaseClient.from('comments').select('id',{count:'exact',head:true}).eq('post_id',pid); const {count:s}=await supabaseClient.from('post_shares').select('id',{count:'exact',head:true}).eq('post_id',pid); const r=(react||[]).length; const starMoney=(p.stars||0)*STAR_PRICE; const types={}; (react||[]).forEach(x=>{ types[x.reaction]=(types[x.reaction]||0)+1; }); const typeHtml=Object.keys(types).length?Object.entries(types).map(([k,val])=>`<div style="display:flex;justify-content:space-between"><span>${k}</span><span>${val}</span></div><div style="height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:4px 0"><div style="height:100%;background:#1877f2;width:${r?val/r*100:0}%"></div></div>`).join(''):'لا توجد تفاعلات بعد'; document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>تفاصيل المنشور</h3><p>${esc(p.text||'')}</p>${originalityBadgeHtml(p)}<div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar')} • الانتشار: ${p.original_status==='limited'?'لبعض الأصدقاء والمتابعين فقط ⚠️':'لناس جدد ✅'}</div></div><div class="card"><b>المشاهدات ${fmt(v||0)}</b><div>النجوم ⭐ ${p.stars||0} = <b>${starMoney} ريال يمني</b></div></div><div class="card"><b>التفاعل ${r+c+s}</b><div>التفاعلات ${r} • التعليقات ${c} • المشاركات ${s}</div><div style="margin-top:8px"><b>التفاعل حسب النوع</b>${typeHtml}</div></div><div class="card"><b>💡 نصيحة</b><p>شارك منشورك في مجموعة للوصول لعدد أكبر</p><button onclick="openGroups()">مشاركة في مجموعة</button></div>`; }
+</script><script>
+// ===== الجزء 6-أ - نجوم + محفظة + توثيق =====
+async function getMyStarsBalance(){ if(!currentUser) return {bought:0,given:0,balance:0}; const {data:mine}=await supabaseClient.from('stars_transactions').select('*').eq('from_id',currentUser.id).eq('status','confirmed'); const bought=(mine||[]).filter(x=>!x.post_id).reduce((a,b)=>a+b.stars,0); const {data:given}=await supabaseClient.from('stars_transactions').select('*').eq('from_id',currentUser.id).eq('status','confirmed').not('post_id','is',null); const givenTotal=(given||[]).reduce((a,b)=>a+b.stars,0); return {bought, given:givenTotal, balance:Math.max(0,bought-givenTotal)}; }
+async function giftStar(postId,authorName){ if(!needLogin()) return; const bal=await getMyStarsBalance(); if(bal.balance<=0){ if(!confirm(`رصيدك 0 نجمة\nتبغى تشحن نجوم؟\nسعر النجمة = 6 ريال يمني`)) return; return openStarsShop(); } const count=parseInt(prompt(`رصيدك: ⭐ ${bal.balance} نجمة\nكم نجمة تبغى ترسل لـ ${authorName}؟`,'10')||'0'); if(!count||count<=0) return; if(count>bal.balance) return alert(`رصيدك ما يكفي، عندك ${bal.balance} نجمة فقط`); if(!confirm(`بترسل ${count} نجمة لـ ${authorName} من رصيدك`)) return; await supabaseClient.from('stars_transactions').insert({from_id:currentUser.id,from_name:currentUser.name,post_id:String(postId),stars:count,amount:count*STAR_PRICE,status:'confirmed'}); const {data:p}=await supabaseClient.from('posts').select('stars').eq('id',postId).single(); if(p) await supabaseClient.from('posts').update({stars:(p?.stars||0)+count}).eq('id',postId); alert(`✅ تم إرسال ${count} نجمة لـ ${authorName}`); await refreshPostCounts(postId); }
+async function giftStarLive(liveId,ownerName){ if(!needLogin()) return; const bal=await getMyStarsBalance(); if(bal.balance<=0){ if(!confirm(`رصيدك 0 نجمة\nتبغى تشحن؟`)) return; return openStarsShop(); } const count=parseInt(prompt(`رصيدك: ⭐ ${bal.balance} نجمة\nكم نجمة لصاحب البث ${ownerName}؟`,'10')||'0'); if(!count||count<=0||count>bal.balance) return alert('رصيدك ما يكفي'); await supabaseClient.from('stars_transactions').insert({from_id:currentUser.id,from_name:currentUser.name,post_id:'live:'+liveId,stars:count,amount:count*STAR_PRICE,status:'confirmed'}); alert(`✅ تم إرسال ${count} نجمة لصاحب البث`); }
+async function openStarsShop(){ if(!needLogin()) return; const bal=await getMyStarsBalance(); document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>⭐ شحن نجوم</h3><p>رصيدك: <b>⭐ ${bal.balance} نجمة</b> • اشتريت: ${bal.bought} • أرسلت: ${bal.given}</p><p>سعر النجمة = <b>6 ريال يمني</b></p><p>الدفع عبر واتساب المدير: <b>736251296</b></p></div><div class="card"><b>باقات النجوم</b>${[[10,60],[50,300],[100,600],[500,3000],[1000,6000]].map(([s,pr])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee"><span>⭐ ${s} نجمة</span><span>${pr} ريال</span><button style="width:auto" onclick="buyStars(${s},${pr})">شراء</button></div>`).join('')}</div><div class="card"><p style="font-size:13px;color:#888">بعد الشراء، ارسل لقطة الدفع للمدير على واتساب، وهو بيأكدها لك.</p><button class="gold" onclick="openSubscriptions()">💎 أو اشترك وخذ نجوم هدية</button><button onclick="openWallet()" style="margin-top:6px">💰 أو اشتري من محفظتك</button></div>`; }
+async function buyStars(count,total){ if(!needLogin()) return; await supabaseClient.from('stars_transactions').insert({from_id:currentUser.id,from_name:currentUser.name,stars:count,amount:total,status:'pending'}); const msg=encodeURIComponent(`أهلاً مدير الرازحي 🌍\nأنا ${currentUser.name}\nأبغى أشتري ${count} نجمة - ${total} ريال يمني`); window.open(`https://wa.me/${MANAGER_WA}?text=${msg}`,'_blank'); alert('✅ تم فتح واتساب المدير، ارسل الرسالة وادفع '+total+' ريال'); }
+async function adminConfirmStars(){ if(!isAdmin()) return alert('هذي للمدير فقط'); const {data:list}=await supabaseClient.from('stars_transactions').select('*').eq('status','pending').order('created_at',{ascending:false}); let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>⭐ طلبات النجوم المعلقة - ${(list||[]).length}</h3></div>`; for(const t of (list||[])){ h+=`<div class="card"><b>${esc(t.from_name)}</b><div>${t.stars} نجمة - ${t.amount} ريال</div><div style="font-size:12px;color:#888">${new Date(t.created_at).toLocaleString('ar')} • ${t.post_id||'شحن رصيد'}</div><div style="display:flex;gap:6px"><button onclick="confirmOneStar('${t.id}','${t.post_id||''}',${t.stars})">✅ تأكيد الدفع</button><button class="red" onclick="rejectOneStar('${t.id}')">❌ رفض</button></div></div>`; } document.getElementById('feed').innerHTML=h; }
+async function confirmOneStar(id,postId,stars){ await supabaseClient.from('stars_transactions').update({status:'confirmed'}).eq('id',id); if(postId && !postId.startsWith('live:')){ const {data:p}=await supabaseClient.from('posts').select('stars').eq('id',postId).single(); if(p) await supabaseClient.from('posts').update({stars:(p?.stars||0)+stars}).eq('id',postId); } alert('✅ تم تأكيد النجوم'); adminConfirmStars(); }
+async function rejectOneStar(id){ await supabaseClient.from('stars_transactions').update({status:'rejected'}).eq('id',id); adminConfirmStars(); }
+async function getWalletBalance(){ if(!currentUser) return 0; const {data:u}=await supabaseClient.from('users').select('wallet_balance').eq('id',currentUser.id).single(); return u?.wallet_balance||0; }
+async function openWallet(){
+  if(!needLogin()) return;
+  const bal=await getWalletBalance(); const stars=await getMyStarsBalance();
+  document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>💰 محفظتي</h3><p style="font-size:22px;text-align:center"><b>${bal} ريال يمني</b></p><p style="text-align:center;color:#888">رصيد النجوم: ⭐ ${stars.balance}</p></div><div class="card"><b>💳 شحن المحفظة</b><p style="font-size:12px;color:#888">اشحن من الكريمي / أم فلوس / حوالة - وارسل لقطة للمدير، وهو بيضيفها لمحفظتك</p>${[[1000],[3000],[5000],[10000],[20000]].map(([amt])=>`<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee"><span>${amt} ريال</span><button style="width:auto" onclick="topUpWallet(${amt})">شحن</button></div>`).join('')}</div><div class="card"><b>⭐ اشتري نجوم من محفظتك - بدون واتساب</b>${[[10,60],[50,300],[100,600],[500,3000]].map(([s,pr])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee"><span>⭐ ${s} نجمة</span><span>${pr} ريال</span><button style="width:auto" onclick="buyStarsWithWallet(${s},${pr})">اشتري من المحفظة</button></div>`).join('')}</div><div class="card"><b>💎 اشتري اشتراك من محفظتك</b><div style="display:flex;gap:6px"><button onclick="buySubWithWallet('pro',3000)">برو - 3000</button><button class="gold" onclick="buySubWithWallet('vip',6000)">VIP - 6000</button></div></div>`;
+}
+async function topUpWallet(amount){ if(!needLogin()) return; await supabaseClient.from('wallet_topups').insert({user_id:currentUser.id,user_name:currentUser.name,amount,status:'pending'}); const msg=encodeURIComponent(`أهلاً مدير الرازحي\nأنا ${currentUser.name}\nأبغى أشحن محفظتي ${amount} ريال`); window.open(`https://wa.me/${MANAGER_WA}?text=${msg}`,'_blank'); alert('✅ تم فتح واتساب - ارسل لقطة الدفع، والمدير بيضيف '+amount+' لمحفظتك'); }
+async function buyStarsWithWallet(count,price){ if(!needLogin()) return; const bal=await getWalletBalance(); if(bal<price) return alert(`رصيد محفظتك ${bal} ريال - مايكفي، اشحن محفظتك أولاً`); if(!confirm(`تشتري ${count} نجمة بـ ${price} ريال من محفظتك؟\nرصيدك بعد الشراء: ${bal-price} ريال`)) return; await supabaseClient.from('users').update({wallet_balance:bal-price}).eq('id',currentUser.id); await supabaseClient.from('stars_transactions').insert({from_id:currentUser.id,from_name:currentUser.name,stars:count,amount:price,status:'confirmed'}); alert(`✅ تم شراء ${count} نجمة من محفظتك`); openWallet(); }
+async function buySubWithWallet(plan,price){ if(!needLogin()) return; const bal=await getWalletBalance(); if(bal<price) return alert(`رصيدك ${bal} - اشحن محفظتك أولاً`); if(!confirm(`تشتري اشتراك ${plan} بـ ${price} ريال من محفظتك؟`)) return; await supabaseClient.from('users').update({wallet_balance:bal-price,sub_plan:plan,is_verified:true}).eq('id',currentUser.id); currentUser.sub_plan=plan; currentUser.is_verified=true; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); const stars=SUB_PLANS[plan]?.stars||0; if(stars) await supabaseClient.from('stars_transactions').insert({from_id:currentUser.id,from_name:'هدية اشتراك',stars,amount:0,status:'confirmed'}); alert(`✅ تم تفعيل اشتراك ${plan} من محفظتك + ${stars} نجمة هدية`); openWallet(); }
+async function adminWalletTopups(){ if(!isAdmin()) return alert('للمدير فقط'); const {data:list}=await supabaseClient.from('wallet_topups').select('*').eq('status','pending').order('created_at',{ascending:false}); let h=`<div class="card"><button class="gray" style="width:auto" onclick="adminPanel()">← رجوع</button><h3>💰 طلبات شحن المحفظة - ${(list||[]).length}</h3></div>`; for(const t of (list||[])){ h+=`<div class="card"><b>${esc(t.user_name)}</b><div>${t.amount} ريال</div><div style="font-size:12px;color:#888">${new Date(t.created_at).toLocaleString('ar')}</div><div style="display:flex;gap:6px"><button onclick="confirmWalletTopup('${t.id}','${t.user_id}',${t.amount})">✅ تأكيد وإضافة للمحفظة</button><button class="red" onclick="rejectWalletTopup('${t.id}')">❌ رفض</button></div></div>`; } document.getElementById('feed').innerHTML=h; }
+async function confirmWalletTopup(id,userId,amount){ await supabaseClient.from('wallet_topups').update({status:'confirmed'}).eq('id',id); const {data:u}=await supabaseClient.from('users').select('wallet_balance').eq('id',userId).single(); await supabaseClient.from('users').update({wallet_balance:(u?.wallet_balance||0)+amount}).eq('id',userId); alert('✅ تم إضافة '+amount+' ريال لمحفظة المستخدم'); adminWalletTopups(); }
+async function rejectWalletTopup(id){ await supabaseClient.from('wallet_topups').update({status:'rejected'}).eq('id',id); adminWalletTopups(); }
+async function requestVerification(){ if(!needLogin()) return; const {data:ex}=await supabaseClient.from('verification_requests').select('*').eq('user_id',currentUser.id).eq('status','pending').single(); if(ex) return alert('⏳ عندك طلب توثيق معلق - انتظر المدير'); if(currentUser.is_verified) return alert('✅ حسابك موثق أصلاً'); const reason=prompt('ليش تبغى توثيق؟\nمثال: أنا فنان / إعلامي / صاحب صفحة كبيرة','أنا شخصية معروفة'); if(!reason) return; const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=async()=>{ let idUrl=''; if(inp.files[0]){ try{ idUrl=await uploadToImageKit(inp.files[0]); }catch(e){ return alert('فشل رفع الصورة'); } } await supabaseClient.from('verification_requests').insert({user_id:currentUser.id,user_name:currentUser.name,reason,doc_url:idUrl,status:'pending'}); alert('✅ تم إرسال طلب التوثيق للمدير'); }; if(confirm('ارفع صورة بطاقتك أو جوازك للتوثيق؟\n(الصورة يشوفها المدير فقط)')) inp.click(); else await supabaseClient.from('verification_requests').insert({user_id:currentUser.id,user_name:currentUser.name,reason,doc_url:'',status:'pending'}); }
+async function adminVerifications(){ if(!isAdmin()) return alert('للمدير فقط'); const {data:list}=await supabaseClient.from('verification_requests').select('*').eq('status','pending').order('created_at',{ascending:false}); let h=`<div class="card"><button class="gray" style="width:auto" onclick="adminPanel()">← رجوع</button><h3>✅ طلبات التوثيق - ${(list||[]).length}</h3></div>`; for(const t of (list||[])){ h+=`<div class="card"><b>${esc(t.user_name)}</b><p>${esc(t.reason||'')}</p>${t.doc_url?`<img src="${t.doc_url}" style="width:100%;border-radius:10px;max-height:300px;object-fit:cover">`:''}<div style="display:flex;gap:6px"><button onclick="approveVerification('${t.id}','${t.user_id}')">✅ توثيق</button><button class="red" onclick="rejectVerification('${t.id}')">❌ رفض</button></div></div>`; } if(!list?.length) h+=`<div class="card">مافي طلبات</div>`; document.getElementById('feed').innerHTML=h; }
+async function approveVerification(id,userId){ await supabaseClient.from('verification_requests').update({status:'approved'}).eq('id',id); await supabaseClient.from('users').update({is_verified:true}).eq('id',userId); alert('✅ تم توثيق الحساب'); adminVerifications(); }
+async function rejectVerification(id){ await supabaseClient.from('verification_requests').update({status:'rejected'}).eq('id',id); adminVerifications(); }// ===== الجزء 6-ب - ملف + إعدادات + سياسات + نهاية =====
+async function openMyProfile(tab){ if(!needLogin()) return; tab=tab||'posts'; const uid=currentUser.id;
+  const {data:posts}=await supabaseClient.from('posts').select('*').eq('uid',uid).order('created_at',{ascending:false}).limit(50);
+  const {count:followersCount}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).eq('friend_id',uid).eq('status','accepted');
+  const {count:followingCount}=await supabaseClient.from('friends').select('id',{count:'exact',head:true}).eq('user_id',uid).eq('status','accepted');
+  const {data:saved}=await supabaseClient.from('saved_posts').select('*').eq('user_id',uid).limit(50);
+  const bal=await getMyStarsBalance(); const walletBal=await getWalletBalance();
+  const isPro = currentUser.is_pro===true;
+  const fmtN=(n)=>{ n=parseInt(n||0); if(n>=1000000) return (n/1000000).toFixed(1)+' مليون'; if(n>=1000) return (n/1000).toFixed(1)+' ألف'; return String(n); };
+  let h=`<div class="card" style="text-align:center;padding:0;overflow:hidden"><div onclick="changeCoverReal()" style="height:160px;background:linear-gradient(135deg,#1877f2,#9c27b0);cursor:pointer;overflow:hidden">${currentUser.cover_url?`<img src="${currentUser.cover_url}" style="width:100%;height:100%;object-fit:cover">`:`<div style="color:#fff;padding:60px">📷 اضغط لتغيير الغلاف</div>`}</div><div onclick="changeAvatarReal()" style="width:110px;height:110px;border-radius:50%;background:#fff;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;margin:-55px auto 0;cursor:pointer;position:relative;z-index:2">${currentUser.avatar_url?`<img src="${currentUser.avatar_url}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div><h2 style="margin:6px 0">${esc(currentUser.name)} ${currentUser.is_verified?'✅':''} ${isAdmin()?'(مدير 👑)':''} ${subBadge()}</h2><div style="color:#65676b;font-size:13px">${fmtN(followersCount||0)} ${isPro?'متابع':'صديق'} • ${fmtN(followingCount||0)} متابعة • ⭐ ${bal.balance} نجمة • 💰 ${walletBal} ريال ${isPro?'• 📊 وضع احترافي':''}</div><div style="font-size:13px;color:#555;margin:6px 0">${esc(currentUser.bio||'')}</div>`;
+  if(typeof proModeButtonHtml==='function'){ h+=`<div style="padding:0 10px">${proModeButtonHtml(currentUser)}</div>`; }
+  h+=`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 10px 10px"><button style="width:auto" onclick="openCreatePost()">✏️ منشور</button><button class="gray" style="width:auto" onclick="editProfileGeneric()">✏️ تعديل الملف</button><button class="gray" style="width:auto" onclick="loadCreatorDashboard()">📊 لوحة</button><button class="gray" style="width:auto" onclick="createStoryReal()">➕ قصة</button><button class="gray" style="width:auto" onclick="openStarsShop()">⭐ نجوم</button><button class="gold" style="width:auto" onclick="openWallet()">💰 محفظتي</button><button class="gold" style="width:auto" onclick="openSubscriptions()">💎 اشتراك</button><button class="gold" style="width:auto" onclick="createPage()">➕ إضافة صفحة</button><button class="gray" style="width:auto" onclick="openIdentitySwitcher()">🔄 تبديل ملفي / صفحاتي</button><button class="gray" style="width:auto" onclick="openMemories()">🕰️ ذكرياتي</button></div></div>`;
+  h+=`<div class="card"><div style="display:flex;gap:6px;overflow:auto"><button style="width:auto" onclick="openMyProfile('posts')">المنشورات</button><button class="gray" style="width:auto" onclick="openMyProfile('about')">حول</button><button class="gray" style="width:auto" onclick="openMyProfile('saved')">المحفوظة</button><button class="gray" style="width:auto" onclick="openReels()">ريلز</button><button class="gray" style="width:auto" onclick="openPages()">📄 صفحاتي</button></div></div>`;
+  if(tab==='posts') h+=`<div class="card"><b>المنشورات - ${(posts||[]).length}</b>${(posts||[]).map(p=>`<div style="padding:10px;border:1px solid #eee;border-radius:12px;margin:8px 0"><p>${esc(p.text||'')}</p>${p.image_url?(isVideoUrl(p.image_url,p)?`<video src="${p.image_url}" controls playsinline preload="metadata" style="width:100%;border-radius:10px;filter:${p.post_filter||''}"></video>`:`<img src="${p.image_url}" loading="lazy" style="width:100%;border-radius:10px;filter:${p.post_filter||''}">`):''}${originalityBadgeHtml(p)}<div style="font-size:12px;color:#888">${new Date(p.created_at).toLocaleString('ar')} • ⭐ ${p.stars||0}</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button style="width:auto" onclick="openPostInsights('${p.id}')">📊 التفاصيل</button><button class="gray" style="width:auto" onclick="editPost('${p.id}','${esc(p.text||'')}')">تعديل</button>${p.image_url?`<button class="gray" style="width:auto" onclick="openDownloadMenu('${encodeURIComponent(p.image_url)}',${isVideoUrl(p.image_url,p)})">⬇️ تنزيل - جودات</button>`:''}</div></div>`).join('')||'<p>لا توجد منشورات بعد</p>'}</div>`;
+  if(tab==='about') h+=`<div class="card"><b>حول</b><p>الاسم: ${esc(currentUser.name)}</p><p>${isPro?'المتابعون':'الأصدقاء'}: ${fmtN(followersCount||0)} ${isPro?'• بلا حدود ✅':'• الحد '+fmtN(10000)}</p><p>المنشورات: ${(posts||[]).length}</p><p>النجوم: ⭐ ${bal.balance}</p><p>المحفظة: 💰 ${walletBal} ريال</p><p>الاشتراك: ${SUB_PLANS[currentUser.sub_plan||'free']?.name||'مجاني'}</p><p>الوضع: ${isPro?'📊 احترافي مفعل':'عادي - حد 10000 صديق'}</p><p>التحقق بخطوتين: ${currentUser.is_2fa?'✅ مفعّل':'❌ غير مفعّل'}</p><p>نبذة: ${esc(currentUser.bio||'')}</p><button onclick="editProfileGeneric()">تعديل الملف الشخصي</button><button class="gold" style="margin-top:6px" onclick="toggleProfessionalMode()">${isPro?'إيقاف الوضع الاحترافي':'⭐ تفعيل الوضع الاحترافي'}</button><div style="margin-top:12px;font-size:12px;color:#888;text-align:center"><span class="policy-link" onclick="showPrivacyPolicy()">الخصوصية</span> • <span class="policy-link" onclick="showTerms()">الشروط</span> • <span class="policy-link" onclick="showAboutUs()">من نحن</span></div></div>`;
+  if(tab==='saved') h+=`<div class="card"><b>المحفوظة - ${(saved||[]).length}</b>${(saved||[]).map(s=>`<div style="padding:8px;border:1px solid #eee;border-radius:10px;margin:5px 0">منشور ${s.post_id}<br><button style="width:auto" onclick="openPostInsights('${s.post_id}')">عرض</button></div>`).join('')||'لا توجد'}</div>`;
+  document.getElementById('feed').innerHTML=h;
+}
+function editProfileGeneric(){ if(!needLogin()) return; const bio=prompt('اكتب نبذة جديدة:',currentUser.bio||''); if(bio===null) return; supabaseClient.from('users').update({bio}).eq('id',currentUser.id).then(()=>{ currentUser.bio=bio; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); openMyProfile('about'); }); }
+async function openMemories(){
+  if(!needLogin()) return;
+  const now=new Date(); const thisYear=now.getFullYear(), thisMonth=now.getMonth(), thisDay=now.getDate();
+  const {data:all}=await supabaseClient.from('posts').select('*').eq('uid',currentUser.id).order('created_at',{ascending:false}).limit(200);
+  const memories=(all||[]).filter(p=>{ const d=new Date(p.created_at); return d.getDate()===thisDay && d.getMonth()===thisMonth && d.getFullYear()<thisYear; });
+  let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>🕰️ ذكرياتك - ${thisDay}/${thisMonth+1}</h3><p style="color:#888">منشوراتك في مثل هذا اليوم من السنين اللي راحت</p></div>`;
+  if(!memories.length) h+=`<div class="card" style="text-align:center"><div style="font-size:40px">🕰️</div><p>مافي ذكريات اليوم<br>انشر اليوم، وبعد سنة بتشوفه هنا</p><button onclick="openCreatePost()">✏️ انشر ذكرى جديدة</button></div>`;
+  for(const p of memories){ const years=thisYear-new Date(p.created_at).getFullYear(); const isV=isVideoUrl(p.image_url,p); h+=`<div class="card"><div style="background:#e7f3ff;padding:8px;border-radius:8px;text-align:center"><b>📅 قبل ${years} ${years===1?'سنة':'سنوات'} - ${new Date(p.created_at).toLocaleDateString('ar')}</b></div><p style="white-space:pre-wrap">${esc(p.text||'')}</p>${p.image_url?(isV?`<video src="${p.image_url}" controls playsinline preload="metadata" style="width:100%;border-radius:10px"></video>`:`<img src="${p.image_url}" loading="lazy" style="width:100%;border-radius:10px">`):''}${originalityBadgeHtml(p)}<div style="display:flex;gap:6px;margin-top:8px"><button style="width:auto" onclick="shareMemory('${p.id}')">↗️ مشاركة الذكرى الآن</button><button class="gray" style="width:auto" onclick="openPostInsights('${p.id}')">📊 التفاصيل</button></div></div>`; }
+  document.getElementById('feed').innerHTML=h;
+}
+async function shareMemory(postId){ if(!needLogin()) return; const {data:p}=await supabaseClient.from('posts').select('*').eq('id',postId).single(); if(!p) return; await supabaseClient.from('posts').insert({uid:currentUser.id,author_name:currentUser.name,text:'🕰️ ذكرى من '+new Date(p.created_at).toLocaleDateString('ar')+'\n'+(p.text||''),image_url:p.image_url||'',privacy:'public',bg:'',post_filter:p.post_filter||'',extra_music:p.extra_music||'',media_type:p.media_type||'image',is_video:!!p.is_video,original_status:p.original_status||'public',original_reason:p.original_reason||''}); alert('✅ تمت مشاركة الذكرى'); loadFeed(); }
+async function loadGoals(){ if(!needLogin()) return; const {data:posts}=await supabaseClient.from('posts').select('*').eq('uid',currentUser.id).limit(50); const {data:stories}=await supabaseClient.from('stories').select('*').eq('user_id',currentUser.id).limit(50); let totalViews=0; for(const p of (posts||[])){ const {count:v}=await supabaseClient.from('post_views').select('id',{count:'exact',head:true}).eq('post_id',String(p.id)); totalViews+=(v||0); } const p=(posts||[]).length, s=(stories||[]).length; document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>🎯 الأهداف والمهام</h3></div><div class="card"><b>الأهداف</b><div style="display:flex;gap:10px;overflow:auto;margin-top:8px"><div style="min-width:140px;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center"><div style="font-size:28px">👁️</div><b>ألف مشاهدة</b><div>${totalViews} / 1000</div></div><div style="min-width:140px;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center"><div style="font-size:28px">✍️</div><b>كاتب ماهر</b><div>${p} / 10 منشور</div></div><div style="min-width:140px;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center"><div style="font-size:28px">🎬</div><b>مخرج</b><div>${s} / 7 قصة</div></div></div></div><div class="card"><b>المهام</b><div style="padding:10px;border-bottom:1px solid #eee">${p>=7?'✅':'⭕'} إنشاء 7 منشورات - ${p} / 7</div><div style="padding:10px;border-bottom:1px solid #eee">${s>=7?'✅':'⭕'} نشر 7 قصص - ${s} / 7</div><div style="padding:10px">${(posts||[]).filter(x=>x.image_url).length>=3?'✅':'⭕'} 3 منشورات مع صور/فيديو - ${(posts||[]).filter(x=>x.image_url).length} / 3</div><button onclick="openCreatePost()">ابدأ مهمة جديدة</button></div>`; }
+function openSettings(){ if(!needLogin()) return; document.getElementById('feed').innerHTML=`<div class="card"><h3>⚙️ الإعدادات والخصوصية</h3>
+<div class="settings-row" onclick="editProfileGeneric()">✏️ تعديل الملف الشخصي</div>
+<div class="settings-row" onclick="changeCoverReal()">🖼️ تغيير الغلاف</div>
+<div class="settings-row" onclick="changeAvatarReal()">👤 تغيير الصورة الشخصية</div>
+<div class="settings-row" onclick="openPrivacyCenter()">🔒 مركز الخصوصية</div>
+<div class="settings-row" onclick="openWallet()">💰 محفظتي</div>
+<div class="settings-row" onclick="requestVerification()">✅ طلب توثيق الحساب</div>
+<div class="settings-row" style="background:#e7f3ff" onclick="toggle2FA()">${currentUser.is_2fa?'✅ التحقق بخطوتين - مفعّل (اضغط للإيقاف)':'🔐 تفعيل التحقق بخطوتين'}</div>
+<div class="settings-row" onclick="openLoginHistory()">📱 الأجهزة اللي دخلت حسابك</div>
+<div class="settings-row" onclick="changePasswordReal()">🔑 تغيير كلمة السر</div>
+<div class="settings-row" onclick="showForgotPassword()">🔑 نسيت كلمة السر؟ - استرجاع بالايميل / واتساب</div>
+<div class="settings-row" onclick="openSubscriptions()">💎 الاشتراكات</div>
+<div class="settings-row" onclick="openStarsShop()">⭐ شحن نجوم</div>
+<div class="settings-row" onclick="openAdsManager()">📢 مدير الإعلانات</div>
+<div class="settings-row" onclick="openBlockList()">⛔ قائمة الحظر</div>
+<div class="settings-row" onclick="toggleDark()">🌙 الوضع الليلي</div>
+<div class="settings-row" onclick="openMemories()">🕰️ ذكرياتك</div>
+<div class="settings-row" onclick="showPrivacyPolicy()">🔒 سياسة الخصوصية</div>
+<div class="settings-row" onclick="showAboutUs()">ℹ️ من نحن</div>
+<div class="settings-row" onclick="showTerms()">📄 شروط الاستخدام</div>
+<div class="settings-row" onclick="showDataDeletion()">🗑️ حذف بياناتي</div>
+<div class="settings-row" onclick="requestMyData()">📥 طلب نسخة من بياناتي</div>
+<div class="settings-row" onclick="showHelp()">❓ المساعدة</div>
+<div class="settings-row" onclick="checkAppUpdate()">🔄 فحص تحديث التطبيق - v${APP_VERSION}</div>
+<div class="settings-row" onclick="showLiveList()">📺 البث المباشر الحقيقي</div>
+<div class="settings-row" onclick="openMarketplace()">🛒 السوق</div>
+<div class="settings-row" onclick="openEvents()">📅 المناسبات</div>
+<div class="settings-row" onclick="openGroups()">👥 المجموعات</div>
+${isAdmin()?`<div class="settings-row" onclick="adminPanel()">👑 لوحة المدير</div>`:''}
+<div class="settings-row" style="color:#f02849;font-weight:700" onclick="deleteAccount()">🗑️ حذف الحساب نهائياً</div>
+<button class="red" onclick="logout()" style="margin-top:10px">تسجيل الخروج</button>
+<p style="font-size:11px;color:#aaa;text-align:center;margin-top:12px">الرازحي تواصل عالمي © 2026 • <span class="policy-link" onclick="showPrivacyPolicy()">الخصوصية</span> • <span class="policy-link" onclick="showTerms()">الشروط</span></p></div>`; }
+function openPrivacyCenter(){
+  if(!needLogin()) return;
+  document.getElementById('feed').innerHTML=`<div class="card policy"><button class="gray" style="width:auto" onclick="openSettings()">← رجوع للإعدادات</button><h2>🔒 مركز الخصوصية</h2><p>هنا تتحكم في كل شي يخص خصوصيتك، مثل الرازحي.</p>
+  <div class="card"><h3>👁️ من يشوف منشوراتك؟</h3><p>من إنشاء منشور، اختر: العامة 🌍 / الأصدقاء 👥 / أنا فقط 🔒</p><button onclick="openCreatePost()">جرّب الآن</button></div>
+  <div class="card"><h3>⛔ الحظر</h3><p>أي شخص يضايقك، احظره - ما بيقدر يشوف منشوراتك ولا يراسلك.</p><button onclick="openBlockList()">قائمة الحظر</button></div>
+  <div class="card"><h3>📱 الأجهزة</h3><p>شوف الأجهزة اللي دخلت حسابك، وسجّل خروج من أي جهاز غريب.</p><button onclick="openLoginHistory()">الأجهزة</button></div>
+  <div class="card"><h3>🔐 التحقق بخطوتين</h3><p>${currentUser.is_2fa?'✅ مفعّل - أي جهاز جديد بيطلب كود واتساب':'❌ غير مفعّل - فعّله لحماية حسابك'}</p><button onclick="toggle2FA()">${currentUser.is_2fa?'إيقاف':'تفعيل'}</button></div>
+  <div class="card"><h3>📥 بياناتك</h3><p>تقدر تطلب نسخة من بياناتك، أو تحذفها كلها نهائياً.</p><button onclick="requestMyData()">طلب نسخة</button><button class="red" style="margin-top:6px" onclick="showDataDeletion()">حذف بياناتي</button></div>
+  <div class="card"><h3>📄 سياساتنا</h3><button onclick="showPrivacyPolicy()">سياسة الخصوصية الكاملة</button><button class="gray" style="margin-top:6px" onclick="showTerms()">شروط الاستخدام</button></div></div>`;
+}
+function showPrivacyPolicy(){
+  if(!currentUser) hideMainShell();
+  document.getElementById('feed').innerHTML=`<div class="card policy"><button class="gray" style="width:auto" onclick="${currentUser?'loadFeed()':'showLogin()'}">← رجوع</button>
+  <h2 style="color:#1877f2">🔒 سياسة الخصوصية - الرازحي تواصل عالمي</h2><p>آخر تحديث: 20 ديسمبر 2026 - الإصدار 4.8</p>
+  <p>أهلاً فيك في <b>الرازحي تواصل عالمي</b>. هذي السياسة توضح لك وش البيانات اللي نجمعها، وليش، وكيف نحميها.</p>
+  <h3>1. وش البيانات اللي نجمعها؟</h3><ul><li><b>بيانات التسجيل:</b> اسمك، رقم جوالك أو بريدك، كلمة السر.</li><li><b>بيانات ملفك:</b> صورتك، غلافك، نبذتك.</li><li><b>المحتوى اللي تنشره:</b> منشوراتك، صورك، فيديوهاتك، قصصك، تعليقاتك، رسائلك.</li><li><b>بيانات الاستخدام:</b> التفاعلات، المشاهدات، الأجهزة اللي دخلت منها.</li></ul>
+  <h3>2. هل نبيع بياناتك؟</h3><p><b>لا - أبداً.</b> لا نبيع بياناتك لأي شركة.</p>
+  <h3>3. حقوقك</h3><ul><li>تقدر تعدّل ملفك، تحذف منشوراتك، تحظر أي شخص.</li><li>تقدر تطلب نسخة من بياناتك، أو تحذف حسابك نهائياً.</li><li>اذا نسيت كلمة السر، تقدر تسترجعها بكود يوصلك على الايميل أو الواتساب.</li></ul>
+  <h3>4. التواصل معنا</h3><p>واتساب <b>736251296</b> - أو إيميل <b>${SUPPORT_EMAIL}</b></p>
+  <div style="display:flex;gap:6px"><button onclick="${currentUser?'loadFeed()':'showLogin()'}">فهمت ✅</button><button class="gray" onclick="showTerms()">شروط الاستخدام</button></div></div>`;
+}
+function showAboutUs(){
+  if(!currentUser) hideMainShell();
+  document.getElementById('feed').innerHTML=`<div class="card policy"><button class="gray" style="width:auto" onclick="${currentUser?'loadFeed()':'showLogin()'}">← رجوع</button>
+  <h2>ℹ️ من نحن - الرازحي تواصل عالمي</h2>
+  <p><b>الرازحي تواصل عالمي</b> تطبيق تواصل اجتماعي يمني، انطلق من أرض اليمن ليوصل اليمنيين بالعالم كله 🌍</p>
+  <h3>وش نقدم؟</h3><ul><li>📝 منشورات، قصص، ريلز، Watch</li><li>💬 رسائل ومكالمات صوتية وفيديو حقيقية</li><li>📺 بث مباشر حقيقي</li><li>👥 مجموعات وصفحات</li><li>🛒 سوق يمني بالريال اليمني</li><li>⭐ نجوم ومحفظة واشتراكات</li></ul>
+  <p><b>المطور:</b> الشاعر عبدالغني الرازحي<br><b>التواصل:</b> واتساب 736251296 - ${SUPPORT_EMAIL}<br><b>الإصدار:</b> v${APP_VERSION} - 2026</p>
+  <button onclick="${currentUser?'loadFeed()':'showLogin()'}">العودة</button></div>`;
+}
+function showTerms(){
+  if(!currentUser) hideMainShell();
+  document.getElementById('feed').innerHTML=`<div class="card policy"><button class="gray" style="width:auto" onclick="${currentUser?'loadFeed()':'showLogin()'}">← رجوع</button>
+  <h2>📄 شروط الاستخدام - الرازحي تواصل عالمي</h2><p>آخر تحديث: 20 ديسمبر 2026 - v${APP_VERSION}</p>
+  <h3>1. حسابك</h3><ul><li>لازم عمرك 13 سنة وأكثر.</li><li>حسابك مسؤوليتك - لا تعطي كلمة سرك لأحد.</li><li>لا تسوي حساب وهمي ينتحل شخصية غيرك.</li></ul>
+  <h3>2. المحتوى الممنوع</h3><ul><li>❌ السب، الشتم، التهديد، التنمر.</li><li>❌ المحتوى الجنسي أو الإباحي.</li><li>❌ التحريض على العنف.</li><li>❌ سرقة محتوى غيرك.</li></ul>
+  <h3>3. النجوم والمحفظة</h3><ul><li>سعر النجمة 6 ريال يمني، ولا تسترجع بعد الإرسال.</li><li>الاشتراكات شهري.</li></ul>
+  <div style="display:flex;gap:6px"><button onclick="${currentUser?'loadFeed()':'showLogin()'}">موافق ✅</button><button class="gray" onclick="showPrivacyPolicy()">سياسة الخصوصية</button></div></div>`;
+}
+function showDataDeletion(){
+  if(!currentUser) hideMainShell();
+  document.getElementById('feed').innerHTML=`<div class="card policy"><button class="gray" style="width:auto" onclick="${currentUser?'openSettings()':'showLogin()'}">← رجوع</button>
+  <h2>🗑️ حذف بياناتي</h2><p>تقدر تحذف بياناتك في أي وقت، مثل الرازحي.</p>
+  <h3>وش بينحذف؟</h3><ul><li>✅ ملفك: اسمك، صورتك، غلافك، نبذتك</li><li>✅ منشوراتك، قصصك، تعليقاتك، ريلزك</li><li>✅ رسائلك، تفاعلاتك، حفظك</li></ul>
+  <p style="color:#f02849"><b>⚠️ تحذير:</b> الحذف نهائي - ما نقدر نرجع حسابك بعدها.</p>
+  ${currentUser?`<button class="red" onclick="deleteAccount()">🗑️ حذف حسابي وكل بياناتي نهائياً</button><button class="gray" style="margin-top:6px" onclick="requestMyData()">📥 أبغى نسخة من بياناتي قبل الحذف</button>`:`<p>سجّل دخول أولاً عشان تحذف بياناتك.</p><button onclick="showLogin()">دخول</button>`}
+  <p style="font-size:12px;color:#888">أو تواصل معنا: واتساب 736251296 - ${SUPPORT_EMAIL}</p></div>`;
+}
+async function requestMyData(){
+  if(!currentUser) return showLogin();
+  const {data:posts}=await supabaseClient.from('posts').select('*').eq('uid',currentUser.id).limit(100);
+  const {data:msgs}=await supabaseClient.from('messages').select('*').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`).limit(100);
+  const blob=new Blob([JSON.stringify({user:currentUser, posts:posts||[], messages:msgs||[], exported_at:new Date().toISOString()}, null, 2)], {type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='razihi-my-data-'+currentUser.id+'.json'; a.click();
+  alert('✅ تم تحميل نسخة من بياناتك - منشوراتك ورسائلك وملفك');
+}
+async function deleteAccount(){
+  if(!currentUser) return showLogin();
+  const step1=prompt('⚠️ حذف الحساب نهائياً\n\nاكتب كلمة السر عشان نتأكد انه انت:');
+  if(!step1) return;
+  if(step1!==currentUser.password) return alert('❌ كلمة السر غلط - ما حذفنا شي');
+  const step2=prompt('متأكد 100%؟\nاكتب كلمة "حذف" عشان تأكد:');
+  if(step2!=='حذف') return alert('تم إلغاء الحذف - حسابك بخير ✅');
+  if(!confirm('آخر تأكيد - بتحذف حسابك وكل منشوراتك وصورك ورسائلك نهائياً؟')) return;
+  const uid=currentUser.id;
+  try{
+    await supabaseClient.from('posts').delete().eq('uid',uid);
+    await supabaseClient.from('comments').delete().eq('user_id',uid);
+    await supabaseClient.from('messages').delete().or(`sender_id.eq.${uid},receiver_id.eq.${uid}`);
+    await supabaseClient.from('friends').delete().or(`user_id.eq.${uid},friend_id.eq.${uid}`);
+    await supabaseClient.from('notifications').delete().eq('user_id',uid);
+    await supabaseClient.from('stories').delete().eq('user_id',uid);
+    await supabaseClient.from('post_reactions').delete().eq('user_id',uid);
+    await supabaseClient.from('saved_posts').delete().eq('user_id',uid);
+    await supabaseClient.from('login_history').delete().eq('user_id',uid);
+    await supabaseClient.from('login_codes').delete().eq('user_id',uid);
+    await supabaseClient.from('users').delete().eq('id',uid);
+  }catch(e){}
+  localStorage.removeItem('razihi_user'); localStorage.removeItem('razihi_identity');
+  currentUser=null; hideMainShell(); alert('✅ تم حذف حسابك وكل بياناتك - الله يحفظك، وترجع لنا أي وقت'); showLogin();
+}
+function showHelp(){ if(!currentUser) hideMainShell(); document.getElementById('feed').innerHTML=`<div class="card policy"><button class="gray" style="width:auto" onclick="${currentUser?'loadFeed()':'showLogin()'}">← رجوع</button><h2>❓ المساعدة - الرازحي</h2><h3>كيف تنشر بدون نت؟</h3><p>اكتب نص واضغط مشاركة، بيتخزن وبينتشر لوحده لما يرجع النت.</p><h3>كيف تتصل؟</h3><p>افتح الشات واضغط 📹 - مكالمة حقيقية WebRTC.</p><h3>كيف تبث؟</h3><p>اضغط 📺 بث مباشر - الناس تشوفك فعلاً.</p><h3>كيف تشحن نجوم؟</h3><p>اضغط ⭐ نجوم أو 💰 محفظتي.</p><h3>نسيت كلمة السر؟</h3><p>من شاشة الدخول اضغط "هل نسيت كلمة السر؟" بيوصلك كود على الايميل أو الواتساب.</p><h3>تواصل معنا</h3><p>واتساب: 736251296<br>إيميل: ${SUPPORT_EMAIL}</p><button onclick="${currentUser?'loadFeed()':'showLogin()'}">رجوع</button></div>`; }
+async function openAdsManager(){ if(!needLogin()) return; const {data:ads}=await supabaseClient.from('ads').select('*').eq('owner_id',currentUser.id).order('created_at',{ascending:false}); let h=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>📢 مدير الإعلانات</h3><p>روّج لمنشورك ووصوله لناس أكثر - بالريال اليمني</p><button onclick="createAd()">➕ إنشاء إعلان / ترويج منشور</button></div>`; for(const a of (ads||[])) h+=`<div class="card"><b>${esc(a.title)}</b><div>الميزانية: ${a.budget} ريال • يومياً: ${a.daily_budget||''} • المدة: ${a.days||''} يوم • المدينة: ${a.target_city||'الكل'} • الاهتمام: ${a.target_interest||'عام'}</div><div>المشاهدات: ${a.views||0} • النقرات: ${a.clicks||0} • الحالة: ${a.status==='active'?'✅ نشط':a.status==='pending'?'⏳ بانتظار المدير':a.status==='paused'?'⏸️ متوقف':'❌ مرفوض'}</div><p>${esc(a.text||'')}</p><button class="gray" onclick="toggleAd('${a.id}','${a.status}')">⏸️ إيقاف / تشغيل</button></div>`; if(!ads||!ads.length) h+=`<div class="card" style="text-align:center;color:#888">لا توجد إعلانات بعد</div>`; document.getElementById('feed').innerHTML=h; }
+async function createAd(){ if(!needLogin()) return; const title=prompt('عنوان الإعلان:'); if(!title) return; const text=prompt('نص الإعلان:')||''; const city=prompt('المدينة المستهدفة:\nاكتب "الكل" لكل اليمن\nأو اكتب مدينة مثل: صنعاء، عدن، تعز، إب','الكل')||'الكل'; const interest=prompt('الاهتمام المستهدف:\nعام، رياضة، فن، تجارة، تعليم، دين','عام')||'عام'; const dailyBudget=parseInt(prompt('الميزانية اليومية بالريال (مثال: 500):','500')||'0'); if(!dailyBudget) return alert('اكتب ميزانية'); const days=parseInt(prompt('كم يوم؟','7')||'7'); const total=dailyBudget*days; if(!confirm(`إعلانك:\n${title}\nالمدينة: ${city}\nالاهتمام: ${interest}\nيومياً: ${dailyBudget} ريال × ${days} يوم = ${total} ريال`)) return; await supabaseClient.from('ads').insert({owner_id:currentUser.id,title,text,budget:total,status:'pending',views:0,clicks:0,target_city:city,target_interest:interest,daily_budget:dailyBudget,days}); const msg=encodeURIComponent(`أهلاً مدير الرازحي\nأنا ${currentUser.name}\nأبغى إعلان: ${title}\nالمدينة: ${city}\nالاهتمام: ${interest}\nالميزانية: ${total} ريال (${dailyBudget} يومياً × ${days} يوم)`); window.open(`https://wa.me/${MANAGER_WA}?text=${msg}`,'_blank'); alert('✅ تم إرسال طلب الإعلان للمدير'); }
+async function toggleAd(id,status){ if(!needLogin()) return; if(status==='pending') return alert('الإعلان بانتظار تأكيد المدير'); await supabaseClient.from('ads').update({status:status==='active'?'paused':'active'}).eq('id',id); openAdsManager(); }
+async function getActiveAds(){ const {data}=await supabaseClient.from('ads').select('*').eq('status','active').limit(5); if(!data?.length) return []; return data.map(a=>({...a, targetLabel: a.target_city && a.target_city!=='الكل' ? `🎯 يستهدف: ${a.target_city} • ${a.target_interest||'عام'}` : '🎯 يستهدف: الكل'})); }
+async function clickAd(id){ if(!needLogin()) return; const {data:a}=await supabaseClient.from('ads').select('clicks').eq('id',id).single(); await supabaseClient.from('ads').update({clicks:(a?.clicks||0)+1}).eq('id',id); }
+const FILTERS=[['بدون',''],['أبيض وأسود','grayscale(1)'],['دافئ','sepia(0.5) brightness(1.1)'],['بارد','hue-rotate(180deg) brightness(1.1)'],['حيوي','saturate(1.8) contrast(1.2)'],['قديم','sepia(0.8) contrast(0.9)']];
+const MUSIC_LIST=[['بدون موسيقى',''],['حماس 🔥','https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'],['هادئ 🎧','https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3'],['يمني 🇾🇪','https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3']];
+function openFilterPicker(target){ if(!needLogin()) return; const old=document.getElementById('filterBox'); if(old) old.remove(); document.getElementById('feed').insertAdjacentHTML('beforeend',`<div id="filterBox" style="position:fixed;inset:0;background:#0008;z-index:999;display:flex;align-items:flex-end;justify-content:center" onclick="if(event.target==this)this.remove()"><div class="card" style="width:100%;max-width:500px"><h3>🎨 اختر فلتر</h3><div style="display:flex;gap:8px;overflow:auto">${FILTERS.map(([n,f])=>`<button style="width:auto;white-space:nowrap" onclick="applyFilter('${f}')"> ${n}</button>`).join('')}</div><h3 style="margin-top:12px">🎵 اختر موسيقى</h3><div style="display:flex;gap:8px;overflow:auto">${MUSIC_LIST.map(([n,u])=>`<button class="gray" style="width:auto;white-space:nowrap" onclick="applyMusic('${u}')">${n}</button>`).join('')}</div><button class="gray" style="margin-top:10px" onclick="document.getElementById('filterBox').remove()">إغلاق</button></div></div>`); }
+function applyFilter(f){ selectedFilter=f; const p=document.getElementById('previewMedia'); if(p) p.style.filter=f; document.getElementById('filterBox')?.remove(); }
+function applyMusic(u){ selectedMusic=u; if(u){ const a=new Audio(u); a.play(); setTimeout(()=>a.pause(),3000); } document.getElementById('filterBox')?.remove(); }
+async function createReelWithFilter(){ if(!needLogin()) return; const inp=document.createElement('input'); inp.type='file'; inp.accept='video/*,image/*'; inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; const url=URL.createObjectURL(f); document.getElementById('feed').innerHTML=`<div class="card"><h3>🎬 معاينة الريلز</h3>${f.type.startsWith('video')?`<video id="previewMedia" src="${url}" controls playsinline style="width:100%;border-radius:12px"></video>`:`<img id="previewMedia" src="${url}" style="width:100%;border-radius:12px">`}<div style="display:flex;gap:6px;margin-top:10px"><button class="gray" onclick="openFilterPicker('reel')">🎨 فلتر + 🎵 موسيقى</button></div><input id="reelDesc" placeholder="وصف الريلز..."><button onclick="publishReelFiltered()">نشر الريلز</button></div>`; window._reelFile=f; }; inp.click(); }
+async function publishReelFiltered(){ if(!needLogin()) return; const txt=document.getElementById('reelDesc').value.trim(); if(!window._reelFile) return alert('اختر ملف أولاً'); try{ const url=await uploadToImageKit(window._reelFile); const mt=window._reelFile.type.startsWith('video')?'video':'image'; const chk=checkOriginality(window._reelFile, txt); await supabaseClient.from('posts').insert({uid:currentUser.id,author_name:currentUser.name,text:txt,image_url:url,privacy:'public',bg:'',post_filter:selectedFilter,extra_music:selectedMusic,media_type:mt,is_video:mt==='video',original_status:chk.isOriginal?'public':'limited',original_reason:chk.reasons.join(' • ')}); }catch(e){ return; } selectedFilter=''; selectedMusic=''; alert('✅ تم نشر الريلز'); openReels(); }
+async function changeCoverReal(){ if(!needLogin()) return; const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; try{ const url=await uploadToImageKit(f); await supabaseClient.from('users').update({cover_url:url}).eq('id',currentUser.id); currentUser.cover_url=url; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); alert('✅ تم تغيير الغلاف'); openMyProfile('posts'); }catch(e){} }; inp.click(); }
+async function changeAvatarReal(){ if(!needLogin()) return; const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; try{ const url=await uploadToImageKit(f); await supabaseClient.from('users').update({avatar_url:url}).eq('id',currentUser.id); currentUser.avatar_url=url; localStorage.setItem('razihi_user',JSON.stringify(currentUser)); alert('✅ تم تغيير الصورة الشخصية'); openMyProfile('posts'); }catch(e){} }; inp.click(); }
+async function openPrivacyAdvanced(postId){ if(!needLogin()) return; const v=prompt('اختر خصوصية المنشور:\n1 = العامة 🌍\n2 = الأصدقاء فقط 👥\n3 = أنا فقط 🔒\nاكتب 1 أو 2 أو 3','1'); if(!v) return; let priv=v==='2'?'friends':v==='3'?'only_me':'public'; await supabaseClient.from('posts').update({privacy:priv}).eq('id',postId); alert('✅ تم تغيير خصوصية المنشور'); loadFeed(); }
+async function openBlockList(){ if(!needLogin()) return; const {data:list}=await supabaseClient.from('friends').select('*').eq('user_id',currentUser.id).eq('status','blocked'); let h=`<div class="card"><button class="gray" style="width:auto" onclick="openSettings()">← رجوع</button><h3>⛔ قائمة الحظر</h3>`; if(!list||!list.length) h+=`<p style="color:#888">لا يوجد محظورين</p>`; for(const f of (list||[])){ const {data:u}=await supabaseClient.from('users').select('*').eq('id',f.friend_id).single(); h+=`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee"><b>${esc(u?u.name:'مستخدم')}</b><button style="width:auto" onclick="unblockUser('${f.id}')">إلغاء الحظر</button></div>`; } h+=`</div>`; document.getElementById('feed').innerHTML=h; }
+async function unblockUser(id){ if(!needLogin()) return; await supabaseClient.from('friends').delete().eq('id',id); alert('✅ تم إلغاء الحظر'); openBlockList(); }
+async function adminPanel(){ if(!isAdmin()) return alert('هذي للمدير فقط'); const {data:stars}=await supabaseClient.from('stars_transactions').select('*').eq('status','pending'); const {data:subs}=await supabaseClient.from('subscriptions').select('*').eq('status','pending'); const {data:ads}=await supabaseClient.from('ads').select('*').eq('status','pending'); const {data:reports}=await supabaseClient.from('reports').select('*').order('created_at',{ascending:false}).limit(20); document.getElementById('feed').innerHTML=`<div class="card"><button class="gray" style="width:auto" onclick="loadFeed()">← رجوع</button><h3>👑 لوحة المدير</h3><p>أهلاً مدير الرازحي</p></div><div class="card"><b>⭐ طلبات النجوم - ${(stars||[]).length}</b><button onclick="adminConfirmStars()">فتح طلبات النجوم</button></div><div class="card"><b>💰 طلبات شحن المحفظة</b><button onclick="adminWalletTopups()">فتح طلبات المحفظة</button></div><div class="card"><b>✅ طلبات التوثيق</b><button onclick="adminVerifications()">فتح طلبات التوثيق</button></div><div class="card"><b>💎 طلبات الاشتراكات - ${(subs||[]).length}</b>${(subs||[]).map(s=>`<div style="padding:10px;border-bottom:1px solid #eee"><b>${esc(s.user_name)}</b> - ${s.plan} - ${s.price} ريال<br><button style="width:auto" onclick="confirmSub('${s.id}','${s.user_id}','${s.plan}')">✅ تفعيل</button> <button class="red" style="width:auto" onclick="rejectSub('${s.id}')">❌ رفض</button></div>`).join('')||'لا توجد طلبات'}</div><div class="card"><b>📢 طلبات الإعلانات - ${(ads||[]).length}</b>${(ads||[]).map(a=>`<div style="padding:10px;border-bottom:1px solid #eee"><b>${esc(a.title)}</b> - ${a.budget} ريال<br><button style="width:auto" onclick="confirmAd('${a.id}')">✅ تفعيل الإعلان</button> <button class="red" style="width:auto" onclick="rejectAd('${a.id}')">❌ رفض</button></div>`).join('')||'لا توجد طلبات'}</div><div class="card"><b>🚨 البلاغات - ${(reports||[]).length}</b>${(reports||[]).map(r=>`<div style="padding:8px;border-bottom:1px solid #eee">${esc(r.reason||'')} - منشور ${r.post_id} <button style="width:auto" onclick="deletePost('${r.post_id}')">حذف المنشور</button></div>`).join('')||'لا توجد بلاغات'}</div>`; }
+async function confirmSub(id,userId,plan){ await supabaseClient.from('subscriptions').update({status:'confirmed'}).eq('id',id); const stars=SUB_PLANS[plan]?.stars||0; await supabaseClient.from('users').update({sub_plan:plan,is_verified:true}).eq('id',userId); if(stars) await supabaseClient.from('stars_transactions').insert({from_id:userId,from_name:'هدية اشتراك',stars,amount:0,status:'confirmed'}); alert(`✅ تم تفعيل اشتراك ${plan} + ${stars} نجمة هدية`); adminPanel(); }
+async function rejectSub(id){ await supabaseClient.from('subscriptions').update({status:'rejected'}).eq('id',id); adminPanel(); }
+async function confirmAd(id){ await supabaseClient.from('ads').update({status:'active'}).eq('id',id); alert('✅ تم تفعيل الإعلان'); adminPanel(); }
+async function rejectAd(id){ await supabaseClient.from('ads').update({status:'rejected'}).eq('id',id); adminPanel(); }
+let msgChannel=null, notifChannel=null, postsChannel=null, commentsChannel=null;
+function startRealtimeAll(){
+  if(!currentUser) return;
+  listenSignals();
+  [msgChannel,notifChannel,postsChannel,commentsChannel].forEach(c=>{ if(c) supabaseClient.removeChannel(c); });
+  notifChannel=supabaseClient.channel('notif-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${currentUser.id}`},(p)=>{
+    updateAppBadge();
+    showPush(p.new.title||'إشعار جديد', p.new.text||'عندك إشعار جديد في الرازحي');
+    if(document.getElementById('feed').innerHTML.includes('الإشعارات')) loadNotifPage();
+  }).subscribe();
+  msgChannel=supabaseClient.channel('msgs-'+currentUser.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${currentUser.id}`},(p)=>{
+    if(window._openChatWith && p.new.sender_id===window._openChatWith) renderChat(window._openChatWith,window._openChatName,true);
+    else if(document.getElementById('feed').innerHTML.includes('الرسائل')) loadMessagesPage();
+    showPush('رسالة جديدة', p.new.text||'وصلكت رسالة جديدة');
+  }).subscribe();
+  postsChannel=supabaseClient.channel('posts-all').on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},()=>{ const feed=document.getElementById('feed'); if(feed && feed.innerHTML.includes('بم تفكر')) loadFeed(); }).subscribe();
+  commentsChannel=supabaseClient.channel('comments-all').on('postgres_changes',{event:'INSERT',schema:'public',table:'comments'},(p)=>{
+    refreshPostCounts(p.new.post_id);
+    const box=document.getElementById('comments-'+p.new.post_id);
+    if(box && box.style.display==='block' && !p.new.parent_id){ box.style.display='none'; toggleComments(p.new.post_id); }
+    if(p.new.parent_id){ const rb=document.getElementById('replies-'+p.new.post_id+'-'+p.new.parent_id); if(rb && rb.style.display==='block'){ rb.style.display='none'; toggleReplies(p.new.post_id, p.new.parent_id); } }
+  }).on('postgres_changes',{event:'DELETE',schema:'public',table:'comments'},(p)=>{
+    if(p.old?.post_id) refreshPostCounts(p.old.post_id);
+  }).on('postgres_changes',{event:'*',schema:'public',table:'post_reactions'},async(p)=>{
+    const pid=p.new?.post_id||p.old?.post_id; if(!pid) return;
+    await refreshPostCounts(pid);
+  }).on('postgres_changes',{event:'INSERT',schema:'public',table:'post_views'},(p)=>{
+    if(p.new?.post_id) refreshPostCounts(p.new.post_id);
+  }).on('postgres_changes',{event:'INSERT',schema:'public',table:'post_shares'},(p)=>{
+    if(p.new?.post_id) refreshPostCounts(p.new.post_id);
+  }).subscribe();
+}
+async function openChatRealtime(otherId,otherName){ if(!needLogin()) return; window._openChatWith=otherId; window._openChatName=otherName; if(chatInterval){ clearInterval(chatInterval); chatInterval=null; } await renderChat(otherId,otherName); }
+if(typeof openChat!=='undefined') openChat=openChatRealtime;
+// ===== تشغيل أولي - مثل فيسبوك =====
+if(currentUser){ afterLogin(); } else { hideMainShell(); showLogin(); }
+</script>
+</body>
+</html>
